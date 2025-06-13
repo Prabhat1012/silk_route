@@ -208,8 +208,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/orders', authenticateToken, async (req: any, res) => {
     try {
+      // Validate and parse order data
       const orderData = insertOrderSchema.parse({
-        ...req.body,
+        serviceId: Number(req.body.serviceId),
+        url: req.body.url,
+        quantity: Number(req.body.quantity),
         userId: req.user.id
       });
 
@@ -251,7 +254,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json(order);
     } catch (error) {
-      res.status(400).json({ message: 'Invalid order data' });
+      console.error('Order creation error:', error);
+      if (error instanceof Error) {
+        res.status(400).json({ message: error.message });
+      } else {
+        res.status(400).json({ message: 'Invalid order data' });
+      }
     }
   });
 

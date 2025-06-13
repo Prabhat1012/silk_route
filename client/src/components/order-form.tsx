@@ -102,7 +102,33 @@ export default function OrderForm() {
       return;
     }
 
-    await createOrderMutation.mutateAsync(data);
+    // Ensure all data is properly formatted
+    const orderData = {
+      serviceId: data.serviceId,
+      url: data.url.trim(),
+      quantity: Number(data.quantity),
+    };
+
+    // Validate quantity is within service limits
+    if (orderData.quantity < (selectedService.minQuantity || 100)) {
+      toast({
+        title: "Invalid quantity",
+        description: `Minimum quantity is ${selectedService.minQuantity || 100}`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (orderData.quantity > (selectedService.maxQuantity || 10000)) {
+      toast({
+        title: "Invalid quantity",
+        description: `Maximum quantity is ${selectedService.maxQuantity || 10000}`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    await createOrderMutation.mutateAsync(orderData);
   };
 
   const handleCategoryChange = (categoryId: string) => {
@@ -249,7 +275,7 @@ export default function OrderForm() {
                 <Button
                   type="submit"
                   className="w-full bg-silk-red hover:bg-silk-red/90 py-4 text-lg font-semibold"
-                  disabled={createOrderMutation.isPending || !selectedService}
+                  disabled={createOrderMutation.isPending || !selectedService || !form.formState.isValid}
                 >
                   {createOrderMutation.isPending ? "Processing..." : "Submit Order"}
                 </Button>
