@@ -63,9 +63,6 @@ export default function EnhancedDashboard() {
     isInstantStart: false
   });
 
-  // Active section state
-  const [activeSection, setActiveSection] = useState<string | null>(null);
-
   // Fetch admin stats
   const { data: stats } = useQuery({
     queryKey: ['/api/admin/stats'],
@@ -253,109 +250,49 @@ export default function EnhancedDashboard() {
         </Card>
       </div>
 
-      {/* Management Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {/* Payment Settings Card */}
-        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setActiveSection('payment')}>
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CreditCard className="w-6 h-6 text-blue-600" />
-            </div>
-            <h3 className="font-semibold text-lg mb-2">Payment Settings</h3>
-            <p className="text-gray-600 text-sm">Configure payment methods and QR codes</p>
-          </CardContent>
-        </Card>
+      {/* Management Tabs */}
+      <Tabs defaultValue="payment" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-7">
+          <TabsTrigger value="payment" className="flex items-center gap-2">
+            <CreditCard className="w-4 h-4" />
+            Payment Settings
+          </TabsTrigger>
+          <TabsTrigger value="fund-requests" className="flex items-center gap-2">
+            <DollarSign className="w-4 h-4" />
+            Fund Requests
+          </TabsTrigger>
+          <TabsTrigger value="categories" className="flex items-center gap-2">
+            <Plus className="w-4 h-4" />
+            Categories
+          </TabsTrigger>
+          <TabsTrigger value="services" className="flex items-center gap-2">
+            <Settings className="w-4 h-4" />
+            Services
+          </TabsTrigger>
+          <TabsTrigger value="users" className="flex items-center gap-2">
+            <Users className="w-4 h-4" />
+            User Management
+          </TabsTrigger>
+          <TabsTrigger value="orders" className="flex items-center gap-2">
+            <ShoppingCart className="w-4 h-4" />
+            Order Management
+          </TabsTrigger>
+          <TabsTrigger value="admins" className="flex items-center gap-2">
+            <Activity className="w-4 h-4" />
+            Admin Management
+          </TabsTrigger>
+        </TabsList>
 
-        {/* Fund Requests Card */}
-        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setActiveSection('fund-requests')}>
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <DollarSign className="w-6 h-6 text-green-600" />
-            </div>
-            <h3 className="font-semibold text-lg mb-2">Fund Requests</h3>
-            <p className="text-gray-600 text-sm">Approve or reject user fund requests</p>
-          </CardContent>
-        </Card>
-
-        {/* Categories Card */}
-        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setActiveSection('categories')}>
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Plus className="w-6 h-6 text-purple-600" />
-            </div>
-            <h3 className="font-semibold text-lg mb-2">Categories</h3>
-            <p className="text-gray-600 text-sm">Manage service categories</p>
-          </CardContent>
-        </Card>
-
-        {/* Services Card */}
-        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setActiveSection('services')}>
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Settings className="w-6 h-6 text-orange-600" />
-            </div>
-            <h3 className="font-semibold text-lg mb-2">Services</h3>
-            <p className="text-gray-600 text-sm">Add and manage services</p>
-          </CardContent>
-        </Card>
-
-        {/* User Management Card */}
-        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setActiveSection('users')}>
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Users className="w-6 h-6 text-indigo-600" />
-            </div>
-            <h3 className="font-semibold text-lg mb-2">User Management</h3>
-            <p className="text-gray-600 text-sm">Manage users and their accounts</p>
-          </CardContent>
-        </Card>
-
-        {/* Order Management Card */}
-        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setActiveSection('orders')}>
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <ShoppingCart className="w-6 h-6 text-red-600" />
-            </div>
-            <h3 className="font-semibold text-lg mb-2">Order Management</h3>
-            <p className="text-gray-600 text-sm">Track and manage orders</p>
-          </CardContent>
-        </Card>
-
-        {/* Admin Management Card */}
-        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setActiveSection('admins')}>
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Activity className="w-6 h-6 text-gray-600" />
-            </div>
-            <h3 className="font-semibold text-lg mb-2">Admin Management</h3>
-            <p className="text-gray-600 text-sm">Create and manage admin users</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Back Button */}
-      {activeSection && (
-        <div className="mb-6">
-          <Button 
-            variant="outline" 
-            onClick={() => setActiveSection(null)}
-            className="flex items-center gap-2"
-          >
-            ← Back to Dashboard
-          </Button>
-        </div>
-      )}
-
-      {/* Conditional Section Rendering */}
-      {activeSection === 'payment' && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CreditCard className="w-5 h-5" />
-              Payment Settings
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+        {/* Payment Management Tab */}
+        <TabsContent value="payment">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="w-5 h-5" />
+                Payment Settings
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
               <form onSubmit={handlePaymentSubmit} className="space-y-6">
                 <div className="space-y-2">
                   <Label htmlFor="qrCodeImage">QR Code Image URL</Label>
