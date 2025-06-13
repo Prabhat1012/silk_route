@@ -5,6 +5,9 @@ export default {
   content: ["./client/index.html", "./client/src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        'inter': ['Inter', 'sans-serif'],
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
@@ -50,6 +53,22 @@ export default {
           "3": "var(--chart-3)",
           "4": "var(--chart-4)",
           "5": "var(--chart-5)",
+        },
+        // Silk Route custom colors
+        'silk-red': 'var(--silk-red)',
+        'silk-blue': 'var(--silk-blue)',
+        'silk-purple': 'var(--silk-purple)',
+        'silk-gray': {
+          50: 'var(--silk-gray-50)',
+          100: 'var(--silk-gray-100)',
+          200: 'var(--silk-gray-200)',
+          300: 'var(--silk-gray-300)',
+          400: 'var(--silk-gray-400)',
+          500: 'var(--silk-gray-500)',
+          600: 'var(--silk-gray-600)',
+          700: 'var(--silk-gray-700)',
+          800: 'var(--silk-gray-800)',
+          900: 'var(--silk-gray-900)',
         },
         sidebar: {
           DEFAULT: "var(--sidebar-background)",
