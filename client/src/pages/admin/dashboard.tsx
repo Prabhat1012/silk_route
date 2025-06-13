@@ -18,6 +18,19 @@ export default function AdminDashboard() {
   const { user, logout } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // State for service management
+  const [selectedPlatformId, setSelectedPlatformId] = useState<number | null>(null);
+  const [showServiceForm, setShowServiceForm] = useState(false);
+  const [editingService, setEditingService] = useState<any>(null);
+  const [newService, setNewService] = useState({
+    name: '',
+    description: '',
+    pricePerThousand: '',
+    minQuantity: '',
+    maxQuantity: '',
+    categoryId: ''
+  });
 
   // Fetch admin stats
   const { data: stats } = useQuery({
@@ -112,6 +125,113 @@ export default function AdminDashboard() {
 
   const handleFundRequestAction = (id: number, status: string, adminNotes?: string) => {
     fundRequestMutation.mutate({ id, status, adminNotes });
+  };
+
+  // Service management mutations
+  const createServiceMutation = useMutation({
+    mutationFn: async (serviceData: any) => {
+      await apiRequest('POST', '/api/services', serviceData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/services'] });
+      setShowServiceForm(false);
+      setNewService({
+        name: '',
+        description: '',
+        pricePerThousand: '',
+        minQuantity: '',
+        maxQuantity: '',
+        categoryId: ''
+      });
+      toast({
+        title: "Service created",
+        description: "New service has been created successfully.",
+      });
+    },
+  });
+
+  const updateServiceMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+      await apiRequest('PATCH', `/api/services/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/services'] });
+      setEditingService(null);
+      toast({
+        title: "Service updated",
+        description: "Service has been updated successfully.",
+      });
+    },
+  });
+
+  const deleteServiceMutation = useMutation({
+    mutationFn: async (serviceId: number) => {
+      await apiRequest('DELETE', `/api/services/${serviceId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/services'] });
+      toast({
+        title: "Service deleted",
+        description: "Service has been deleted successfully.",
+      });
+    },
+  });
+
+  // Service management handlers
+  const handleCreateService = (e: React.FormEvent) => {
+    e.preventDefault();
+    const serviceData = {
+      ...newService,
+      pricePerThousand: parseFloat(newService.pricePerThousand),
+      minQuantity: parseInt(newService.minQuantity),
+      maxQuantity: parseInt(newService.maxQuantity),
+      categoryId: parseInt(newService.categoryId),
+    };
+    createServiceMutation.mutate(serviceData);
+  };
+
+  const handleEditService = (service: any) => {
+    setEditingService(service);
+    setNewService({
+      name: service.name,
+      description: service.description || '',
+      pricePerThousand: service.pricePerThousand.toString(),
+      minQuantity: service.minQuantity.toString(),
+      maxQuantity: service.maxQuantity.toString(),
+      categoryId: service.categoryId.toString()
+    });
+    setShowServiceForm(true);
+  };
+
+  const handleUpdateService = (e: React.FormEvent) => {
+    e.preventDefault();
+    const serviceData = {
+      ...newService,
+      pricePerThousand: parseFloat(newService.pricePerThousand),
+      minQuantity: parseInt(newService.minQuantity),
+      maxQuantity: parseInt(newService.maxQuantity),
+      categoryId: parseInt(newService.categoryId),
+    };
+    updateServiceMutation.mutate({ id: editingService.id, data: serviceData });
+  };
+
+  const handleDeleteService = (serviceId: number) => {
+    if (confirm('Are you sure you want to delete this service?')) {
+      deleteServiceMutation.mutate(serviceId);
+    }
+  };
+
+  const resetServiceForm = () => {
+    setShowServiceForm(false);
+    setEditingService(null);
+    setNewService({
+      name: '',
+      description: '',
+      pricePerThousand: '',
+      minQuantity: '',
+      maxQuantity: '',
+      categoryId: ''
+    });
   };
 
   return (
@@ -443,31 +563,248 @@ export default function AdminDashboard() {
           <TabsContent value="platforms">
             <Card className="bg-gray-800 border-gray-700">
               <CardHeader>
-                <CardTitle>Platform Management</CardTitle>
-                <p className="text-gray-400">Manage social media platforms and services</p>
+                <CardTitle>Service Management</CardTitle>
+                <p className="text-gray-400">Add, edit, and manage services for each platform</p>
               </CardHeader>
               <CardContent>
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {platforms.map((platform: any) => (
-                    <div key={platform.id} className="bg-gray-700 rounded-lg p-4">
-                      <div className="flex items-center space-x-3 mb-3">
-                        <div className={`w-10 h-10 ${platform.color} rounded-lg flex items-center justify-center`}>
-                          <i className={`${platform.icon} text-white`}></i>
-                        </div>
-                        <div>
-                          <h4 className="font-semibold text-white">{platform.name}</h4>
-                          <p className="text-xs text-gray-400">Active platform</p>
-                        </div>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <Badge variant="secondary">Active</Badge>
-                        <Button size="sm" variant="outline">
-                          Manage Services
-                        </Button>
+                {!selectedPlatformId && !showServiceForm ? (
+                  <>
+                    <div className="mb-6">
+                      <h3 className="text-lg font-semibold mb-4">Select Platform to Manage Services</h3>
+                      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {platforms.map((platform: any) => (
+                          <div key={platform.id} className="bg-gray-700 rounded-lg p-4 cursor-pointer hover:bg-gray-600 transition-colors"
+                               onClick={() => setSelectedPlatformId(platform.id)}>
+                            <div className="flex items-center space-x-3 mb-3">
+                              <div className={`w-10 h-10 ${platform.color} rounded-lg flex items-center justify-center`}>
+                                <i className={`${platform.icon} text-white`}></i>
+                              </div>
+                              <div>
+                                <h4 className="font-semibold text-white">{platform.name}</h4>
+                                <p className="text-xs text-gray-400">
+                                  {categories.filter((cat: any) => cat.platformId === platform.id).length} categories
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex justify-between items-center">
+                              <Badge variant="secondary">Active</Badge>
+                              <Button size="sm" variant="outline">
+                                Manage Services
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  ))}
-                </div>
+                  </>
+                ) : showServiceForm ? (
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-semibold">
+                        {editingService ? 'Edit Service' : 'Add New Service'}
+                      </h3>
+                      <Button variant="outline" onClick={resetServiceForm}>
+                        Cancel
+                      </Button>
+                    </div>
+                    
+                    <form onSubmit={editingService ? handleUpdateService : handleCreateService} className="space-y-4">
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-300 mb-2">
+                            Service Name
+                          </label>
+                          <Input
+                            value={newService.name}
+                            onChange={(e) => setNewService({...newService, name: e.target.value})}
+                            placeholder="e.g., Instagram Followers"
+                            className="bg-gray-700 border-gray-600 text-white"
+                            required
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="block text-sm font-medium text-gray-300 mb-2">
+                            Category
+                          </label>
+                          <Select value={newService.categoryId} onValueChange={(value) => setNewService({...newService, categoryId: value})}>
+                            <SelectTrigger className="bg-gray-700 border-gray-600 text-white">
+                              <SelectValue placeholder="Select category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {categories.filter((cat: any) => selectedPlatformId ? cat.platformId === selectedPlatformId : true)
+                                .map((category: any) => (
+                                <SelectItem key={category.id} value={category.id.toString()}>
+                                  {category.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Description
+                        </label>
+                        <Textarea
+                          value={newService.description}
+                          onChange={(e) => setNewService({...newService, description: e.target.value})}
+                          placeholder="Service description..."
+                          className="bg-gray-700 border-gray-600 text-white"
+                        />
+                      </div>
+                      
+                      <div className="grid md:grid-cols-3 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-300 mb-2">
+                            Price per 1000 (₹)
+                          </label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            value={newService.pricePerThousand}
+                            onChange={(e) => setNewService({...newService, pricePerThousand: e.target.value})}
+                            placeholder="0.00"
+                            className="bg-gray-700 border-gray-600 text-white"
+                            required
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="block text-sm font-medium text-gray-300 mb-2">
+                            Min Quantity
+                          </label>
+                          <Input
+                            type="number"
+                            value={newService.minQuantity}
+                            onChange={(e) => setNewService({...newService, minQuantity: e.target.value})}
+                            placeholder="100"
+                            className="bg-gray-700 border-gray-600 text-white"
+                            required
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="block text-sm font-medium text-gray-300 mb-2">
+                            Max Quantity
+                          </label>
+                          <Input
+                            type="number"
+                            value={newService.maxQuantity}
+                            onChange={(e) => setNewService({...newService, maxQuantity: e.target.value})}
+                            placeholder="10000"
+                            className="bg-gray-700 border-gray-600 text-white"
+                            required
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="flex space-x-4">
+                        <Button 
+                          type="submit" 
+                          className="bg-green-600 hover:bg-green-700"
+                          disabled={createServiceMutation.isPending || updateServiceMutation.isPending}
+                        >
+                          {editingService ? 'Update Service' : 'Create Service'}
+                        </Button>
+                        <Button type="button" variant="outline" onClick={resetServiceForm}>
+                          Cancel
+                        </Button>
+                      </div>
+                    </form>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <Button variant="outline" size="sm" onClick={() => setSelectedPlatformId(null)}>
+                          ← Back to Platforms
+                        </Button>
+                        {selectedPlatformId && (
+                          <div className="flex items-center space-x-2">
+                            {(() => {
+                              const platform = platforms.find((p: any) => p.id === selectedPlatformId);
+                              return platform ? (
+                                <>
+                                  <div className={`w-8 h-8 ${platform.color} rounded-lg flex items-center justify-center`}>
+                                    <i className={`${platform.icon} text-white text-sm`}></i>
+                                  </div>
+                                  <h3 className="text-lg font-semibold">{platform.name} Services</h3>
+                                </>
+                              ) : null;
+                            })()}
+                          </div>
+                        )}
+                      </div>
+                      <Button onClick={() => setShowServiceForm(true)} className="bg-blue-600 hover:bg-blue-700">
+                        Add New Service
+                      </Button>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      {services
+                        .filter((service: any) => {
+                          const category = categories.find((cat: any) => cat.id === service.categoryId);
+                          return category && category.platformId === selectedPlatformId;
+                        })
+                        .map((service: any) => {
+                          const category = categories.find((cat: any) => cat.id === service.categoryId);
+                          return (
+                            <div key={service.id} className="bg-gray-700 rounded-lg p-4 border border-gray-600">
+                              <div className="flex flex-col lg:flex-row lg:items-center justify-between">
+                                <div className="flex-1">
+                                  <div className="flex items-center space-x-3 mb-2">
+                                    <h4 className="text-lg font-semibold text-white">{service.name}</h4>
+                                    <Badge variant="secondary">{category?.name}</Badge>
+                                  </div>
+                                  {service.description && (
+                                    <p className="text-sm text-gray-400 mb-2">{service.description}</p>
+                                  )}
+                                  <div className="flex items-center space-x-4 text-sm text-gray-300">
+                                    <span>Rate: {formatCurrency(service.pricePerThousand)}/1000</span>
+                                    <span>•</span>
+                                    <span>Min: {service.minQuantity}</span>
+                                    <span>•</span>
+                                    <span>Max: {service.maxQuantity}</span>
+                                  </div>
+                                </div>
+                                <div className="flex items-center space-x-2 mt-4 lg:mt-0">
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleEditService(service)}
+                                  >
+                                    Edit
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    onClick={() => handleDeleteService(service.id)}
+                                    disabled={deleteServiceMutation.isPending}
+                                  >
+                                    Delete
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      
+                      {services.filter((service: any) => {
+                        const category = categories.find((cat: any) => cat.id === service.categoryId);
+                        return category && category.platformId === selectedPlatformId;
+                      }).length === 0 && (
+                        <div className="text-center py-8">
+                          <p className="text-gray-400 mb-4">No services found for this platform</p>
+                          <Button onClick={() => setShowServiceForm(true)} className="bg-blue-600 hover:bg-blue-700">
+                            Add First Service
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
