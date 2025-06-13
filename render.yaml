@@ -1,0 +1,22 @@
+databases:
+  - name: silk-route-db
+    databaseName: silk_route
+    user: silk_route_user
+
+services:
+  - type: web
+    name: silk-route
+    env: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: silk-route-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+    healthCheckPath: /
