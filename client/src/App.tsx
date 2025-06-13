@@ -24,13 +24,17 @@ interface User {
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
 
+  // Show loading spinner while checking authentication
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-silk-blue"></div>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-white">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-silk-blue"></div>
       </div>
     );
   }
+
+  // Add debug info (remove in production)
+  console.log('Auth state:', { isAuthenticated, isLoading, user, isAdmin: user?.isAdmin });
 
   return (
     <Switch>
@@ -47,6 +51,7 @@ function Router() {
             <>
               <Route path="/admin/dashboard" component={AdminDashboard} />
               <Route path="/admin" component={AdminDashboard} />
+              <Route path="/home" component={AdminDashboard} />
               <Route path="/" component={AdminDashboard} />
             </>
           ) : (

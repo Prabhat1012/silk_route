@@ -1,3 +1,4 @@
+import React from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -20,12 +21,20 @@ export function useAuth() {
 
   const hasToken = typeof window !== 'undefined' && !!localStorage.getItem("auth_token");
   
-  const { data: user, isLoading } = useQuery<User>({
+  const { data: user, isLoading, error } = useQuery<User>({
     queryKey: ["/api/auth/me"],
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
     enabled: hasToken, // Only run if token exists
   });
+
+  // Clear token if auth fails
+  React.useEffect(() => {
+    if (error && hasToken) {
+      localStorage.removeItem("auth_token");
+      queryClient.clear();
+    }
+  }, [error, hasToken, queryClient]);
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: { email: string; password: string }) => {
