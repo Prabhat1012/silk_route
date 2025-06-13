@@ -198,15 +198,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/service-categories', authenticateToken, requireAdmin, async (req, res) => {
-    try {
-      const categoryData = insertServiceCategorySchema.parse(req.body);
-      const category = await storage.createServiceCategory(categoryData);
-      res.json(category);
-    } catch (error) {
-      res.status(400).json({ message: 'Invalid category data' });
-    }
-  });
+
 
   // Service routes
   app.get('/api/services', async (req, res) => {

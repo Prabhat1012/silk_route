@@ -19,10 +19,12 @@ export default function AdminDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  // State for service management
+  // State for management
   const [selectedPlatformId, setSelectedPlatformId] = useState<number | null>(null);
   const [showServiceForm, setShowServiceForm] = useState(false);
+  const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [editingService, setEditingService] = useState<any>(null);
+  const [editingCategory, setEditingCategory] = useState<any>(null);
   const [newService, setNewService] = useState({
     name: '',
     description: '',
@@ -30,6 +32,11 @@ export default function AdminDashboard() {
     minQuantity: '',
     maxQuantity: '',
     categoryId: ''
+  });
+  const [newCategory, setNewCategory] = useState({
+    name: '',
+    description: '',
+    platformId: ''
   });
 
   // Fetch admin stats
@@ -127,6 +134,53 @@ export default function AdminDashboard() {
     fundRequestMutation.mutate({ id, status, adminNotes });
   };
 
+  // Category management mutations
+  const createCategoryMutation = useMutation({
+    mutationFn: async (categoryData: any) => {
+      await apiRequest('POST', '/api/service-categories', categoryData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
+      setShowCategoryForm(false);
+      setNewCategory({
+        name: '',
+        description: '',
+        platformId: ''
+      });
+      toast({
+        title: "Category created",
+        description: "New category has been created successfully.",
+      });
+    },
+  });
+
+  const updateCategoryMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+      await apiRequest('PATCH', `/api/service-categories/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
+      setEditingCategory(null);
+      toast({
+        title: "Category updated",
+        description: "Category has been updated successfully.",
+      });
+    },
+  });
+
+  const deleteCategoryMutation = useMutation({
+    mutationFn: async (categoryId: number) => {
+      await apiRequest('DELETE', `/api/service-categories/${categoryId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
+      toast({
+        title: "Category deleted",
+        description: "Category has been deleted successfully.",
+      });
+    },
+  });
+
   // Service management mutations
   const createServiceMutation = useMutation({
     mutationFn: async (serviceData: any) => {
@@ -219,6 +273,51 @@ export default function AdminDashboard() {
     if (confirm('Are you sure you want to delete this service?')) {
       deleteServiceMutation.mutate(serviceId);
     }
+  };
+
+  // Category management handlers
+  const handleCreateCategory = (e: React.FormEvent) => {
+    e.preventDefault();
+    const categoryData = {
+      ...newCategory,
+      platformId: parseInt(newCategory.platformId),
+    };
+    createCategoryMutation.mutate(categoryData);
+  };
+
+  const handleEditCategory = (category: any) => {
+    setEditingCategory(category);
+    setNewCategory({
+      name: category.name,
+      description: category.description || '',
+      platformId: category.platformId.toString()
+    });
+    setShowCategoryForm(true);
+  };
+
+  const handleUpdateCategory = (e: React.FormEvent) => {
+    e.preventDefault();
+    const categoryData = {
+      ...newCategory,
+      platformId: parseInt(newCategory.platformId),
+    };
+    updateCategoryMutation.mutate({ id: editingCategory.id, data: categoryData });
+  };
+
+  const handleDeleteCategory = (categoryId: number) => {
+    if (confirm('Are you sure you want to delete this category?')) {
+      deleteCategoryMutation.mutate(categoryId);
+    }
+  };
+
+  const resetCategoryForm = () => {
+    setShowCategoryForm(false);
+    setEditingCategory(null);
+    setNewCategory({
+      name: '',
+      description: '',
+      platformId: ''
+    });
   };
 
   const resetServiceForm = () => {
@@ -326,6 +425,8 @@ export default function AdminDashboard() {
             <TabsTrigger value="orders">Order Management</TabsTrigger>
             <TabsTrigger value="fund-requests">Fund Requests</TabsTrigger>
             <TabsTrigger value="platforms">Platform Management</TabsTrigger>
+            <TabsTrigger value="categories">Category Management</TabsTrigger>
+            <TabsTrigger value="services">Service Management</TabsTrigger>
             <TabsTrigger value="payments">Payment Settings</TabsTrigger>
           </TabsList>
 
@@ -805,6 +906,365 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                 )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Category Management Tab */}
+          <TabsContent value="categories">
+            <Card className="bg-gray-800 border-gray-700">
+              <CardHeader>
+                <CardTitle>Category Management</CardTitle>
+                <p className="text-gray-400">Create and manage service categories for each platform</p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  <div className="flex justify-between items-center">
+                    <h3 className="text-lg font-semibold">Service Categories</h3>
+                    <Button onClick={() => setShowCategoryForm(true)} className="bg-blue-600 hover:bg-blue-700">
+                      Add Category
+                    </Button>
+                  </div>
+
+                  {showCategoryForm && (
+                    <Card className="bg-gray-700 border-gray-600">
+                      <CardHeader>
+                        <CardTitle className="text-lg">
+                          {editingCategory ? 'Edit Category' : 'Add New Category'}
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <form onSubmit={editingCategory ? handleUpdateCategory : handleCreateCategory} className="space-y-4">
+                          <div className="grid md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-sm font-medium text-gray-300 mb-2">
+                                Category Name
+                              </label>
+                              <Input
+                                value={newCategory.name}
+                                onChange={(e) => setNewCategory({...newCategory, name: e.target.value})}
+                                placeholder="e.g., Followers"
+                                className="bg-gray-600 border-gray-500 text-white"
+                                required
+                              />
+                            </div>
+                            
+                            <div>
+                              <label className="block text-sm font-medium text-gray-300 mb-2">
+                                Platform
+                              </label>
+                              <Select value={newCategory.platformId} onValueChange={(value) => setNewCategory({...newCategory, platformId: value})}>
+                                <SelectTrigger className="bg-gray-600 border-gray-500 text-white">
+                                  <SelectValue placeholder="Select platform" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {(platforms as any[]).map((platform: any) => (
+                                    <SelectItem key={platform.id} value={platform.id.toString()}>
+                                      <div className="flex items-center space-x-2">
+                                        <i className={`${platform.icon} text-sm`}></i>
+                                        <span>{platform.name}</span>
+                                      </div>
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              Description (Optional)
+                            </label>
+                            <Textarea
+                              value={newCategory.description}
+                              onChange={(e) => setNewCategory({...newCategory, description: e.target.value})}
+                              placeholder="Description of this category..."
+                              className="bg-gray-600 border-gray-500 text-white"
+                              rows={3}
+                            />
+                          </div>
+                          
+                          <div className="flex justify-end space-x-2">
+                            <Button type="button" variant="outline" onClick={resetCategoryForm}>
+                              Cancel
+                            </Button>
+                            <Button 
+                              type="submit" 
+                              className="bg-blue-600 hover:bg-blue-700"
+                              disabled={createCategoryMutation.isPending || updateCategoryMutation.isPending}
+                            >
+                              {editingCategory ? 'Update' : 'Create'} Category
+                            </Button>
+                          </div>
+                        </form>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  <div className="space-y-4">
+                    {(categories as any[]).map((category: any) => {
+                      const platform = (platforms as any[]).find((p: any) => p.id === category.platformId);
+                      return (
+                        <div key={category.id} className="bg-gray-700 rounded-lg p-4 border border-gray-600">
+                          <div className="flex flex-col lg:flex-row lg:items-center justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center space-x-3 mb-2">
+                                {platform && (
+                                  <div className={`w-8 h-8 ${platform.color} rounded-lg flex items-center justify-center`}>
+                                    <i className={`${platform.icon} text-white text-sm`}></i>
+                                  </div>
+                                )}
+                                <div>
+                                  <h4 className="text-lg font-semibold text-white">{category.name}</h4>
+                                  <p className="text-sm text-gray-400">{platform?.name || 'Unknown Platform'}</p>
+                                </div>
+                              </div>
+                              {category.description && (
+                                <p className="text-sm text-gray-400 mb-2">{category.description}</p>
+                              )}
+                              <div className="text-sm text-gray-300">
+                                {(services as any[]).filter((s: any) => s.categoryId === category.id).length} services
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-2 mt-4 lg:mt-0">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleEditCategory(category)}
+                              >
+                                Edit
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={() => handleDeleteCategory(category.id)}
+                                disabled={deleteCategoryMutation.isPending}
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    
+                    {(categories as any[]).length === 0 && (
+                      <div className="text-center py-8">
+                        <p className="text-gray-400 mb-4">No categories found</p>
+                        <Button onClick={() => setShowCategoryForm(true)} className="bg-blue-600 hover:bg-blue-700">
+                          Add First Category
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Service Management Tab */}
+          <TabsContent value="services">
+            <Card className="bg-gray-800 border-gray-700">
+              <CardHeader>
+                <CardTitle>Service Management</CardTitle>
+                <p className="text-gray-400">Create and manage individual services</p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  <div className="flex justify-between items-center">
+                    <h3 className="text-lg font-semibold">All Services</h3>
+                    <Button onClick={() => setShowServiceForm(true)} className="bg-blue-600 hover:bg-blue-700">
+                      Add Service
+                    </Button>
+                  </div>
+
+                  {showServiceForm && (
+                    <Card className="bg-gray-700 border-gray-600">
+                      <CardHeader>
+                        <CardTitle className="text-lg">
+                          {editingService ? 'Edit Service' : 'Add New Service'}
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <form onSubmit={editingService ? handleUpdateService : handleCreateService} className="space-y-4">
+                          <div className="grid md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-sm font-medium text-gray-300 mb-2">
+                                Service Name
+                              </label>
+                              <Input
+                                value={newService.name}
+                                onChange={(e) => setNewService({...newService, name: e.target.value})}
+                                placeholder="e.g., Instagram Followers"
+                                className="bg-gray-600 border-gray-500 text-white"
+                                required
+                              />
+                            </div>
+                            
+                            <div>
+                              <label className="block text-sm font-medium text-gray-300 mb-2">
+                                Category
+                              </label>
+                              <Select value={newService.categoryId} onValueChange={(value) => setNewService({...newService, categoryId: value})}>
+                                <SelectTrigger className="bg-gray-600 border-gray-500 text-white">
+                                  <SelectValue placeholder="Select category" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {(categories as any[]).map((category: any) => {
+                                    const platform = (platforms as any[]).find((p: any) => p.id === category.platformId);
+                                    return (
+                                      <SelectItem key={category.id} value={category.id.toString()}>
+                                        <div className="flex items-center space-x-2">
+                                          {platform && <i className={`${platform.icon} text-sm`}></i>}
+                                          <span>{platform?.name} - {category.name}</span>
+                                        </div>
+                                      </SelectItem>
+                                    );
+                                  })}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              Description (Optional)
+                            </label>
+                            <Textarea
+                              value={newService.description}
+                              onChange={(e) => setNewService({...newService, description: e.target.value})}
+                              placeholder="Description of this service..."
+                              className="bg-gray-600 border-gray-500 text-white"
+                              rows={3}
+                            />
+                          </div>
+
+                          <div className="grid md:grid-cols-3 gap-4">
+                            <div>
+                              <label className="block text-sm font-medium text-gray-300 mb-2">
+                                Price per 1000
+                              </label>
+                              <Input
+                                type="number"
+                                step="0.01"
+                                value={newService.pricePerThousand}
+                                onChange={(e) => setNewService({...newService, pricePerThousand: e.target.value})}
+                                placeholder="10.00"
+                                className="bg-gray-600 border-gray-500 text-white"
+                                required
+                              />
+                            </div>
+                            
+                            <div>
+                              <label className="block text-sm font-medium text-gray-300 mb-2">
+                                Minimum Quantity
+                              </label>
+                              <Input
+                                type="number"
+                                value={newService.minQuantity}
+                                onChange={(e) => setNewService({...newService, minQuantity: e.target.value})}
+                                placeholder="100"
+                                className="bg-gray-600 border-gray-500 text-white"
+                                required
+                              />
+                            </div>
+                            
+                            <div>
+                              <label className="block text-sm font-medium text-gray-300 mb-2">
+                                Maximum Quantity
+                              </label>
+                              <Input
+                                type="number"
+                                value={newService.maxQuantity}
+                                onChange={(e) => setNewService({...newService, maxQuantity: e.target.value})}
+                                placeholder="10000"
+                                className="bg-gray-600 border-gray-500 text-white"
+                                required
+                              />
+                            </div>
+                          </div>
+                          
+                          <div className="flex justify-end space-x-2">
+                            <Button type="button" variant="outline" onClick={resetServiceForm}>
+                              Cancel
+                            </Button>
+                            <Button 
+                              type="submit" 
+                              className="bg-blue-600 hover:bg-blue-700"
+                              disabled={createServiceMutation.isPending || updateServiceMutation.isPending}
+                            >
+                              {editingService ? 'Update' : 'Create'} Service
+                            </Button>
+                          </div>
+                        </form>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  <div className="space-y-4">
+                    {(services as any[]).map((service: any) => {
+                      const category = (categories as any[]).find((c: any) => c.id === service.categoryId);
+                      const platform = category ? (platforms as any[]).find((p: any) => p.id === category.platformId) : null;
+                      return (
+                        <div key={service.id} className="bg-gray-700 rounded-lg p-4 border border-gray-600">
+                          <div className="flex flex-col lg:flex-row lg:items-center justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center space-x-3 mb-2">
+                                {platform && (
+                                  <div className={`w-8 h-8 ${platform.color} rounded-lg flex items-center justify-center`}>
+                                    <i className={`${platform.icon} text-white text-sm`}></i>
+                                  </div>
+                                )}
+                                <div>
+                                  <h4 className="text-lg font-semibold text-white">{service.name}</h4>
+                                  <p className="text-sm text-gray-400">
+                                    {platform?.name || 'Unknown'} - {category?.name || 'Unknown Category'}
+                                  </p>
+                                </div>
+                              </div>
+                              {service.description && (
+                                <p className="text-sm text-gray-400 mb-2">{service.description}</p>
+                              )}
+                              <div className="flex items-center space-x-4 text-sm text-gray-300">
+                                <span>Rate: {formatCurrency(service.pricePerThousand)}/1000</span>
+                                <span>•</span>
+                                <span>Min: {service.minQuantity}</span>
+                                <span>•</span>
+                                <span>Max: {service.maxQuantity}</span>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-2 mt-4 lg:mt-0">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleEditService(service)}
+                              >
+                                Edit
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={() => handleDeleteService(service.id)}
+                                disabled={deleteServiceMutation.isPending}
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    
+                    {(services as any[]).length === 0 && (
+                      <div className="text-center py-8">
+                        <p className="text-gray-400 mb-4">No services found</p>
+                        <Button onClick={() => setShowServiceForm(true)} className="bg-blue-600 hover:bg-blue-700">
+                          Add First Service
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
