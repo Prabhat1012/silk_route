@@ -85,8 +85,16 @@ export default function AddFunds() {
             <CardContent className="p-8">
               <h3 className="text-xl font-semibold text-gray-900 mb-6">UPI Payment</h3>
               <div className="bg-white rounded-xl p-6 text-center shadow-sm">
-                <div className="w-48 h-48 bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl mx-auto mb-4 flex items-center justify-center">
-                  <QRCodeIcon className="w-16 h-16 text-gray-400" />
+                <div className="w-48 h-48 bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl mx-auto mb-4 flex items-center justify-center overflow-hidden">
+                  {(paymentSettings as any)?.qrCodeImage ? (
+                    <img
+                      src={(paymentSettings as any).qrCodeImage}
+                      alt="Payment QR Code"
+                      className="w-full h-full object-cover rounded-xl"
+                    />
+                  ) : (
+                    <QRCodeIcon className="w-16 h-16 text-gray-400" />
+                  )}
                 </div>
                 <p className="text-sm text-gray-600 mb-2">Scan QR code to pay</p>
                 <p className="text-xs text-gray-500">
@@ -158,13 +166,36 @@ export default function AddFunds() {
                       ))}
                     </div>
                   </div>
+
+                  {/* Reference Number Input */}
+                  <FormField
+                    control={form.control}
+                    name="referenceNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Payment Reference/UTR Number</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="text"
+                            placeholder="Enter UTR or transaction reference number"
+                            className="bg-white border border-gray-300 rounded-lg px-4 py-3"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                        <div className="text-xs text-gray-500">
+                          Enter the UTR or reference number from your payment transaction
+                        </div>
+                      </FormItem>
+                    )}
+                  />
                   
                   <Button
                     type="submit"
                     className="w-full bg-silk-red hover:bg-silk-red/90 py-3 font-semibold"
-                    disabled={addFundsMutation.isPending || !form.watch('amount') || form.watch('amount') < 10}
+                    disabled={fundRequestMutation.isPending || !form.watch('amount') || form.watch('amount') < 10}
                   >
-                    {addFundsMutation.isPending ? "Processing..." : "Add Funds"}
+                    {fundRequestMutation.isPending ? "Processing..." : "Submit Request"}
                   </Button>
                 </form>
               </Form>

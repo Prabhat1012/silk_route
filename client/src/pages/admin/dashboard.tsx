@@ -39,6 +39,11 @@ export default function AdminDashboard() {
     queryKey: ['/api/payment-settings'],
   });
 
+  // Fetch fund requests
+  const { data: fundRequests = [] } = useQuery({
+    queryKey: ['/api/admin/fund-requests'],
+  });
+
   // Update order status mutation
   const updateOrderStatusMutation = useMutation({
     mutationFn: async ({ orderId, status, progress }: { orderId: number; status: string; progress?: number }) => {
@@ -55,7 +60,7 @@ export default function AdminDashboard() {
 
   // Update payment settings mutation
   const updatePaymentSettingsMutation = useMutation({
-    mutationFn: async (settings: { upiId?: string; paymentInstructions?: string }) => {
+    mutationFn: async (settings: { upiId?: string; paymentInstructions?: string; qrCodeImage?: string }) => {
       await apiRequest('POST', '/api/payment-settings', settings);
     },
     onSuccess: () => {
@@ -63,6 +68,20 @@ export default function AdminDashboard() {
       toast({
         title: "Settings updated",
         description: "Payment settings have been updated successfully.",
+      });
+    },
+  });
+
+  // Fund request approval/rejection mutation
+  const fundRequestMutation = useMutation({
+    mutationFn: async ({ id, status, adminNotes }: { id: number; status: string; adminNotes?: string }) => {
+      await apiRequest('PATCH', `/api/admin/fund-requests/${id}`, { status, adminNotes });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/fund-requests'] });
+      toast({
+        title: "Fund request updated",
+        description: "Fund request has been processed successfully.",
       });
     },
   });
@@ -77,7 +96,12 @@ export default function AdminDashboard() {
     updatePaymentSettingsMutation.mutate({
       upiId: formData.get('upiId') as string,
       paymentInstructions: formData.get('paymentInstructions') as string,
+      qrCodeImage: formData.get('qrCodeImage') as string,
     });
+  };
+
+  const handleFundRequestAction = (id: number, status: string, adminNotes?: string) => {
+    fundRequestMutation.mutate({ id, status, adminNotes });
   };
 
   return (
@@ -170,6 +194,7 @@ export default function AdminDashboard() {
         <Tabs defaultValue="orders" className="space-y-6">
           <TabsList className="bg-gray-800 border-gray-700">
             <TabsTrigger value="orders">Order Management</TabsTrigger>
+            <TabsTrigger value="fund-requests">Fund Requests</TabsTrigger>
             <TabsTrigger value="platforms">Platform Management</TabsTrigger>
             <TabsTrigger value="payments">Payment Settings</TabsTrigger>
           </TabsList>
@@ -218,6 +243,74 @@ export default function AdminDashboard() {
                                 <SelectItem value="failed">Failed</SelectItem>
                               </SelectContent>
                             </Select>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Fund Requests Tab */}
+          <TabsContent value="fund-requests">
+            <Card className="bg-gray-800 border-gray-700">
+              <CardHeader>
+                <CardTitle>Fund Requests</CardTitle>
+                <p className="text-gray-400">Review and approve customer fund requests</p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {(fundRequests as any[]).length === 0 ? (
+                    <p className="text-center text-gray-400 py-8">No fund requests found</p>
+                  ) : (
+                    (fundRequests as any[]).map((request: any) => (
+                      <div key={request.id} className="bg-gray-700 rounded-lg p-4">
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between">
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-white mb-1">Request #{request.id}</h4>
+                            <p className="text-sm text-gray-300 mb-2">Amount: {formatCurrency(request.amount)}</p>
+                            <div className="flex items-center space-x-4 text-xs text-gray-400">
+                              <span>{formatDate(request.createdAt)}</span>
+                              <span>•</span>
+                              <span>UTR: {request.referenceNumber}</span>
+                            </div>
+                            {request.adminNotes && (
+                              <p className="text-xs text-gray-500 mt-2">
+                                Admin Notes: {request.adminNotes}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex items-center space-x-4 mt-4 lg:mt-0">
+                            <Badge 
+                              className={
+                                request.status === 'pending' ? 'bg-yellow-600' :
+                                request.status === 'approved' ? 'bg-green-600' : 'bg-red-600'
+                              }
+                            >
+                              {request.status}
+                            </Badge>
+                            {request.status === 'pending' && (
+                              <div className="flex space-x-2">
+                                <Button
+                                  size="sm"
+                                  className="bg-green-600 hover:bg-green-700"
+                                  onClick={() => handleFundRequestAction(request.id, 'approved', 'Payment verified and approved')}
+                                  disabled={fundRequestMutation.isPending}
+                                >
+                                  Approve
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() => handleFundRequestAction(request.id, 'rejected', 'Payment could not be verified')}
+                                  disabled={fundRequestMutation.isPending}
+                                >
+                                  Reject
+                                </Button>
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -277,10 +370,24 @@ export default function AdminDashboard() {
                       </label>
                       <Input
                         name="upiId"
-                        defaultValue={paymentSettings?.upiId || ''}
+                        defaultValue={(paymentSettings as any)?.upiId || ''}
                         placeholder="your-upi@provider"
                         className="bg-gray-700 border-gray-600 text-white"
                       />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        QR Code Image URL
+                      </label>
+                      <Input
+                        name="qrCodeImage"
+                        defaultValue={(paymentSettings as any)?.qrCodeImage || ''}
+                        placeholder="https://example.com/qr-code.png"
+                        className="bg-gray-700 border-gray-600 text-white"
+                      />
+                      <div className="text-xs text-gray-400 mt-1">
+                        Upload your QR code image to an image hosting service and paste the URL here
+                      </div>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-300 mb-2">
@@ -288,7 +395,7 @@ export default function AdminDashboard() {
                       </label>
                       <Textarea
                         name="paymentInstructions"
-                        defaultValue={paymentSettings?.paymentInstructions || ''}
+                        defaultValue={(paymentSettings as any)?.paymentInstructions || ''}
                         placeholder="Enter payment instructions for customers"
                         className="bg-gray-700 border-gray-600 text-white min-h-[100px]"
                       />
