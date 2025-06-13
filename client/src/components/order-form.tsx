@@ -16,7 +16,7 @@ import { BoltIcon } from '@/components/ui/icons';
 const orderSchema = z.object({
   serviceId: z.number().min(1, 'Please select a service'),
   url: z.string().url('Please enter a valid URL'),
-  quantity: z.number().min(1, 'Quantity must be at least 1'),
+  quantity: z.number().min(1, 'Please enter quantity'),
 });
 
 type OrderFormData = z.infer<typeof orderSchema>;
@@ -33,7 +33,7 @@ export default function OrderForm() {
     defaultValues: {
       serviceId: 0,
       url: '',
-      quantity: 100,
+      quantity: undefined,
     },
     mode: 'onChange',
   });
@@ -108,9 +108,14 @@ export default function OrderForm() {
   useEffect(() => {
     const quantity = form.watch('quantity');
     const service = currentService || selectedService;
-    if (service && quantity && quantity > 0) {
-      const total = calculateOrderTotal(quantity, (service as any).pricePerThousand || "0");
-      setTotalCharge(total);
+    if (service && quantity && quantity > 0 && (service as any).pricePerThousand) {
+      const priceStr = String((service as any).pricePerThousand);
+      if (priceStr && !isNaN(parseFloat(priceStr))) {
+        const total = calculateOrderTotal(quantity, priceStr);
+        setTotalCharge(total);
+      } else {
+        setTotalCharge(0);
+      }
     } else {
       setTotalCharge(0);
     }
@@ -276,13 +281,13 @@ export default function OrderForm() {
                         <div className="relative">
                           <Input
                             type="number"
-                            placeholder={selectedService ? `${((selectedService as any).minQuantity || 100).toLocaleString()}` : "100"}
+                            placeholder={selectedService ? `Min: ${((selectedService as any).minQuantity || 100).toLocaleString()}` : "Enter quantity"}
                             className="bg-gray-100 border border-gray-300 rounded-lg px-4 py-3 pr-20"
-                            min={selectedService ? ((selectedService as any).minQuantity || 100) : 100}
+                            min={selectedService ? ((selectedService as any).minQuantity || 100) : 1}
                             max={selectedService ? ((selectedService as any).maxQuantity || 10000) : 10000}
                             {...field}
                             onChange={(e) => {
-                              const value = parseInt(e.target.value) || 0;
+                              const value = e.target.value === '' ? undefined : parseInt(e.target.value);
                               field.onChange(value);
                             }}
                           />
@@ -317,17 +322,17 @@ export default function OrderForm() {
                             <div className="bg-gradient-to-r from-green-100 to-blue-100 rounded-lg p-3 border border-green-200">
                               <div className="flex justify-between items-center">
                                 <div>
-                                  <div className="text-sm text-gray-600">Total Charge</div>
+                                  <div className="text-sm text-gray-600">Total Charges</div>
                                   <div className="text-xl font-bold text-green-600">
                                     {formatCurrency(totalCharge)}
                                   </div>
                                 </div>
                                 <div className="text-right">
                                   <div className="text-xs text-gray-500">
-                                    {(form.watch('quantity') || 0).toLocaleString()} × {formatCurrency(parseFloat((selectedService as any).pricePerThousand))} for 1000
+                                    {(form.watch('quantity') || 0).toLocaleString()} × {formatCurrency(parseFloat((selectedService as any).pricePerThousand || "0"))} per 1000
                                   </div>
                                   <div className="text-sm font-medium text-gray-700">
-                                    = {formatCurrency(totalCharge)}
+                                    Total: {formatCurrency(totalCharge)}
                                   </div>
                                 </div>
                               </div>
@@ -340,41 +345,7 @@ export default function OrderForm() {
                   )}
                 />
 
-                {/* Charge Display */}
-                {selectedService && totalCharge > 0 && (
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-600">Total Charge</label>
-                    <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-2 border-green-200">
-                      <CardContent className="p-6">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <div className="text-3xl font-bold text-green-600 mb-1">
-                              {formatCurrency(totalCharge)}
-                            </div>
-                            <div className="text-sm text-gray-600">
-                              {(form.watch('quantity') || 0).toLocaleString()} items × {formatCurrency(parseFloat((selectedService as any).pricePerThousand))} for 1000
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-sm text-gray-500 mb-1">You'll pay</div>
-                            <div className="text-lg font-semibold text-gray-800">
-                              {formatCurrency(totalCharge)}
-                            </div>
-                          </div>
-                        </div>
-                        
-                        <div className="mt-4 pt-4 border-t border-gray-200">
-                          <div className="flex justify-between text-sm text-gray-600">
-                            <span>Processing starts:</span>
-                            <span className="font-medium text-green-600">
-                              {(selectedService as any).isInstantStart ? 'Instantly' : 'Within 24 hours'}
-                            </span>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                )}
+
 
                 {/* Submit Button */}
                 <Button
