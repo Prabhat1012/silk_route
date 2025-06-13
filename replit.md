@@ -116,7 +116,10 @@ This is a full-stack social media services marketplace application built with mo
 
 ## Changelog
 
-- June 13, 2025. Initial setup
+- June 13, 2025: Initial setup
+- June 13, 2025: Fixed database connection and admin authentication
+- June 13, 2025: Improved navigation flow with automatic redirects for login pages
+- June 13, 2025: Fixed fund request submission and admin approval system
 
 ## User Preferences
 
