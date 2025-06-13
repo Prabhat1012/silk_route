@@ -7,7 +7,7 @@ interface User {
   firstName?: string;
   lastName?: string;
   balance: string;
-  isAdmin?: boolean;
+  isAdmin: boolean;
 }
 
 interface AuthResponse {
@@ -22,6 +22,7 @@ export function useAuth() {
     queryKey: ["/api/auth/me"],
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
+    enabled: !!localStorage.getItem("auth_token"), // Only run if token exists
   });
 
   const loginMutation = useMutation({
@@ -66,15 +67,4 @@ export function useAuth() {
   };
 }
 
-// Add auth token to requests
-const originalFetch = window.fetch;
-window.fetch = function (url, options = {}) {
-  const token = localStorage.getItem("auth_token");
-  if (token) {
-    options.headers = {
-      ...options.headers,
-      Authorization: `Bearer ${token}`,
-    };
-  }
-  return originalFetch(url, options);
-};
+

@@ -177,8 +177,8 @@ export default function Register() {
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600">
               Already have an account?{' '}
-              <Link href="/login">
-                <a className="text-silk-blue hover:underline">Sign in here</a>
+              <Link href="/login" className="text-silk-blue hover:underline">
+                Sign in here
               </Link>
             </p>
           </div>
