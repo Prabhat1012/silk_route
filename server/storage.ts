@@ -121,7 +121,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deletePlatform(id: number): Promise<void> {
-    await db.delete().from(platforms).where(eq(platforms.id, id));
+    await db.delete(platforms).where(eq(platforms.id, id));
   }
 
   // Service category operations
