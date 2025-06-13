@@ -8,8 +8,10 @@ A full-stack social media services marketplace application built with modern web
 - **User Authentication**: JWT-based authentication with separate admin and user portals
 - **Service Management**: Multi-platform support with hierarchical service organization
 - **Order Processing**: Complete order lifecycle management with progress tracking
+- **Real-time Synchronization**: Admin and customer order pages stay connected with live updates
 - **Fund Management**: User wallet system with payment request workflow
 - **Admin Dashboard**: Comprehensive admin panel for managing orders, services, and users
+- **Order Notifications**: Real-time status notifications for customers when orders are updated
 - **Responsive Design**: Modern UI built with Tailwind CSS and shadcn/ui components
 
 ## 🛠 Tech Stack
@@ -166,7 +168,9 @@ npm start
 - `POST /api/orders` - Create new order
 - `GET /api/orders` - Get user orders
 - `GET /api/admin/orders` - Get all orders (admin)
-- `PUT /api/admin/orders/:id/status` - Update order status (admin)
+- `PATCH /api/admin/orders/:id/status` - Update order status (admin)
+- `PATCH /api/admin/orders/bulk-update` - Bulk update order status (admin)
+- `POST /api/admin/orders/:id/refund` - Process order refund (admin)
 
 ### Fund Management
 - `POST /api/fund-requests` - Create fund request
@@ -209,15 +213,41 @@ UPDATE users SET "isAdmin" = true WHERE email = 'user@example.com';
 - Browse services by platform and category
 - Place orders with quantity selection
 - Add funds to wallet
-- Track order history and status
+- Track order history and status with real-time updates
+- Receive instant notifications when order status changes
 - Real-time balance updates
 
 ### Admin Features
-- Manage all orders and update status
+- Manage all orders and update status with real-time synchronization
+- Bulk order status updates for efficiency
+- Process refunds with automatic balance updates
 - Approve/reject fund requests
-- View system statistics
+- View system statistics and analytics
 - Manage services and pricing
-- User management capabilities
+- User management capabilities with balance operations
+
+## 🔄 Real-time Order Synchronization
+
+The platform features a sophisticated real-time synchronization system that keeps admin and customer order pages connected:
+
+### How It Works
+- **Automatic Polling**: Customer pages refresh every 30 seconds, admin pages every 15 seconds
+- **Cache Invalidation**: When admins update orders, both admin and customer caches are immediately refreshed
+- **Live Notifications**: Customers receive instant toast notifications when order status changes
+- **Background Updates**: Updates continue even when users are on other tabs
+
+### Synchronization Features
+- Order status updates reflect instantly across all views
+- Progress tracking synchronizes in real-time
+- Bulk order updates are immediately visible to customers
+- Refund processing triggers automatic cache refresh
+- New orders appear in admin panel within 15 seconds
+
+### Implementation Details
+- Uses TanStack Query for efficient cache management
+- Implements optimistic updates for better user experience
+- Automatic retry logic for failed requests
+- Smart background polling that doesn't interfere with user interactions
 
 ## 🛡 Security Features
 
