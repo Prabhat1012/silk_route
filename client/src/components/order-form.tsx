@@ -35,6 +35,7 @@ export default function OrderForm() {
       url: '',
       quantity: 1000,
     },
+    mode: 'onChange',
   });
 
   // Fetch service categories
@@ -216,8 +217,8 @@ export default function OrderForm() {
                       </FormControl>
                       {selectedService && (
                         <div className="flex justify-between text-sm">
-                          <span className="text-red-500">Min: {selectedService.minQuantity}</span>
-                          <span className="text-red-500">Max: {selectedService.maxQuantity.toLocaleString()}</span>
+                          <span className="text-red-500">Min: {(selectedService.minQuantity || 0).toLocaleString()}</span>
+                          <span className="text-red-500">Max: {(selectedService.maxQuantity || 0).toLocaleString()}</span>
                         </div>
                       )}
                       <FormMessage />
@@ -235,7 +236,7 @@ export default function OrderForm() {
                           {formatCurrency(totalCharge)}
                         </div>
                         <div className="text-sm text-gray-600">
-                          {form.watch('quantity')} × {formatCurrency(parseFloat(selectedService.pricePerThousand))} per 1000
+                          {(form.watch('quantity') || 0).toLocaleString()} × {formatCurrency(parseFloat(selectedService.pricePerThousand))} per 1000
                         </div>
                       </CardContent>
                     </Card>
