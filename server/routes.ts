@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { insertUserSchema, insertOrderSchema, insertPlatformSchema, insertServiceCategorySchema, insertServiceSchema, insertPaymentSettingsSchema, insertFundTransactionSchema, insertFundRequestSchema } from "@shared/schema";
+import { insertUserSchema, insertAdminUserSchema, insertOrderSchema, insertPlatformSchema, insertServiceCategorySchema, insertServiceSchema, insertPaymentSettingsSchema, insertFundTransactionSchema, insertFundRequestSchema } from "@shared/schema";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
@@ -741,6 +741,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: 'Orders updated successfully' });
     } catch (error) {
       res.status(500).json({ message: 'Failed to update orders' });
+    }
+  });
+
+  // Admin management endpoints
+  app.get('/api/admin/admins', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const admins = await storage.getAdminUsers();
+      res.json(admins);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch admin users' });
+    }
+  });
+
+  app.post('/api/admin/admins', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const { email, firstName, lastName, password } = req.body;
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ message: 'User with this email already exists' });
+      }
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const adminUserData = insertAdminUserSchema.parse({
+        email,
+        firstName,
+        lastName,
+        password: hashedPassword,
+        isAdmin: true,
+      });
+      const adminUser = await storage.createUser(adminUserData);
+
+      res.json({ message: 'Admin user created successfully', admin: adminUser });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to create admin user' });
+    }
+  });
+
+  app.patch('/api/admin/admins/:id/password', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.id);
+      const { newPassword } = req.body;
+      
+      if (!newPassword || newPassword.length < 6) {
+        return res.status(400).json({ message: 'Password must be at least 6 characters long' });
+      }
+
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await storage.updateUserPassword(adminId, hashedPassword);
+      
+      res.json({ message: 'Admin password updated successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to update admin password' });
+    }
+  });
+
+  app.delete('/api/admin/admins/:id', authenticateToken, requireAdmin, async (req: any, res) => {
+    try {
+      const adminId = parseInt(req.params.id);
+      
+      // Prevent deleting yourself
+      if (adminId === req.user.id) {
+        return res.status(400).json({ message: 'Cannot delete your own admin account' });
+      }
+
+      await storage.deleteUser(adminId);
+      res.json({ message: 'Admin user deleted successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to delete admin user' });
     }
   });
 

@@ -103,6 +103,13 @@ export const insertUserSchema = createInsertSchema(users).omit({
   updatedAt: true,
 });
 
+export const insertAdminUserSchema = createInsertSchema(users).omit({
+  id: true,
+  balance: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertPlatformSchema = createInsertSchema(platforms).omit({
   id: true,
   createdAt: true,

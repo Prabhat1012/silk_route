@@ -83,6 +83,9 @@ export interface IStorage {
   getRevenueAnalytics(days: number): Promise<any[]>;
   getOrderAnalytics(days: number): Promise<any[]>;
   getServiceAnalytics(): Promise<any[]>;
+  getAdminUsers(): Promise<User[]>;
+  updateUserPassword(userId: number, hashedPassword: string): Promise<void>;
+  deleteUser(userId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -463,6 +466,27 @@ export class DatabaseStorage implements IStorage {
       name: row.name,
       value: parseInt(row.value) || 0
     }));
+  }
+
+  async getAdminUsers(): Promise<User[]> {
+    const result = await db
+      .select()
+      .from(users)
+      .where(eq(users.isAdmin, true));
+    return result;
+  }
+
+  async updateUserPassword(userId: number, hashedPassword: string): Promise<void> {
+    await db
+      .update(users)
+      .set({ password: hashedPassword })
+      .where(eq(users.id, userId));
+  }
+
+  async deleteUser(userId: number): Promise<void> {
+    await db
+      .delete(users)
+      .where(eq(users.id, userId));
   }
 }
 
