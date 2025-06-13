@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -21,6 +21,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export default function Login() {
   const { login, isLoginLoading } = useAuth();
   const { toast } = useToast();
+  const [location, setLocation] = useLocation();
 
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -37,6 +38,10 @@ export default function Login() {
         title: "Welcome back!",
         description: "You have been successfully logged in.",
       });
+      // Redirect to home page after successful login
+      setTimeout(() => {
+        setLocation('/');
+      }, 500);
     } catch (error: any) {
       toast({
         title: "Login failed",

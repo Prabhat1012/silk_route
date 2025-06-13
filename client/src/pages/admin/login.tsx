@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -21,6 +21,7 @@ type AdminLoginFormData = z.infer<typeof adminLoginSchema>;
 export default function AdminLogin() {
   const { login, isLoginLoading } = useAuth();
   const { toast } = useToast();
+  const [location, setLocation] = useLocation();
 
   const form = useForm<AdminLoginFormData>({
     resolver: zodResolver(adminLoginSchema),
@@ -37,6 +38,10 @@ export default function AdminLogin() {
         title: "Admin login successful",
         description: "Welcome to the admin dashboard.",
       });
+      // Redirect to admin dashboard after successful login
+      setTimeout(() => {
+        setLocation('/admin/dashboard');
+      }, 500);
     } catch (error: any) {
       toast({
         title: "Admin login failed",
