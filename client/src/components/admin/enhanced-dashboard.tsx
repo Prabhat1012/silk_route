@@ -39,6 +39,9 @@ export default function EnhancedDashboard() {
     paymentInstructions: ''
   });
 
+  // Initialize form with current settings
+  const [isFormInitialized, setIsFormInitialized] = useState(false);
+
   // Category form states
   const [categoryFormData, setCategoryFormData] = useState({
     platformId: '',
@@ -79,13 +82,14 @@ export default function EnhancedDashboard() {
 
   // Load payment settings into form when data is available
   useEffect(() => {
-    if (paymentSettings) {
+    if (paymentSettings && !isFormInitialized) {
       setPaymentFormData({
         qrCodeImage: (paymentSettings as any).qrCodeImage || '',
         paymentInstructions: (paymentSettings as any).paymentInstructions || ''
       });
+      setIsFormInitialized(true);
     }
-  }, [paymentSettings]);
+  }, [paymentSettings, isFormInitialized]);
 
   // Payment settings mutation
   const updatePaymentMutation = useMutation({
