@@ -235,10 +235,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Insufficient balance' });
       }
 
-      // Create order with calculated total amount
+      // Create order with calculated total amount and default values
       const order = await storage.createOrder({
         ...orderData,
-        totalAmount: totalAmount.toFixed(2)
+        totalAmount: totalAmount.toFixed(2),
+        status: 'pending',
+        progress: 0
       });
 
       // Deduct amount from user balance

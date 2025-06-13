@@ -120,6 +120,9 @@ export const insertServiceSchema = createInsertSchema(services).omit({
 
 export const insertOrderSchema = createInsertSchema(orders).omit({
   id: true,
+  totalAmount: true, // Calculated server-side
+  status: true, // Set to default value
+  progress: true, // Set to default value
   createdAt: true,
   updatedAt: true,
 });
