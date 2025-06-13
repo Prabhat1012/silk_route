@@ -97,16 +97,7 @@ export default function EnhancedDashboard() {
   // Payment settings mutation
   const updatePaymentMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await fetch('/api/admin/payment-settings', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) throw new Error('Failed to update payment settings');
-      return response.json();
+      return await apiRequest('PUT', '/api/admin/payment-settings', data);
     },
     onSuccess: () => {
       toast({ title: "Payment settings updated successfully!" });
@@ -120,16 +111,7 @@ export default function EnhancedDashboard() {
   // Category creation mutation
   const createCategoryMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await fetch('/api/service-categories', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) throw new Error('Failed to create category');
-      return response.json();
+      return await apiRequest('POST', '/api/service-categories', data);
     },
     onSuccess: () => {
       toast({ title: "Category created successfully!" });
