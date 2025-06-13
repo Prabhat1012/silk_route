@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { insertUserSchema, insertOrderSchema, insertPlatformSchema, insertServiceCategorySchema, insertServiceSchema, insertPaymentSettingsSchema, insertFundTransactionSchema } from "@shared/schema";
+import { insertUserSchema, insertOrderSchema, insertPlatformSchema, insertServiceCategorySchema, insertServiceSchema, insertPaymentSettingsSchema, insertFundTransactionSchema, insertFundRequestSchema } from "@shared/schema";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
@@ -278,7 +278,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Fund transaction routes
+  // Fund request routes (for manual approval)
+  app.post('/api/funds/request', authenticateToken, async (req: any, res) => {
+    try {
+      const requestData = insertFundRequestSchema.parse({
+        ...req.body,
+        userId: req.user.id
+      });
+
+      const request = await storage.createFundRequest(requestData);
+      res.json(request);
+    } catch (error) {
+      res.status(400).json({ message: 'Invalid fund request data' });
+    }
+  });
+
+  // Get fund requests for admin
+  app.get('/api/admin/fund-requests', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const requests = await storage.getFundRequests();
+      res.json(requests);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch fund requests' });
+    }
+  });
+
+  // Approve/reject fund request
+  app.patch('/api/admin/fund-requests/:id', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const { status, adminNotes } = req.body;
+      const requestId = parseInt(req.params.id);
+      
+      if (!['approved', 'rejected'].includes(status)) {
+        return res.status(400).json({ message: 'Invalid status' });
+      }
+
+      const fundRequest = await storage.getFundRequestById(requestId);
+      if (!fundRequest) {
+        return res.status(404).json({ message: 'Fund request not found' });
+      }
+
+      if (fundRequest.status !== 'pending') {
+        return res.status(400).json({ message: 'Fund request already processed' });
+      }
+
+      // Update request status
+      await storage.updateFundRequestStatus(requestId, status, adminNotes);
+
+      // If approved, add funds to user balance
+      if (status === 'approved') {
+        await storage.updateUserBalance(fundRequest.userId, fundRequest.amount);
+        
+        await storage.createFundTransaction({
+          userId: fundRequest.userId,
+          amount: fundRequest.amount,
+          type: 'add',
+          description: `Funds added via manual approval - Ref: ${fundRequest.referenceNumber}`
+        });
+      }
+
+      res.json({ message: `Fund request ${status} successfully` });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to update fund request' });
+    }
+  });
+
+  // Legacy direct add funds (keeping for backward compatibility)
   app.post('/api/funds/add', authenticateToken, async (req: any, res) => {
     try {
       const { amount } = req.body;

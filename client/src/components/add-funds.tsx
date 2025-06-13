@@ -14,6 +14,7 @@ import { QRCodeIcon } from '@/components/ui/icons';
 
 const addFundsSchema = z.object({
   amount: z.number().min(10, 'Minimum amount is ₹10').max(100000, 'Maximum amount is ₹1,00,000'),
+  referenceNumber: z.string().min(5, 'Please enter a valid reference number').max(50, 'Reference number too long'),
 });
 
 type AddFundsFormData = z.infer<typeof addFundsSchema>;
@@ -27,6 +28,7 @@ export default function AddFunds() {
     resolver: zodResolver(addFundsSchema),
     defaultValues: {
       amount: 0,
+      referenceNumber: '',
     },
   });
 
@@ -35,24 +37,23 @@ export default function AddFunds() {
     queryKey: ['/api/payment-settings'],
   });
 
-  // Add funds mutation
-  const addFundsMutation = useMutation({
+  // Fund request mutation
+  const fundRequestMutation = useMutation({
     mutationFn: async (data: AddFundsFormData) => {
-      await apiRequest('POST', '/api/funds/add', data);
+      await apiRequest('POST', '/api/funds/request', data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
       queryClient.invalidateQueries({ queryKey: ['/api/funds/transactions'] });
       toast({
-        title: "Funds added successfully!",
-        description: "Your wallet balance has been updated.",
+        title: "Fund request submitted!",
+        description: "Your request is under review. You will be notified once it's approved.",
       });
       form.reset();
       setSelectedAmount(null);
     },
     onError: (error: any) => {
       toast({
-        title: "Failed to add funds",
+        title: "Failed to submit request",
         description: error.message || "Please try again.",
         variant: "destructive",
       });
@@ -67,7 +68,7 @@ export default function AddFunds() {
   };
 
   const onSubmit = async (data: AddFundsFormData) => {
-    await addFundsMutation.mutateAsync(data);
+    await fundRequestMutation.mutateAsync(data);
   };
 
   return (
@@ -89,14 +90,14 @@ export default function AddFunds() {
                 </div>
                 <p className="text-sm text-gray-600 mb-2">Scan QR code to pay</p>
                 <p className="text-xs text-gray-500">
-                  UPI ID: {paymentSettings?.upiId || 'silk.route@paytm'}
+                  UPI ID: {(paymentSettings as any)?.upiId || 'silk.route@paytm'}
                 </p>
               </div>
-              {paymentSettings?.paymentInstructions && (
+              {(paymentSettings as any)?.paymentInstructions && (
                 <div className="mt-4 p-3 bg-blue-50 rounded-lg">
                   <p className="text-xs text-blue-700">
                     <strong>Instructions:</strong><br />
-                    {paymentSettings.paymentInstructions}
+                    {(paymentSettings as any).paymentInstructions}
                   </p>
                 </div>
               )}
