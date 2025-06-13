@@ -315,11 +315,25 @@ export class DatabaseStorage implements IStorage {
     return request;
   }
 
-  async getFundRequests(): Promise<FundRequest[]> {
-    return await db
-      .select()
-      .from(fundRequests)
-      .orderBy(desc(fundRequests.createdAt));
+  async getFundRequests(): Promise<any[]> {
+    return await db.select({
+      id: fundRequests.id,
+      userId: fundRequests.userId,
+      amount: fundRequests.amount,
+      referenceNumber: fundRequests.referenceNumber,
+      status: fundRequests.status,
+      adminNotes: fundRequests.adminNotes,
+      createdAt: fundRequests.createdAt,
+      updatedAt: fundRequests.updatedAt,
+      user: {
+        email: users.email,
+        firstName: users.firstName,
+        lastName: users.lastName,
+      }
+    })
+    .from(fundRequests)
+    .leftJoin(users, eq(fundRequests.userId, users.id))
+    .orderBy(desc(fundRequests.createdAt));
   }
 
   async getFundRequestById(id: number): Promise<FundRequest | undefined> {
