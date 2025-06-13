@@ -28,6 +28,7 @@ import EnhancedUserManagement from './enhanced-user-management';
 import OrderManagement from './order-management';
 import RefundManagement from './refund-management';
 import FundRequestsManagement from './fund-requests-management';
+import AdminManagement from './admin-management';
 
 export default function EnhancedDashboard() {
   const { user } = useAuth();
@@ -251,7 +252,7 @@ export default function EnhancedDashboard() {
 
       {/* Management Tabs */}
       <Tabs defaultValue="payment" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-7">
           <TabsTrigger value="payment" className="flex items-center gap-2">
             <CreditCard className="w-4 h-4" />
             Payment Settings
@@ -275,6 +276,10 @@ export default function EnhancedDashboard() {
           <TabsTrigger value="orders" className="flex items-center gap-2">
             <ShoppingCart className="w-4 h-4" />
             Order Management
+          </TabsTrigger>
+          <TabsTrigger value="admins" className="flex items-center gap-2">
+            <Activity className="w-4 h-4" />
+            Admin Management
           </TabsTrigger>
         </TabsList>
 
@@ -500,6 +505,11 @@ export default function EnhancedDashboard() {
         {/* Order Management Tab */}
         <TabsContent value="orders">
           <OrderManagement />
+        </TabsContent>
+
+        {/* Admin Management Tab */}
+        <TabsContent value="admins">
+          <AdminManagement />
         </TabsContent>
       </Tabs>
     </div>

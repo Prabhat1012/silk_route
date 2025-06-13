@@ -855,13 +855,14 @@ async function initializeDefaultData() {
     const adminUser = await storage.getUserByEmail('admin@silkroute.com');
     if (!adminUser) {
       const hashedPassword = await bcrypt.hash('admin123', 10);
-      const adminUser = await storage.createUser({
+      const adminUserData = insertAdminUserSchema.parse({
         email: 'admin@silkroute.com',
         password: hashedPassword,
         firstName: 'Admin',
         lastName: 'User',
         isAdmin: true,
       });
+      const adminUser = await storage.createUser(adminUserData);
       
       console.log('Admin user created successfully');
     }

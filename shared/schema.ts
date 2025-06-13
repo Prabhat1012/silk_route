@@ -155,6 +155,7 @@ export const insertFundRequestSchema = createInsertSchema(fundRequests).omit({
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
 export type Platform = typeof platforms.$inferSelect;
 export type InsertPlatform = z.infer<typeof insertPlatformSchema>;
 export type ServiceCategory = typeof serviceCategories.$inferSelect;
