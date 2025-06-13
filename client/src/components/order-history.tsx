@@ -199,6 +199,12 @@ export default function OrderHistory() {
                             : `${Math.round(((order.progress || 0) / (order.quantity || 1)) * 100)}%`
                           }
                         </div>
+                        <div className="text-xs text-gray-500 mt-1">
+                          {order.status === 'completed' && '✅ Delivered'}
+                          {order.status === 'processing' && '⏳ In Progress'}
+                          {order.status === 'pending' && '🚀 Starting Soon'}
+                          {order.status === 'failed' && '❌ Failed'}
+                        </div>
                       </div>
                       <div className="w-20 h-3 bg-gray-200 rounded-full overflow-hidden">
                         <div

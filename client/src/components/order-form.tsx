@@ -305,7 +305,11 @@ export default function OrderForm() {
                               </span>
                             </div>
                             <div className="text-blue-600 font-medium">
-                              Rate: {formatCurrency(parseFloat((selectedService as any).pricePerThousand || "0"))} for 1000
+                              {totalCharge > 0 ? (
+                                <>Charges: {formatCurrency(totalCharge)}</>
+                              ) : (
+                                <>Rate: {formatCurrency(parseFloat((selectedService as any).pricePerThousand || "0"))} for 1000</>
+                              )}
                             </div>
                           </div>
                           

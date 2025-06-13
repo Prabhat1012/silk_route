@@ -347,7 +347,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch('/api/orders/:id/status', authenticateToken, requireAdmin, async (req, res) => {
     try {
       const { status, progress } = req.body;
-      await storage.updateOrderStatus(parseInt(req.params.id), status, progress);
+      const orderId = parseInt(req.params.id);
+      
+      // Get order details to set proper progress
+      const order = await storage.getOrderById(orderId);
+      if (!order) {
+        return res.status(404).json({ message: 'Order not found' });
+      }
+      
+      // If status is completed, set progress to full quantity
+      let finalProgress = progress;
+      if (status === 'completed') {
+        finalProgress = order.quantity;
+      }
+      
+      await storage.updateOrderStatus(orderId, status, finalProgress);
       res.json({ message: 'Order status updated' });
     } catch (error) {
       res.status(500).json({ message: 'Failed to update order status' });
