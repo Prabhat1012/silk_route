@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -27,6 +27,7 @@ type RegisterFormData = z.infer<typeof registerSchema>;
 export default function Register() {
   const { register, isRegisterLoading } = useAuth();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
@@ -51,6 +52,10 @@ export default function Register() {
         title: "Account created successfully!",
         description: "Welcome to Silk Route. Start boosting your social media now.",
       });
+      // Redirect to home page after successful registration
+      setTimeout(() => {
+        setLocation('/');
+      }, 1000);
     } catch (error: any) {
       toast({
         title: "Registration failed",

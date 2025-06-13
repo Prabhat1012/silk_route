@@ -40,7 +40,10 @@ export default function AddFunds() {
   // Fund request mutation
   const fundRequestMutation = useMutation({
     mutationFn: async (data: AddFundsFormData) => {
-      await apiRequest('POST', '/api/funds/request', data);
+      await apiRequest('POST', '/api/funds/request', {
+        amount: data.amount.toString(),
+        referenceNumber: data.referenceNumber
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/funds/transactions'] });
