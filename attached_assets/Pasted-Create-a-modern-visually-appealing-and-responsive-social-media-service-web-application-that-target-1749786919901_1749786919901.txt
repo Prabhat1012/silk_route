@@ -1,0 +1,84 @@
+Create a modern, visually appealing, and responsive social media service web application that targets Instagram users and other social media platforms. The design should be aesthetic, sleek, and optimized for mobile-first users driven through social media marketing.
+
+🎯 Target Audience
+Instagram and social media users looking to boost likes, followers, views, comments, etc.
+
+Primarily mobile users.
+
+🌐 Platform Overview
+A social media service marketplace web app with two panels: Customer Portal and Admin Portal.
+
+The web app allows users to add funds and purchase social media services, and allows the admin to manage platforms, services, orders, and payments.
+
+👤 Customer Side Features
+Authentication
+
+Login & signup functionality.
+
+Email/password or OTP-based login.
+
+Add Funds Section
+
+“Add Funds” page with QR code image for payment.
+
+Manual or gateway-based fund addition.
+
+Wallet balance display.
+
+Service Marketplace
+
+Select social media platform (Instagram, YouTube, Facebook, etc.).
+
+Choose service (e.g., Likes, Views, Followers).
+
+Input URL or link + quantity.
+
+View dynamic pricing and total cost.
+
+Place order and receive confirmation.
+
+Order Tracking
+
+Order history with live status (Pending, Processing, Completed, Failed).
+
+Search/filter by platform or date.
+
+🔐 Admin Side Features
+Secure Admin Login Panel
+
+Accessible via private URL (e.g., yourdomain.com/admin).
+
+Platform & Service Management
+
+Add, edit, or delete social media platforms.
+
+Add/remove services for each platform (with price setting).
+
+Enable/disable services dynamically.
+
+QR Code Upload
+
+Upload a QR image to be shown in “Add Funds” section for customers.
+
+Add optional payment instructions.
+
+Order Management Dashboard
+
+View all user orders.
+
+Filter/sort by platform, status, or date.
+
+Manually update order statuses.
+
+Export orders (CSV, Excel).
+
+🎨 Design Style & UI/UX
+Clean, trending UI (like Framer, Carrd, or Aesthetic SaaS style).
+
+Gradient backgrounds, smooth cards, soft shadows.
+
+Mobile-first responsive layout.
+
+Eye-catching CTA buttons and minimalistic dashboard.
+
+Add subtle animations on load and hover.
