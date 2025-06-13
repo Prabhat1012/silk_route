@@ -46,6 +46,19 @@ export default function OrderForm() {
   // Fetch services for selected category
   const { data: services = [] } = useQuery({
     queryKey: ['/api/services', selectedCategoryId],
+    queryFn: async () => {
+      if (!selectedCategoryId) return [];
+      const response = await fetch(`/api/services?categoryId=${selectedCategoryId}`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
+        },
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        throw new Error('Failed to fetch services');
+      }
+      return response.json();
+    },
     enabled: !!selectedCategoryId,
   });
 
