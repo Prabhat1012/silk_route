@@ -47,16 +47,7 @@ export default function OrderManagement() {
 
   const updateOrderMutation = useMutation({
     mutationFn: async ({ orderId, status, progress }: { orderId: number; status: string; progress?: number }) => {
-      const response = await fetch(`/api/admin/orders/${orderId}/status`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify({ status, progress }),
-      });
-      if (!response.ok) throw new Error('Failed to update order status');
-      return response.json();
+      return await apiRequest('PATCH', `/api/admin/orders/${orderId}/status`, { status, progress });
     },
     onSuccess: () => {
       toast({
@@ -78,16 +69,7 @@ export default function OrderManagement() {
 
   const bulkUpdateMutation = useMutation({
     mutationFn: async ({ orderIds, status }: { orderIds: number[]; status: string }) => {
-      const response = await fetch('/api/admin/orders/bulk-update', {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify({ orderIds, status }),
-      });
-      if (!response.ok) throw new Error('Failed to bulk update orders');
-      return response.json();
+      return await apiRequest('PATCH', '/api/admin/orders/bulk-update', { orderIds, status });
     },
     onSuccess: () => {
       toast({

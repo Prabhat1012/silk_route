@@ -126,16 +126,7 @@ export default function EnhancedDashboard() {
   // Service creation mutation
   const createServiceMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await fetch('/api/services', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) throw new Error('Failed to create service');
-      return response.json();
+      return await apiRequest('POST', '/api/services', data);
     },
     onSuccess: () => {
       toast({ title: "Service created successfully!" });
