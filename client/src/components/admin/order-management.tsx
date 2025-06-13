@@ -39,8 +39,10 @@ export default function OrderManagement() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrders, setSelectedOrders] = useState<number[]>([]);
 
-  const { data: orders = [], isLoading } = useQuery({
+  const { data: orders = [], isLoading } = useQuery<Order[]>({
     queryKey: ['/api/admin/orders'],
+    refetchInterval: 15000, // Poll every 15 seconds for admin real-time updates
+    refetchIntervalInBackground: true,
   });
 
   const updateOrderMutation = useMutation({
@@ -106,7 +108,7 @@ export default function OrderManagement() {
     },
   });
 
-  const filteredOrders = orders.filter((order: Order) => {
+  const filteredOrders = (orders as Order[]).filter((order: Order) => {
     const matchesSearch = order.url.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.service?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.user?.email.toLowerCase().includes(searchTerm.toLowerCase());

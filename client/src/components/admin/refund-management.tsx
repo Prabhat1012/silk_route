@@ -42,7 +42,7 @@ export default function RefundManagement() {
   const [refundReason, setRefundReason] = useState('');
   const [showRefundDialog, setShowRefundDialog] = useState(false);
 
-  const { data: orders = [], isLoading } = useQuery({
+  const { data: orders = [], isLoading } = useQuery<Order[]>({
     queryKey: ['/api/admin/orders'],
   });
 
@@ -64,7 +64,9 @@ export default function RefundManagement() {
         title: "Refund processed successfully",
         description: "Order has been refunded and user balance updated.",
       });
+      // Invalidate all relevant caches for real-time synchronization
       queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
       setShowRefundDialog(false);
       setRefundAmount('');
@@ -80,7 +82,7 @@ export default function RefundManagement() {
     },
   });
 
-  const completedOrders = orders.filter((order: Order) => 
+  const completedOrders = (orders as Order[]).filter((order: Order) => 
     ['completed', 'processing'].includes(order.status)
   );
 

@@ -38,9 +38,11 @@ export default function OrderHistory() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
 
-  // Fetch user orders
+  // Fetch user orders with polling for real-time updates
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ['/api/orders'],
+    refetchInterval: 30000, // Poll every 30 seconds for real-time updates
+    refetchIntervalInBackground: true,
   });
 
   // Fetch platforms for filtering
@@ -59,10 +61,10 @@ export default function OrderHistory() {
   });
 
   // Enrich orders with service, category, and platform data
-  const enrichedOrders: OrderWithService[] = orders.map((order: Order) => {
-    const service = services.find((s: any) => s.id === order.serviceId);
-    const category = service ? categories.find((c: any) => c.id === service.categoryId) : null;
-    const platform = category ? platforms.find((p: any) => p.id === category.platformId) : null;
+  const enrichedOrders: OrderWithService[] = (orders as Order[]).map((order: Order) => {
+    const service = (services as any[]).find((s: any) => s.id === order.serviceId);
+    const category = service ? (categories as any[]).find((c: any) => c.id === service.categoryId) : null;
+    const platform = category ? (platforms as any[]).find((p: any) => p.id === category.platformId) : null;
 
     return {
       ...order,
