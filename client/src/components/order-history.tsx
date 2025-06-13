@@ -185,17 +185,28 @@ export default function OrderHistory() {
                     <div className="flex items-center space-x-4 mt-4 lg:mt-0">
                       <div className="text-right">
                         <div className="text-sm font-medium text-gray-900">
-                          {order.status === 'completed' ? 'Complete' : 'Progress'}
+                          {order.status === 'completed' ? 'Completed' : 'Progress'}
                         </div>
                         <div className="text-xs text-gray-600">
-                          {order.progress || 0} / {(order.quantity || 0).toLocaleString()} delivered
+                          {order.status === 'completed' 
+                            ? `${(order.quantity || 0).toLocaleString()} / ${(order.quantity || 0).toLocaleString()} delivered`
+                            : `${(order.progress || 0).toLocaleString()} / ${(order.quantity || 0).toLocaleString()} delivered`
+                          }
+                        </div>
+                        <div className="text-xs font-medium text-blue-600">
+                          {order.status === 'completed' 
+                            ? '100%'
+                            : `${Math.round(((order.progress || 0) / (order.quantity || 1)) * 100)}%`
+                          }
                         </div>
                       </div>
-                      <div className="w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div className="w-20 h-3 bg-gray-200 rounded-full overflow-hidden">
                         <div
-                          className={`h-full bg-gradient-to-r ${getProgressColor(order.status)} rounded-full`}
+                          className={`h-full transition-all duration-500 ${getProgressColor(order.status)} rounded-full`}
                           style={{
-                            width: `${Math.min(100, ((order.progress || 0) / order.quantity) * 100)}%`
+                            width: order.status === 'completed' 
+                              ? '100%' 
+                              : `${Math.min(100, ((order.progress || 0) / (order.quantity || 1)) * 100)}%`
                           }}
                         />
                       </div>

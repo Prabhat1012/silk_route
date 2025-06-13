@@ -55,6 +55,11 @@ export default function OrderForm() {
     enabled: !!selectedServiceId,
   });
 
+  // Find service from services array for immediate access
+  const currentService = selectedServiceId 
+    ? (services as any[]).find(s => s.id === selectedServiceId)
+    : null;
+
   // Create order mutation
   const createOrderMutation = useMutation({
     mutationFn: async (orderData: OrderFormData) => {
@@ -83,11 +88,12 @@ export default function OrderForm() {
 
   // Update quantity validation and calculate total charge when service changes
   useEffect(() => {
-    if (selectedService) {
+    const service = currentService || selectedService;
+    if (service) {
       // Update quantity field with service-specific validation
       const currentQuantity = form.getValues('quantity');
-      const minQty = selectedService.minQuantity || 100;
-      const maxQty = selectedService.maxQuantity || 10000;
+      const minQty = (service as any).minQuantity || 100;
+      const maxQty = (service as any).maxQuantity || 10000;
       
       // If current quantity is outside service limits, adjust it
       if (currentQuantity < minQty) {
@@ -96,21 +102,23 @@ export default function OrderForm() {
         form.setValue('quantity', maxQty);
       }
     }
-  }, [selectedService, form]);
+  }, [currentService, selectedService, form]);
 
   // Calculate total charge when quantity or service changes
   useEffect(() => {
     const quantity = form.watch('quantity');
-    if (selectedService && quantity && quantity > 0) {
-      const total = calculateOrderTotal(quantity, selectedService.pricePerThousand);
+    const service = currentService || selectedService;
+    if (service && quantity && quantity > 0) {
+      const total = calculateOrderTotal(quantity, (service as any).pricePerThousand || "0");
       setTotalCharge(total);
     } else {
       setTotalCharge(0);
     }
-  }, [form.watch('quantity'), selectedService]);
+  }, [form.watch('quantity'), currentService, selectedService]);
 
   const onSubmit = async (data: OrderFormData) => {
-    if (!selectedService) {
+    const service = currentService || selectedService;
+    if (!service) {
       toast({
         title: "Please select a service",
         description: "You must select a service before placing an order.",
@@ -127,19 +135,22 @@ export default function OrderForm() {
     };
 
     // Validate quantity is within service limits
-    if (orderData.quantity < (selectedService.minQuantity || 100)) {
+    const minQty = (service as any).minQuantity || 100;
+    const maxQty = (service as any).maxQuantity || 10000;
+    
+    if (orderData.quantity < minQty) {
       toast({
         title: "Invalid quantity",
-        description: `Minimum quantity is ${selectedService.minQuantity || 100}`,
+        description: `Minimum quantity is ${minQty}`,
         variant: "destructive",
       });
       return;
     }
 
-    if (orderData.quantity > (selectedService.maxQuantity || 10000)) {
+    if (orderData.quantity > maxQty) {
       toast({
         title: "Invalid quantity",
-        description: `Maximum quantity is ${selectedService.maxQuantity || 10000}`,
+        description: `Maximum quantity is ${maxQty}`,
         variant: "destructive",
       });
       return;
@@ -178,7 +189,7 @@ export default function OrderForm() {
                       <SelectValue placeholder="Select a category" />
                     </SelectTrigger>
                     <SelectContent>
-                      {categories.map((category: any) => (
+                      {(categories as any[]).map((category: any) => (
                         <SelectItem key={category.id} value={category.id.toString()}>
                           {category.name}
                         </SelectItem>
@@ -294,7 +305,7 @@ export default function OrderForm() {
                               </span>
                             </div>
                             <div className="text-blue-600 font-medium">
-                              Rate: {formatCurrency(parseFloat((selectedService as any).pricePerThousand))} for 1000
+                              Rate: {formatCurrency(parseFloat((selectedService as any).pricePerThousand || "0"))} for 1000
                             </div>
                           </div>
                           
