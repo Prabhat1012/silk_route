@@ -425,6 +425,7 @@ async function initializeDefaultData() {
         password: hashedPassword,
         firstName: 'Admin',
         lastName: 'User',
+        isAdmin: true,
       });
       
       console.log('Admin user created successfully');
