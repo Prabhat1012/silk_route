@@ -197,6 +197,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Order routes
   app.get('/api/orders', authenticateToken, async (req: any, res) => {
     try {
+      // If admin, get all orders; if regular user, get only their orders
       const userId = req.user.isAdmin ? undefined : req.user.id;
       const orders = await storage.getOrders(userId);
       res.json(orders);

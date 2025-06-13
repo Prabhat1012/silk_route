@@ -168,7 +168,7 @@ export default function OrderHistory() {
                           {order.service?.name || `Service ID ${order.serviceId}`}
                         </h4>
                         <p className="text-sm text-gray-600 mb-2">
-                          {order.quantity.toLocaleString()} units • Order #{order.id}
+                          {(order.quantity || 0).toLocaleString()} units • Order #{order.id}
                         </p>
                         <p className="text-xs text-gray-500 mb-2" title={order.url}>
                           {truncateUrl(order.url, 60)}
@@ -188,7 +188,7 @@ export default function OrderHistory() {
                           {order.status === 'completed' ? 'Complete' : 'Progress'}
                         </div>
                         <div className="text-xs text-gray-600">
-                          {order.progress || 0} / {order.quantity} delivered
+                          {order.progress || 0} / {(order.quantity || 0).toLocaleString()} delivered
                         </div>
                       </div>
                       <div className="w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
