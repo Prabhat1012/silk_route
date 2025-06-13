@@ -126,13 +126,13 @@ export class DatabaseStorage implements IStorage {
 
   // Service category operations
   async getServiceCategories(platformId?: number): Promise<ServiceCategory[]> {
-    const query = db.select().from(serviceCategories).where(eq(serviceCategories.isActive, true));
-    
     if (platformId) {
-      return await query.where(eq(serviceCategories.platformId, platformId));
+      return await db.select().from(serviceCategories).where(
+        and(eq(serviceCategories.isActive, true), eq(serviceCategories.platformId, platformId))
+      );
     }
     
-    return await query;
+    return await db.select().from(serviceCategories).where(eq(serviceCategories.isActive, true));
   }
 
   async createServiceCategory(insertCategory: InsertServiceCategory): Promise<ServiceCategory> {
@@ -153,18 +153,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteServiceCategory(id: number): Promise<void> {
-    await db.delete().from(serviceCategories).where(eq(serviceCategories.id, id));
+    await db.delete(serviceCategories).where(eq(serviceCategories.id, id));
   }
 
   // Service operations
   async getServices(categoryId?: number): Promise<Service[]> {
-    const query = db.select().from(services).where(eq(services.isActive, true));
-    
     if (categoryId) {
-      return await query.where(eq(services.categoryId, categoryId));
+      return await db.select().from(services).where(
+        and(eq(services.isActive, true), eq(services.categoryId, categoryId))
+      );
     }
     
-    return await query;
+    return await db.select().from(services).where(eq(services.isActive, true));
   }
 
   async getServiceById(id: number): Promise<Service | undefined> {
@@ -190,7 +190,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteService(id: number): Promise<void> {
-    await db.delete().from(services).where(eq(services.id, id));
+    await db.delete(services).where(eq(services.id, id));
   }
 
   // Order operations
