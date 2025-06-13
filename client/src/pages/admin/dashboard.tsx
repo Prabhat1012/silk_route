@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { formatCurrency, formatCurrencyLarge, getStatusColor, formatDate } from '@/lib/utils';
 import { CompassIcon } from '@/components/ui/icons';
+import EnhancedUserManagement from '@/components/admin/enhanced-user-management';
 
 export default function AdminDashboard() {
   const { user, logout } = useAuth();
@@ -420,7 +421,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Main Content Tabs */}
-        <Tabs defaultValue="orders" className="space-y-6">
+        <Tabs defaultValue="users" className="space-y-6">
           <TabsList className="bg-gray-800 border-gray-700">
             <TabsTrigger value="users">User Management</TabsTrigger>
             <TabsTrigger value="orders">Order Management</TabsTrigger>
@@ -430,6 +431,11 @@ export default function AdminDashboard() {
             <TabsTrigger value="services">Service Management</TabsTrigger>
             <TabsTrigger value="payments">Payment Settings</TabsTrigger>
           </TabsList>
+
+          {/* Users Tab */}
+          <TabsContent value="users">
+            <EnhancedUserManagement />
+          </TabsContent>
 
           {/* Orders Tab */}
           <TabsContent value="orders">
