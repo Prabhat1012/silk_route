@@ -499,6 +499,119 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin user management
+  app.get('/api/admin/users', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch users' });
+    }
+  });
+
+  app.patch('/api/admin/users/:id/balance', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const { amount } = req.body;
+      
+      if (isNaN(userId) || !amount) {
+        return res.status(400).json({ message: 'Invalid user ID or amount' });
+      }
+
+      await storage.updateUserBalance(userId, amount);
+      res.json({ message: 'Balance updated successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to update balance' });
+    }
+  });
+
+  app.patch('/api/admin/users/:id/admin', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const { isAdmin } = req.body;
+      
+      if (isNaN(userId) || typeof isAdmin !== 'boolean') {
+        return res.status(400).json({ message: 'Invalid user ID or admin status' });
+      }
+
+      await storage.updateUserAdminStatus(userId, isAdmin);
+      res.json({ message: 'Admin status updated successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to update admin status' });
+    }
+  });
+
+  // Admin order management
+  app.get('/api/admin/orders', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const orders = await storage.getAllOrdersWithDetails();
+      res.json(orders);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch orders' });
+    }
+  });
+
+  app.patch('/api/admin/orders/:id/status', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const orderId = parseInt(req.params.id);
+      const { status, progress } = req.body;
+      
+      if (isNaN(orderId) || !status) {
+        return res.status(400).json({ message: 'Invalid order ID or status' });
+      }
+
+      await storage.updateOrderStatus(orderId, status, progress);
+      res.json({ message: 'Order status updated successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to update order status' });
+    }
+  });
+
+  app.patch('/api/admin/orders/bulk-update', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const { orderIds, status } = req.body;
+      
+      if (!Array.isArray(orderIds) || !status) {
+        return res.status(400).json({ message: 'Invalid order IDs or status' });
+      }
+
+      await storage.bulkUpdateOrderStatus(orderIds, status);
+      res.json({ message: 'Orders updated successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to update orders' });
+    }
+  });
+
+  // Analytics endpoints
+  app.get('/api/admin/analytics/revenue', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const { period = '30' } = req.query;
+      const analytics = await storage.getRevenueAnalytics(parseInt(period as string));
+      res.json(analytics);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch revenue analytics' });
+    }
+  });
+
+  app.get('/api/admin/analytics/orders', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const { period = '30' } = req.query;
+      const analytics = await storage.getOrderAnalytics(parseInt(period as string));
+      res.json(analytics);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch order analytics' });
+    }
+  });
+
+  app.get('/api/admin/analytics/services', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const analytics = await storage.getServiceAnalytics();
+      res.json(analytics);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch service analytics' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

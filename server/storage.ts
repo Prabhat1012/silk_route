@@ -34,6 +34,8 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUserBalance(userId: number, amount: string): Promise<void>;
+  getAllUsers(): Promise<User[]>;
+  updateUserAdminStatus(userId: number, isAdmin: boolean): Promise<void>;
 
   // Platform operations
   getPlatforms(): Promise<Platform[]>;
@@ -76,6 +78,11 @@ export interface IStorage {
 
   // Admin operations
   getOrderStats(): Promise<{ totalOrders: number; activeUsers: number; revenue: string; activeServices: number }>;
+  getAllOrdersWithDetails(): Promise<any[]>;
+  bulkUpdateOrderStatus(orderIds: number[], status: string): Promise<void>;
+  getRevenueAnalytics(days: number): Promise<any[]>;
+  getOrderAnalytics(days: number): Promise<any[]>;
+  getServiceAnalytics(): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -103,6 +110,20 @@ export class DatabaseStorage implements IStorage {
       .update(users)
       .set({ 
         balance: sql`balance + ${amount}`,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
+  async updateUserAdminStatus(userId: number, isAdmin: boolean): Promise<void> {
+    await db
+      .update(users)
+      .set({ 
+        isAdmin,
         updatedAt: new Date()
       })
       .where(eq(users.id, userId));
@@ -333,6 +354,101 @@ export class DatabaseStorage implements IStorage {
       revenue: revenueSum.sum,
       activeServices: serviceCount.count,
     };
+  }
+
+  async getAllOrdersWithDetails(): Promise<any[]> {
+    return await db.select({
+      id: orders.id,
+      serviceId: orders.serviceId,
+      url: orders.url,
+      quantity: orders.quantity,
+      totalAmount: orders.totalAmount,
+      status: orders.status,
+      progress: orders.progress,
+      createdAt: orders.createdAt,
+      updatedAt: orders.updatedAt,
+      user: {
+        email: users.email,
+        firstName: users.firstName,
+        lastName: users.lastName,
+      },
+      service: {
+        name: services.name,
+      }
+    })
+    .from(orders)
+    .leftJoin(users, eq(orders.userId, users.id))
+    .leftJoin(services, eq(orders.serviceId, services.id))
+    .orderBy(desc(orders.createdAt));
+  }
+
+  async bulkUpdateOrderStatus(orderIds: number[], status: string): Promise<void> {
+    const progress = status === 'completed' ? 100 : status === 'processing' ? 50 : 0;
+    
+    for (const orderId of orderIds) {
+      await db
+        .update(orders)
+        .set({ 
+          status,
+          progress,
+          updatedAt: new Date()
+        })
+        .where(eq(orders.id, orderId));
+    }
+  }
+
+  async getRevenueAnalytics(days: number): Promise<any[]> {
+    const result = await db.execute(sql`
+      SELECT 
+        DATE(created_at) as date,
+        COALESCE(SUM(total_amount), 0) as amount
+      FROM orders 
+      WHERE created_at >= NOW() - INTERVAL ${days} DAY
+        AND status = 'completed'
+      GROUP BY DATE(created_at)
+      ORDER BY date DESC
+    `);
+    
+    return result.rows.map((row: any) => ({
+      date: row.date,
+      amount: parseFloat(row.amount) || 0
+    }));
+  }
+
+  async getOrderAnalytics(days: number): Promise<any[]> {
+    const result = await db.execute(sql`
+      SELECT 
+        DATE(created_at) as date,
+        COUNT(*) as count
+      FROM orders 
+      WHERE created_at >= NOW() - INTERVAL ${days} DAY
+      GROUP BY DATE(created_at)
+      ORDER BY date DESC
+    `);
+    
+    return result.rows.map((row: any) => ({
+      date: row.date,
+      count: parseInt(row.count) || 0
+    }));
+  }
+
+  async getServiceAnalytics(): Promise<any[]> {
+    const result = await db.execute(sql`
+      SELECT 
+        s.name,
+        COUNT(o.id) as value
+      FROM services s
+      LEFT JOIN orders o ON s.id = o.service_id
+      WHERE s.is_active = true
+      GROUP BY s.id, s.name
+      ORDER BY value DESC
+      LIMIT 10
+    `);
+    
+    return result.rows.map((row: any) => ({
+      name: row.name,
+      value: parseInt(row.value) || 0
+    }));
   }
 }
 
