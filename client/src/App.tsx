@@ -12,6 +12,15 @@ import AdminLogin from "@/pages/admin/login";
 import AdminDashboard from "@/pages/admin/dashboard";
 import NotFound from "@/pages/not-found";
 
+interface User {
+  id: number;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  balance: string;
+  isAdmin: boolean;
+}
+
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
 
@@ -34,7 +43,7 @@ function Router() {
         </>
       ) : (
         <>
-          {user?.isAdmin ? (
+          {(user as User)?.isAdmin ? (
             <>
               <Route path="/" component={AdminDashboard} />
               <Route path="/admin" component={AdminDashboard} />
