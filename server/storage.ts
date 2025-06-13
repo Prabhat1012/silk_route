@@ -219,7 +219,7 @@ export class DatabaseStorage implements IStorage {
     return order || undefined;
   }
 
-  async createOrder(insertOrder: InsertOrder & { totalAmount: string; status?: string; progress?: number }): Promise<Order> {
+  async createOrder(insertOrder: CreateOrder): Promise<Order> {
     const [order] = await db
       .insert(orders)
       .values(insertOrder)
