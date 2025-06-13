@@ -45,9 +45,9 @@ function Router() {
         <>
           {(user as User)?.isAdmin ? (
             <>
-              <Route path="/" component={AdminDashboard} />
-              <Route path="/admin" component={AdminDashboard} />
               <Route path="/admin/dashboard" component={AdminDashboard} />
+              <Route path="/admin" component={AdminDashboard} />
+              <Route path="/" component={AdminDashboard} />
             </>
           ) : (
             <>

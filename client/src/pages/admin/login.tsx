@@ -40,7 +40,7 @@ export default function AdminLogin() {
       });
       // Redirect to admin dashboard after successful login
       setTimeout(() => {
-        setLocation('/');
+        setLocation('/admin/dashboard');
       }, 500);
     } catch (error: any) {
       toast({
