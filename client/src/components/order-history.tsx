@@ -39,7 +39,7 @@ export default function OrderHistory() {
   const [searchTerm, setSearchTerm] = useState<string>('');
 
   // Fetch user orders with polling for real-time updates
-  const { data: orders = [], isLoading } = useQuery({
+  const { data: orders = [], isLoading } = useQuery<Order[]>({
     queryKey: ['/api/orders'],
     refetchInterval: 30000, // Poll every 30 seconds for real-time updates
     refetchIntervalInBackground: true,
