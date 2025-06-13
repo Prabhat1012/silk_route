@@ -61,7 +61,9 @@ export default function OrderManagement() {
         title: "Order updated successfully",
         description: "Order status has been updated.",
       });
+      // Invalidate both admin and customer order caches
       queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
     },
     onError: () => {
       toast({
@@ -90,7 +92,9 @@ export default function OrderManagement() {
         title: "Orders updated successfully",
         description: `${selectedOrders.length} orders have been updated.`,
       });
+      // Invalidate both admin and customer order caches
       queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
       setSelectedOrders([]);
     },
     onError: () => {
