@@ -81,8 +81,8 @@ export default function EnhancedDashboard() {
   useEffect(() => {
     if (paymentSettings) {
       setPaymentFormData({
-        qrCodeImage: paymentSettings.qrCodeImage || '',
-        paymentInstructions: paymentSettings.paymentInstructions || ''
+        qrCodeImage: (paymentSettings as any).qrCodeImage || '',
+        paymentInstructions: (paymentSettings as any).paymentInstructions || ''
       });
     }
   }, [paymentSettings]);

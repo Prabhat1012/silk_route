@@ -388,6 +388,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put('/api/admin/payment-settings', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const settingsData = insertPaymentSettingsSchema.parse(req.body);
+      const settings = await storage.updatePaymentSettings(settingsData);
+      res.json(settings);
+    } catch (error) {
+      res.status(400).json({ message: 'Invalid payment settings data' });
+    }
+  });
+
   // Fund request routes (for manual approval)
   app.post('/api/funds/request', authenticateToken, async (req: any, res) => {
     try {
