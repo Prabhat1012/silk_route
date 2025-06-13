@@ -32,14 +32,6 @@ export default function AdminDashboard() {
     categoryId: ''
   });
 
-  // State for category management
-  const [showCategoryForm, setShowCategoryForm] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<any>(null);
-  const [newCategory, setNewCategory] = useState({
-    name: '',
-    description: ''
-  });
-
   // Fetch admin stats
   const { data: stats } = useQuery({
     queryKey: ['/api/admin/stats'],
@@ -239,92 +231,6 @@ export default function AdminDashboard() {
       minQuantity: '',
       maxQuantity: '',
       categoryId: ''
-    });
-  };
-
-  // Category management mutations
-  const createCategoryMutation = useMutation({
-    mutationFn: async (categoryData: any) => {
-      await apiRequest('POST', '/api/service-categories', categoryData);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
-      setShowCategoryForm(false);
-      setNewCategory({
-        name: '',
-        description: ''
-      });
-      toast({
-        title: "Category created",
-        description: "New category has been created successfully.",
-      });
-    },
-  });
-
-  const updateCategoryMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: any }) => {
-      await apiRequest('PATCH', `/api/service-categories/${id}`, data);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
-      setEditingCategory(null);
-      setShowCategoryForm(false);
-      toast({
-        title: "Category updated",
-        description: "Category has been updated successfully.",
-      });
-    },
-  });
-
-  const deleteCategoryMutation = useMutation({
-    mutationFn: async (categoryId: number) => {
-      await apiRequest('DELETE', `/api/service-categories/${categoryId}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
-      toast({
-        title: "Category deleted",
-        description: "Category has been deleted successfully.",
-      });
-    },
-  });
-
-  // Category management handlers
-  const handleCreateCategory = (e: React.FormEvent) => {
-    e.preventDefault();
-    const categoryData = {
-      ...newCategory,
-      platformId: selectedPlatformId
-    };
-    createCategoryMutation.mutate(categoryData);
-  };
-
-  const handleEditCategory = (category: any) => {
-    setEditingCategory(category);
-    setNewCategory({
-      name: category.name,
-      description: category.description || ''
-    });
-    setShowCategoryForm(true);
-  };
-
-  const handleUpdateCategory = (e: React.FormEvent) => {
-    e.preventDefault();
-    updateCategoryMutation.mutate({ id: editingCategory.id, data: newCategory });
-  };
-
-  const handleDeleteCategory = (categoryId: number) => {
-    if (confirm('Are you sure you want to delete this category? This will also delete all associated services.')) {
-      deleteCategoryMutation.mutate(categoryId);
-    }
-  };
-
-  const resetCategoryForm = () => {
-    setShowCategoryForm(false);
-    setEditingCategory(null);
-    setNewCategory({
-      name: '',
-      description: ''
     });
   };
 
@@ -657,11 +563,11 @@ export default function AdminDashboard() {
           <TabsContent value="platforms">
             <Card className="bg-gray-800 border-gray-700">
               <CardHeader>
-                <CardTitle>Platform & Service Management</CardTitle>
-                <p className="text-gray-400">Manage platforms, categories, and services</p>
+                <CardTitle>Service Management</CardTitle>
+                <p className="text-gray-400">Add, edit, and manage services for each platform</p>
               </CardHeader>
               <CardContent>
-                {!selectedPlatformId && !showServiceForm && !showCategoryForm ? (
+                {!selectedPlatformId && !showServiceForm ? (
                   <>
                     <div className="mb-6">
                       <h3 className="text-lg font-semibold mb-4">Select Platform to Manage Services</h3>
@@ -691,57 +597,6 @@ export default function AdminDashboard() {
                       </div>
                     </div>
                   </>
-                ) : showCategoryForm ? (
-                  <div className="space-y-6">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-semibold">
-                        {editingCategory ? 'Edit Category' : 'Add New Category'}
-                      </h3>
-                      <Button variant="outline" onClick={resetCategoryForm}>
-                        Cancel
-                      </Button>
-                    </div>
-                    
-                    <form onSubmit={editingCategory ? handleUpdateCategory : handleCreateCategory} className="space-y-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">
-                          Category Name
-                        </label>
-                        <Input
-                          value={newCategory.name}
-                          onChange={(e) => setNewCategory({...newCategory, name: e.target.value})}
-                          placeholder="e.g., Instagram Followers"
-                          className="bg-gray-700 border-gray-600 text-white"
-                          required
-                        />
-                      </div>
-                      
-                      <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">
-                          Description
-                        </label>
-                        <Textarea
-                          value={newCategory.description}
-                          onChange={(e) => setNewCategory({...newCategory, description: e.target.value})}
-                          placeholder="Category description..."
-                          className="bg-gray-700 border-gray-600 text-white"
-                        />
-                      </div>
-                      
-                      <div className="flex space-x-4">
-                        <Button 
-                          type="submit" 
-                          className="bg-green-600 hover:bg-green-700"
-                          disabled={createCategoryMutation.isPending || updateCategoryMutation.isPending}
-                        >
-                          {editingCategory ? 'Update Category' : 'Create Category'}
-                        </Button>
-                        <Button type="button" variant="outline" onClick={resetCategoryForm}>
-                          Cancel
-                        </Button>
-                      </div>
-                    </form>
-                  </div>
                 ) : showServiceForm ? (
                   <div className="space-y-6">
                     <div className="flex items-center justify-between">
@@ -875,76 +730,17 @@ export default function AdminDashboard() {
                                   <div className={`w-8 h-8 ${platform.color} rounded-lg flex items-center justify-center`}>
                                     <i className={`${platform.icon} text-white text-sm`}></i>
                                   </div>
-                                  <h3 className="text-lg font-semibold">{platform.name} Management</h3>
+                                  <h3 className="text-lg font-semibold">{platform.name} Services</h3>
                                 </>
                               ) : null;
                             })()}
                           </div>
                         )}
                       </div>
-                      <div className="flex space-x-2">
-                        <Button onClick={() => setShowCategoryForm(true)} className="bg-purple-600 hover:bg-purple-700">
-                          Add Category
-                        </Button>
-                        <Button onClick={() => setShowServiceForm(true)} className="bg-blue-600 hover:bg-blue-700">
-                          Add Service
-                        </Button>
-                      </div>
+                      <Button onClick={() => setShowServiceForm(true)} className="bg-blue-600 hover:bg-blue-700">
+                        Add New Service
+                      </Button>
                     </div>
-
-                    {/* Categories Section */}
-                    <div className="space-y-4">
-                      <h4 className="text-lg font-semibold text-white">Categories</h4>
-                      {categories
-                        .filter((category: any) => category.platformId === selectedPlatformId)
-                        .map((category: any) => (
-                          <div key={category.id} className="bg-gray-700 rounded-lg p-4 border border-gray-600">
-                            <div className="flex flex-col lg:flex-row lg:items-center justify-between">
-                              <div className="flex-1">
-                                <h5 className="text-lg font-semibold text-white mb-2">{category.name}</h5>
-                                {category.description && (
-                                  <p className="text-sm text-gray-400 mb-2">{category.description}</p>
-                                )}
-                                <div className="text-sm text-gray-300">
-                                  Services: {services.filter((service: any) => service.categoryId === category.id).length}
-                                </div>
-                              </div>
-                              <div className="flex items-center space-x-2 mt-4 lg:mt-0">
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleEditCategory(category)}
-                                >
-                                  Edit
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="destructive"
-                                  onClick={() => handleDeleteCategory(category.id)}
-                                  disabled={deleteCategoryMutation.isPending}
-                                >
-                                  Delete
-                                </Button>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      
-                      {categories.filter((category: any) => category.platformId === selectedPlatformId).length === 0 && (
-                        <div className="text-center py-4">
-                          <p className="text-gray-400 mb-4">No categories found for this platform</p>
-                          <Button onClick={() => setShowCategoryForm(true)} className="bg-purple-600 hover:bg-purple-700">
-                            Add First Category
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-
-                    <Separator className="bg-gray-600" />
-
-                    {/* Services Section */}
-                    <div className="space-y-4">
-                      <h4 className="text-lg font-semibold text-white">Services</h4>
                     
                     <div className="space-y-4">
                       {services
