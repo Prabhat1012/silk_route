@@ -201,7 +201,7 @@ export default function OrderForm() {
                             <div className="flex justify-between items-center w-full">
                               <span>{service.name}</span>
                               <span className="text-sm text-gray-500 ml-2">
-                                {formatCurrency(parseFloat(service.pricePerThousand))}/1K
+                                {formatCurrency(parseFloat(service.pricePerThousand))} for 1000
                               </span>
                             </div>
                           </SelectItem>
@@ -294,7 +294,7 @@ export default function OrderForm() {
                               </span>
                             </div>
                             <div className="text-blue-600 font-medium">
-                              Rate: {formatCurrency(parseFloat((selectedService as any).pricePerThousand))}/1K
+                              Rate: {formatCurrency(parseFloat((selectedService as any).pricePerThousand))} for 1000
                             </div>
                           </div>
                           
@@ -309,7 +309,7 @@ export default function OrderForm() {
                                 </div>
                                 <div className="text-right">
                                   <div className="text-xs text-gray-500">
-                                    {(form.watch('quantity') || 0).toLocaleString()} × {formatCurrency(parseFloat((selectedService as any).pricePerThousand))}/1K
+                                    {(form.watch('quantity') || 0).toLocaleString()} × {formatCurrency(parseFloat((selectedService as any).pricePerThousand))} for 1000
                                   </div>
                                   <div className="text-sm font-medium text-gray-700">
                                     = {formatCurrency(totalCharge)}
@@ -337,7 +337,7 @@ export default function OrderForm() {
                               {formatCurrency(totalCharge)}
                             </div>
                             <div className="text-sm text-gray-600">
-                              {(form.watch('quantity') || 0).toLocaleString()} items × {formatCurrency(parseFloat((selectedService as any).pricePerThousand))}/1K
+                              {(form.watch('quantity') || 0).toLocaleString()} items × {formatCurrency(parseFloat((selectedService as any).pricePerThousand))} for 1000
                             </div>
                           </div>
                           <div className="text-right">
