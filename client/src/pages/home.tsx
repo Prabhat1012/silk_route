@@ -104,7 +104,7 @@ export default function Home() {
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-900">Best Prices</h4>
-                    <p className="text-sm text-gray-600">Competitive rates starting from ₹10 per 1000</p>
+                    <p className="text-sm text-gray-600">Competitive rates starting from ₹5 per 1000</p>
                   </div>
                 </div>
               </div>
