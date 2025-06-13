@@ -33,13 +33,15 @@ export default function Login() {
 
   const onSubmit = async (data: LoginFormData) => {
     try {
-      await login(data);
+      const response = await login(data);
       toast({
         title: "Welcome back!",
         description: "You have been successfully logged in.",
       });
-      // Redirect to home page after successful login
+      // Redirect based on user role
       setTimeout(() => {
+        // The login response should contain user data with isAdmin flag
+        // We'll redirect to root and let the routing handle the admin check
         setLocation('/');
       }, 500);
     } catch (error: any) {
