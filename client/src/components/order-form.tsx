@@ -211,12 +211,12 @@ export default function OrderForm() {
                   </div>
                 )}
 
-                {/* Service Details */}
-                {selectedService && (
+                {/* Service Description */}
+                {selectedService && (selectedService as any).description && (
                   <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200">
-                    <CardContent className="p-6">
-                      <div className="flex items-center justify-between mb-4">
-                        <h4 className="text-lg font-semibold text-gray-900">Service Details</h4>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="text-lg font-semibold text-gray-900">Service Description</h4>
                         {(selectedService as any).isInstantStart && (
                           <div className="flex items-center text-sm text-green-600 bg-green-100 px-3 py-1 rounded-full">
                             <BoltIcon className="w-4 h-4 mr-1" />
@@ -225,34 +225,11 @@ export default function OrderForm() {
                         )}
                       </div>
                       
-                      <div className="grid md:grid-cols-3 gap-4 mb-4">
-                        <div className="text-center">
-                          <p className="text-sm text-gray-600">Rate per 1000</p>
-                          <p className="text-xl font-bold text-blue-600">
-                            {formatCurrency(parseFloat((selectedService as any).pricePerThousand))}
-                          </p>
-                        </div>
-                        <div className="text-center">
-                          <p className="text-sm text-gray-600">Minimum</p>
-                          <p className="text-xl font-bold text-green-600">
-                            {((selectedService as any).minQuantity || 100).toLocaleString()}
-                          </p>
-                        </div>
-                        <div className="text-center">
-                          <p className="text-sm text-gray-600">Maximum</p>
-                          <p className="text-xl font-bold text-red-600">
-                            {((selectedService as any).maxQuantity || 10000).toLocaleString()}
-                          </p>
-                        </div>
+                      <div className="bg-white rounded-lg p-4 border border-gray-200">
+                        <p className="text-gray-700">
+                          {(selectedService as any).description}
+                        </p>
                       </div>
-                      
-                      {(selectedService as any).description && (
-                        <div className="bg-white rounded-lg p-3 border border-gray-200">
-                          <p className="text-gray-700 text-sm">
-                            {(selectedService as any).description}
-                          </p>
-                        </div>
-                      )}
                     </CardContent>
                   </Card>
                 )}
@@ -306,7 +283,7 @@ export default function OrderForm() {
                         </div>
                       </FormControl>
                       {selectedService && (
-                        <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                        <div className="bg-gray-50 rounded-lg p-4 border border-gray-200 space-y-3">
                           <div className="flex justify-between items-center text-sm">
                             <div className="flex items-center space-x-4">
                               <span className="text-green-600 font-medium">
@@ -320,6 +297,27 @@ export default function OrderForm() {
                               Rate: {formatCurrency(parseFloat((selectedService as any).pricePerThousand))}/1K
                             </div>
                           </div>
+                          
+                          {totalCharge > 0 && (
+                            <div className="bg-gradient-to-r from-green-100 to-blue-100 rounded-lg p-3 border border-green-200">
+                              <div className="flex justify-between items-center">
+                                <div>
+                                  <div className="text-sm text-gray-600">Total Charge</div>
+                                  <div className="text-xl font-bold text-green-600">
+                                    {formatCurrency(totalCharge)}
+                                  </div>
+                                </div>
+                                <div className="text-right">
+                                  <div className="text-xs text-gray-500">
+                                    {(form.watch('quantity') || 0).toLocaleString()} × {formatCurrency(parseFloat((selectedService as any).pricePerThousand))}/1K
+                                  </div>
+                                  <div className="text-sm font-medium text-gray-700">
+                                    = {formatCurrency(totalCharge)}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       )}
                       <FormMessage />
