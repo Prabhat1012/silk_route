@@ -27,6 +27,7 @@ import {
 import EnhancedUserManagement from './enhanced-user-management';
 import OrderManagement from './order-management';
 import RefundManagement from './refund-management';
+import FundRequestsManagement from './fund-requests-management';
 
 export default function EnhancedDashboard() {
   const { user } = useAuth();
@@ -36,7 +37,8 @@ export default function EnhancedDashboard() {
   // Payment form states
   const [paymentFormData, setPaymentFormData] = useState({
     qrCodeImage: '',
-    paymentInstructions: ''
+    paymentInstructions: '',
+    upiId: ''
   });
 
   // Initialize form with current settings
@@ -85,7 +87,8 @@ export default function EnhancedDashboard() {
     if (paymentSettings && !isFormInitialized) {
       setPaymentFormData({
         qrCodeImage: (paymentSettings as any).qrCodeImage || '',
-        paymentInstructions: (paymentSettings as any).paymentInstructions || ''
+        paymentInstructions: (paymentSettings as any).paymentInstructions || '',
+        upiId: (paymentSettings as any).upiId || ''
       });
       setIsFormInitialized(true);
     }
@@ -275,10 +278,14 @@ export default function EnhancedDashboard() {
 
       {/* Management Tabs */}
       <Tabs defaultValue="payment" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="payment" className="flex items-center gap-2">
             <CreditCard className="w-4 h-4" />
-            Payment Management
+            Payment Settings
+          </TabsTrigger>
+          <TabsTrigger value="fund-requests" className="flex items-center gap-2">
+            <DollarSign className="w-4 h-4" />
+            Fund Requests
           </TabsTrigger>
           <TabsTrigger value="categories" className="flex items-center gap-2">
             <Plus className="w-4 h-4" />
@@ -320,6 +327,16 @@ export default function EnhancedDashboard() {
                   />
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="upiId">UPI ID</Label>
+                  <Input
+                    id="upiId"
+                    type="text"
+                    placeholder="yourname@paytm"
+                    value={paymentFormData.upiId}
+                    onChange={(e) => setPaymentFormData(prev => ({ ...prev, upiId: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="paymentInstructions">Payment Instructions</Label>
                   <Textarea
                     id="paymentInstructions"
@@ -340,6 +357,11 @@ export default function EnhancedDashboard() {
               </form>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* Fund Requests Management Tab */}
+        <TabsContent value="fund-requests">
+          <FundRequestsManagement />
         </TabsContent>
 
         {/* Category Management Tab */}

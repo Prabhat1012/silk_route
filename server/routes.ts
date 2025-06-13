@@ -466,7 +466,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Approve/reject fund request
-  app.patch('/api/admin/fund-requests/:id', authenticateToken, requireAdmin, async (req, res) => {
+  app.put('/api/admin/fund-requests/:id', authenticateToken, requireAdmin, async (req, res) => {
     try {
       const { status, adminNotes } = req.body;
       const requestId = parseInt(req.params.id);
