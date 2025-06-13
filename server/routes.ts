@@ -20,12 +20,13 @@ const authenticateToken = async (req: any, res: any, next: any) => {
     const decoded = jwt.verify(token, JWT_SECRET) as any;
     const user = await storage.getUser(decoded.userId);
     if (!user) {
-      return res.status(401).json({ message: 'Invalid token' });
+      return res.status(401).json({ message: 'User not found' });
     }
     req.user = user;
     next();
   } catch (error) {
-    return res.status(403).json({ message: 'Invalid token' });
+    console.error('JWT verification error:', error);
+    return res.status(403).json({ message: 'Token validation failed' });
   }
 };
 
@@ -365,6 +366,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: 'Order status updated' });
     } catch (error) {
       res.status(500).json({ message: 'Failed to update order status' });
+    }
+  });
+
+  // Admin order status update route
+  app.patch('/api/admin/orders/:id/status', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const { status, progress } = req.body;
+      const orderId = parseInt(req.params.id);
+      
+      // Get order details to set proper progress
+      const order = await storage.getOrderById(orderId);
+      if (!order) {
+        return res.status(404).json({ message: 'Order not found' });
+      }
+      
+      // If status is completed, set progress to full quantity
+      let finalProgress = progress;
+      if (status === 'completed') {
+        finalProgress = order.quantity;
+      }
+      
+      await storage.updateOrderStatus(orderId, status, finalProgress);
+      res.json({ message: 'Order status updated successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to update order status' });
+    }
+  });
+
+  // Bulk order status update route
+  app.patch('/api/admin/orders/bulk-update', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const { orderIds, status } = req.body;
+      
+      if (!orderIds || !Array.isArray(orderIds) || orderIds.length === 0) {
+        return res.status(400).json({ message: 'Order IDs are required' });
+      }
+      
+      await storage.bulkUpdateOrderStatus(orderIds, status);
+      res.json({ message: 'Orders updated successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to bulk update orders' });
     }
   });
 
