@@ -82,6 +82,18 @@ export const fundTransactions = pgTable("fund_transactions", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Fund requests table for manual approval system
+export const fundRequests = pgTable("fund_requests", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  referenceNumber: text("reference_number").notNull(), // UTR/Transaction ID
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  adminNotes: text("admin_notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -122,6 +134,14 @@ export const insertFundTransactionSchema = createInsertSchema(fundTransactions).
   createdAt: true,
 });
 
+export const insertFundRequestSchema = createInsertSchema(fundRequests).omit({
+  id: true,
+  status: true,
+  adminNotes: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -137,3 +157,5 @@ export type PaymentSettings = typeof paymentSettings.$inferSelect;
 export type InsertPaymentSettings = z.infer<typeof insertPaymentSettingsSchema>;
 export type FundTransaction = typeof fundTransactions.$inferSelect;
 export type InsertFundTransaction = z.infer<typeof insertFundTransactionSchema>;
+export type FundRequest = typeof fundRequests.$inferSelect;
+export type InsertFundRequest = z.infer<typeof insertFundRequestSchema>;

@@ -6,6 +6,7 @@ import {
   orders,
   paymentSettings,
   fundTransactions,
+  fundRequests,
   type User,
   type InsertUser,
   type Platform,
@@ -20,6 +21,8 @@ import {
   type InsertPaymentSettings,
   type FundTransaction,
   type InsertFundTransaction,
+  type FundRequest,
+  type InsertFundRequest,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
@@ -63,6 +66,12 @@ export interface IStorage {
   // Fund transaction operations
   createFundTransaction(transaction: InsertFundTransaction): Promise<FundTransaction>;
   getFundTransactions(userId: number): Promise<FundTransaction[]>;
+
+  // Fund request operations
+  createFundRequest(request: InsertFundRequest): Promise<FundRequest>;
+  getFundRequests(): Promise<FundRequest[]>;
+  getFundRequestById(id: number): Promise<FundRequest | undefined>;
+  updateFundRequestStatus(id: number, status: string, adminNotes?: string): Promise<void>;
 
   // Admin operations
   getOrderStats(): Promise<{ totalOrders: number; activeUsers: number; revenue: string; activeServices: number }>;
@@ -273,6 +282,41 @@ export class DatabaseStorage implements IStorage {
       .from(fundTransactions)
       .where(eq(fundTransactions.userId, userId))
       .orderBy(desc(fundTransactions.createdAt));
+  }
+
+  // Fund request operations
+  async createFundRequest(insertRequest: InsertFundRequest): Promise<FundRequest> {
+    const [request] = await db
+      .insert(fundRequests)
+      .values(insertRequest)
+      .returning();
+    return request;
+  }
+
+  async getFundRequests(): Promise<FundRequest[]> {
+    return await db
+      .select()
+      .from(fundRequests)
+      .orderBy(desc(fundRequests.createdAt));
+  }
+
+  async getFundRequestById(id: number): Promise<FundRequest | undefined> {
+    const [request] = await db
+      .select()
+      .from(fundRequests)
+      .where(eq(fundRequests.id, id));
+    return request;
+  }
+
+  async updateFundRequestStatus(id: number, status: string, adminNotes?: string): Promise<void> {
+    await db
+      .update(fundRequests)
+      .set({ 
+        status, 
+        adminNotes,
+        updatedAt: new Date() 
+      })
+      .where(eq(fundRequests.id, id));
   }
 
   // Admin operations
