@@ -112,8 +112,8 @@ export default function AdminLogin() {
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600">
               Customer login?{' '}
-              <Link href="/login">
-                <a className="text-silk-blue hover:underline">Go here</a>
+              <Link href="/login" className="text-silk-blue hover:underline">
+                Go here
               </Link>
             </p>
           </div>
