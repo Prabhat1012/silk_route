@@ -127,9 +127,11 @@ npm start
 │   ├── src/
 │   │   ├── components/     # Reusable UI components
 │   │   │   ├── ui/         # shadcn/ui components
+│   │   │   ├── admin/      # Admin-specific components
 │   │   │   ├── navbar.tsx  # Navigation component
 │   │   │   ├── order-form.tsx
 │   │   │   ├── order-history.tsx
+│   │   │   ├── order-status-notifications.tsx
 │   │   │   └── platform-grid.tsx
 │   │   ├── pages/          # Route components
 │   │   │   ├── admin/      # Admin panel pages
@@ -143,11 +145,14 @@ npm start
 ├── server/                 # Backend Express application
 │   ├── db.ts              # Database configuration
 │   ├── routes.ts          # API routes
+│   ├── storage.ts         # Database operations
 │   ├── index.ts           # Server entry point
 │   └── vite.ts            # Vite integration
 ├── shared/                 # Shared types and schemas
 │   └── schema.ts          # Zod schemas and types
-├── migrations/             # Database migration files
+├── docs/                   # Documentation
+│   ├── API.md             # API endpoint documentation
+│   └── REAL_TIME_SYNC.md  # Real-time synchronization guide
 └── package.json
 ```
 
@@ -296,6 +301,32 @@ This project is licensed under the MIT License.
 3. Make your changes
 4. Add tests if applicable
 5. Submit a pull request
+
+## 📚 Additional Documentation
+
+- **[API Documentation](docs/API.md)** - Comprehensive API endpoint reference
+- **[Real-time Synchronization Guide](docs/REAL_TIME_SYNC.md)** - Technical details of the order synchronization system
+
+## 🚀 Deployment Guide
+
+### Replit Deployment (Recommended)
+1. Ensure your project is working in development mode
+2. Click the "Deploy" button in your Replit project
+3. Select "Autoscale" for production traffic handling
+4. Configure custom domain if needed
+5. Your app will be live at `https://your-app-name.replit.app`
+
+### Environment Variables for Production
+Ensure these are set in your deployment environment:
+- `DATABASE_URL` - PostgreSQL connection string
+- `JWT_SECRET` - Secure JWT signing key
+- `NODE_ENV=production`
+
+### Database Migration
+For production deployments, run database setup:
+```bash
+npm run db:push
+```
 
 ## 📞 Support
 
