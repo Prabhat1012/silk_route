@@ -1,0 +1,139 @@
+import { pgTable, text, serial, integer, boolean, decimal, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Users table
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  password: text("password").notNull(),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00"),
+  isAdmin: boolean("is_admin").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Platforms table
+export const platforms = pgTable("platforms", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  icon: text("icon").notNull(), // CSS class or icon identifier
+  color: text("color").notNull(), // Background color for platform icon
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Service categories table
+export const serviceCategories = pgTable("service_categories", {
+  id: serial("id").primaryKey(),
+  platformId: integer("platform_id").notNull().references(() => platforms.id),
+  name: text("name").notNull(),
+  description: text("description"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Services table
+export const services = pgTable("services", {
+  id: serial("id").primaryKey(),
+  categoryId: integer("category_id").notNull().references(() => serviceCategories.id),
+  name: text("name").notNull(),
+  description: text("description"),
+  pricePerThousand: decimal("price_per_thousand", { precision: 10, scale: 4 }).notNull(),
+  minQuantity: integer("min_quantity").default(10),
+  maxQuantity: integer("max_quantity").default(100000000),
+  isInstantStart: boolean("is_instant_start").default(false),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Orders table
+export const orders = pgTable("orders", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  serviceId: integer("service_id").notNull().references(() => services.id),
+  url: text("url").notNull(),
+  quantity: integer("quantity").notNull(),
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  status: text("status").notNull().default("pending"), // pending, processing, completed, failed
+  progress: integer("progress").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Payment settings table
+export const paymentSettings = pgTable("payment_settings", {
+  id: serial("id").primaryKey(),
+  qrCodeImage: text("qr_code_image"),
+  paymentInstructions: text("payment_instructions"),
+  upiId: text("upi_id"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Fund transactions table
+export const fundTransactions = pgTable("fund_transactions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  type: text("type").notNull(), // add, deduct
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Insert schemas
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  balance: true,
+  isAdmin: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPlatformSchema = createInsertSchema(platforms).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertServiceCategorySchema = createInsertSchema(serviceCategories).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertServiceSchema = createInsertSchema(services).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertOrderSchema = createInsertSchema(orders).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPaymentSettingsSchema = createInsertSchema(paymentSettings).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertFundTransactionSchema = createInsertSchema(fundTransactions).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Types
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type Platform = typeof platforms.$inferSelect;
+export type InsertPlatform = z.infer<typeof insertPlatformSchema>;
+export type ServiceCategory = typeof serviceCategories.$inferSelect;
+export type InsertServiceCategory = z.infer<typeof insertServiceCategorySchema>;
+export type Service = typeof services.$inferSelect;
+export type InsertService = z.infer<typeof insertServiceSchema>;
+export type Order = typeof orders.$inferSelect;
+export type InsertOrder = z.infer<typeof insertOrderSchema>;
+export type PaymentSettings = typeof paymentSettings.$inferSelect;
+export type InsertPaymentSettings = z.infer<typeof insertPaymentSettingsSchema>;
+export type FundTransaction = typeof fundTransactions.$inferSelect;
+export type InsertFundTransaction = z.infer<typeof insertFundTransactionSchema>;

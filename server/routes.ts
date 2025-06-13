@@ -1,0 +1,411 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import { insertUserSchema, insertOrderSchema, insertPlatformSchema, insertServiceCategorySchema, insertServiceSchema, insertPaymentSettingsSchema, insertFundTransactionSchema } from "@shared/schema";
+
+const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
+
+// Middleware to verify JWT token
+const authenticateToken = async (req: any, res: any, next: any) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
+    return res.status(401).json({ message: 'Access token required' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const user = await storage.getUser(decoded.userId);
+    if (!user) {
+      return res.status(401).json({ message: 'Invalid token' });
+    }
+    req.user = user;
+    next();
+  } catch (error) {
+    return res.status(403).json({ message: 'Invalid token' });
+  }
+};
+
+// Middleware to verify admin access
+const requireAdmin = (req: any, res: any, next: any) => {
+  if (!req.user?.isAdmin) {
+    return res.status(403).json({ message: 'Admin access required' });
+  }
+  next();
+};
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize default data
+  await initializeDefaultData();
+
+  // Auth routes
+  app.post('/api/auth/register', async (req, res) => {
+    try {
+      const userData = insertUserSchema.parse(req.body);
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(userData.email);
+      if (existingUser) {
+        return res.status(400).json({ message: 'User already exists' });
+      }
+
+      // Hash password
+      const hashedPassword = await bcrypt.hash(userData.password, 10);
+      
+      const user = await storage.createUser({
+        ...userData,
+        password: hashedPassword,
+      });
+
+      const token = jwt.sign({ userId: user.id }, JWT_SECRET);
+      
+      res.json({ 
+        token, 
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          firstName: user.firstName, 
+          lastName: user.lastName,
+          balance: user.balance,
+        } 
+      });
+    } catch (error) {
+      res.status(400).json({ message: 'Invalid user data' });
+    }
+  });
+
+  app.post('/api/auth/login', async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(401).json({ message: 'Invalid credentials' });
+      }
+
+      const validPassword = await bcrypt.compare(password, user.password);
+      if (!validPassword) {
+        return res.status(401).json({ message: 'Invalid credentials' });
+      }
+
+      const token = jwt.sign({ userId: user.id }, JWT_SECRET);
+      
+      res.json({ 
+        token, 
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          firstName: user.firstName, 
+          lastName: user.lastName,
+          balance: user.balance,
+          isAdmin: user.isAdmin,
+        } 
+      });
+    } catch (error) {
+      res.status(500).json({ message: 'Server error' });
+    }
+  });
+
+  app.get('/api/auth/me', authenticateToken, async (req: any, res) => {
+    res.json({ 
+      id: req.user.id, 
+      email: req.user.email, 
+      firstName: req.user.firstName, 
+      lastName: req.user.lastName,
+      balance: req.user.balance,
+      isAdmin: req.user.isAdmin,
+    });
+  });
+
+  // Platform routes
+  app.get('/api/platforms', async (req, res) => {
+    try {
+      const platforms = await storage.getPlatforms();
+      res.json(platforms);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch platforms' });
+    }
+  });
+
+  app.post('/api/platforms', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const platformData = insertPlatformSchema.parse(req.body);
+      const platform = await storage.createPlatform(platformData);
+      res.json(platform);
+    } catch (error) {
+      res.status(400).json({ message: 'Invalid platform data' });
+    }
+  });
+
+  // Service category routes
+  app.get('/api/service-categories', async (req, res) => {
+    try {
+      const platformId = req.query.platformId ? parseInt(req.query.platformId as string) : undefined;
+      const categories = await storage.getServiceCategories(platformId);
+      res.json(categories);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch service categories' });
+    }
+  });
+
+  app.post('/api/service-categories', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const categoryData = insertServiceCategorySchema.parse(req.body);
+      const category = await storage.createServiceCategory(categoryData);
+      res.json(category);
+    } catch (error) {
+      res.status(400).json({ message: 'Invalid category data' });
+    }
+  });
+
+  // Service routes
+  app.get('/api/services', async (req, res) => {
+    try {
+      const categoryId = req.query.categoryId ? parseInt(req.query.categoryId as string) : undefined;
+      const services = await storage.getServices(categoryId);
+      res.json(services);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch services' });
+    }
+  });
+
+  app.get('/api/services/:id', async (req, res) => {
+    try {
+      const service = await storage.getServiceById(parseInt(req.params.id));
+      if (!service) {
+        return res.status(404).json({ message: 'Service not found' });
+      }
+      res.json(service);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch service' });
+    }
+  });
+
+  app.post('/api/services', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const serviceData = insertServiceSchema.parse(req.body);
+      const service = await storage.createService(serviceData);
+      res.json(service);
+    } catch (error) {
+      res.status(400).json({ message: 'Invalid service data' });
+    }
+  });
+
+  // Order routes
+  app.get('/api/orders', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.isAdmin ? undefined : req.user.id;
+      const orders = await storage.getOrders(userId);
+      res.json(orders);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch orders' });
+    }
+  });
+
+  app.post('/api/orders', authenticateToken, async (req: any, res) => {
+    try {
+      const orderData = insertOrderSchema.parse({
+        ...req.body,
+        userId: req.user.id
+      });
+
+      // Check if user has sufficient balance
+      const service = await storage.getServiceById(orderData.serviceId);
+      if (!service) {
+        return res.status(404).json({ message: 'Service not found' });
+      }
+
+      const totalAmount = (orderData.quantity / 1000) * parseFloat(service.pricePerThousand);
+      const userBalance = parseFloat(req.user.balance);
+
+      if (userBalance < totalAmount) {
+        return res.status(400).json({ message: 'Insufficient balance' });
+      }
+
+      // Create order with calculated total amount
+      const order = await storage.createOrder({
+        ...orderData,
+        totalAmount: totalAmount.toFixed(2)
+      });
+
+      // Deduct amount from user balance
+      await storage.updateUserBalance(req.user.id, (-totalAmount).toFixed(2));
+
+      // Create fund transaction record
+      await storage.createFundTransaction({
+        userId: req.user.id,
+        amount: (-totalAmount).toFixed(2),
+        type: 'deduct',
+        description: `Order payment for ${service.name}`
+      });
+
+      res.json(order);
+    } catch (error) {
+      res.status(400).json({ message: 'Invalid order data' });
+    }
+  });
+
+  app.patch('/api/orders/:id/status', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const { status, progress } = req.body;
+      await storage.updateOrderStatus(parseInt(req.params.id), status, progress);
+      res.json({ message: 'Order status updated' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to update order status' });
+    }
+  });
+
+  // Payment settings routes
+  app.get('/api/payment-settings', async (req, res) => {
+    try {
+      const settings = await storage.getPaymentSettings();
+      res.json(settings);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch payment settings' });
+    }
+  });
+
+  app.post('/api/payment-settings', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const settingsData = insertPaymentSettingsSchema.parse(req.body);
+      const settings = await storage.updatePaymentSettings(settingsData);
+      res.json(settings);
+    } catch (error) {
+      res.status(400).json({ message: 'Invalid payment settings data' });
+    }
+  });
+
+  // Fund transaction routes
+  app.post('/api/funds/add', authenticateToken, async (req: any, res) => {
+    try {
+      const { amount } = req.body;
+      const amountNum = parseFloat(amount);
+      
+      if (amountNum <= 0) {
+        return res.status(400).json({ message: 'Amount must be positive' });
+      }
+
+      // In a real app, this would integrate with payment gateway
+      // For now, we'll simulate adding funds directly
+      await storage.updateUserBalance(req.user.id, amount);
+      
+      await storage.createFundTransaction({
+        userId: req.user.id,
+        amount: amount,
+        type: 'add',
+        description: 'Funds added via payment'
+      });
+
+      res.json({ message: 'Funds added successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to add funds' });
+    }
+  });
+
+  app.get('/api/funds/transactions', authenticateToken, async (req: any, res) => {
+    try {
+      const transactions = await storage.getFundTransactions(req.user.id);
+      res.json(transactions);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch transactions' });
+    }
+  });
+
+  // Admin routes
+  app.get('/api/admin/stats', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const stats = await storage.getOrderStats();
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch admin stats' });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
+
+// Initialize default data for the application
+async function initializeDefaultData() {
+  try {
+    // Check if admin user exists
+    const adminUser = await storage.getUserByEmail('admin@silkroute.com');
+    if (!adminUser) {
+      const hashedPassword = await bcrypt.hash('admin123', 10);
+      await storage.createUser({
+        email: 'admin@silkroute.com',
+        password: hashedPassword,
+        firstName: 'Admin',
+        lastName: 'User',
+        isAdmin: true,
+      });
+    }
+
+    // Check if platforms exist
+    const platforms = await storage.getPlatforms();
+    if (platforms.length === 0) {
+      // Create default platforms
+      const defaultPlatforms = [
+        { name: 'Facebook', icon: 'fab fa-facebook', color: 'bg-blue-500' },
+        { name: 'Twitter', icon: 'fab fa-twitter', color: 'bg-sky-500' },
+        { name: 'YouTube', icon: 'fab fa-youtube', color: 'bg-red-500' },
+        { name: 'TikTok', icon: 'fab fa-tiktok', color: 'bg-black' },
+        { name: 'Instagram', icon: 'fab fa-instagram', color: 'bg-gradient-to-br from-purple-500 to-pink-500' },
+        { name: 'Spotify', icon: 'fab fa-spotify', color: 'bg-green-500' },
+        { name: 'Pinterest', icon: 'fab fa-pinterest', color: 'bg-red-600' },
+        { name: 'LinkedIn', icon: 'fab fa-linkedin', color: 'bg-blue-600' },
+        { name: 'Twitch', icon: 'fab fa-twitch', color: 'bg-purple-600' },
+        { name: 'Telegram', icon: 'fab fa-telegram', color: 'bg-blue-400' },
+      ];
+
+      for (const platform of defaultPlatforms) {
+        const createdPlatform = await storage.createPlatform(platform);
+        
+        // Create default categories for each platform
+        if (platform.name === 'Instagram') {
+          const category = await storage.createServiceCategory({
+            platformId: createdPlatform.id,
+            name: '🏆 Best Recommended Instagram Service 🏆',
+            description: 'Our most popular and reliable Instagram services'
+          });
+
+          // Create default services
+          await storage.createService({
+            categoryId: category.id,
+            name: 'Instagram Post Views | Image/Sidecard',
+            description: 'You can view the number of views on your Instagram posts by going to your profile and tapping View Insights below a post.',
+            pricePerThousand: '0.9468',
+            minQuantity: 10,
+            maxQuantity: 100000000,
+            isInstantStart: true
+          });
+
+          await storage.createService({
+            categoryId: category.id,
+            name: 'Instagram Likes | High Quality',
+            description: 'High quality Instagram likes from real accounts',
+            pricePerThousand: '1.2500',
+            minQuantity: 10,
+            maxQuantity: 50000,
+            isInstantStart: true
+          });
+        }
+      }
+    }
+
+    // Initialize payment settings
+    const paymentSettings = await storage.getPaymentSettings();
+    if (!paymentSettings) {
+      await storage.updatePaymentSettings({
+        upiId: 'silk.route@paytm',
+        paymentInstructions: 'Scan the QR code or use the UPI ID to make payment. Contact support after payment completion.'
+      });
+    }
+
+  } catch (error) {
+    console.error('Failed to initialize default data:', error);
+  }
+}

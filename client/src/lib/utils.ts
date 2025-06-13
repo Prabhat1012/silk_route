@@ -1,0 +1,69 @@
+import { type ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export function formatCurrency(amount: number | string): string {
+  const num = typeof amount === 'string' ? parseFloat(amount) : amount;
+  return `₹${num.toFixed(2)}`;
+}
+
+export function formatCurrencyLarge(amount: number | string): string {
+  const num = typeof amount === 'string' ? parseFloat(amount) : amount;
+  if (num >= 100000) {
+    return `₹${(num / 100000).toFixed(1)}L`;
+  } else if (num >= 1000) {
+    return `₹${(num / 1000).toFixed(1)}K`;
+  }
+  return `₹${num.toFixed(2)}`;
+}
+
+export function calculateOrderTotal(quantity: number, pricePerThousand: string): number {
+  return (quantity / 1000) * parseFloat(pricePerThousand);
+}
+
+export function getStatusColor(status: string): string {
+  switch (status) {
+    case 'completed':
+      return 'bg-green-100 text-green-800';
+    case 'processing':
+      return 'bg-amber-100 text-amber-800';
+    case 'pending':
+      return 'bg-gray-100 text-gray-700';
+    case 'failed':
+      return 'bg-red-100 text-red-800';
+    default:
+      return 'bg-gray-100 text-gray-700';
+  }
+}
+
+export function getProgressColor(status: string): string {
+  switch (status) {
+    case 'completed':
+      return 'from-green-400 to-green-600';
+    case 'processing':
+      return 'from-blue-400 to-purple-500';
+    case 'pending':
+      return 'from-gray-400 to-gray-500';
+    case 'failed':
+      return 'from-red-400 to-red-600';
+    default:
+      return 'from-gray-400 to-gray-500';
+  }
+}
+
+export function formatDate(date: string | Date): string {
+  const d = new Date(date);
+  return d.toLocaleDateString('en-IN', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+export function truncateUrl(url: string, maxLength: number = 40): string {
+  if (url.length <= maxLength) return url;
+  return url.substring(0, maxLength) + '...';
+}
