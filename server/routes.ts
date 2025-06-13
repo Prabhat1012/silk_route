@@ -541,6 +541,116 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced balance operations
+  app.post('/api/admin/users/:id/balance-operation', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const { operation, amount, description } = req.body;
+      
+      if (isNaN(userId) || !operation || !amount || !description) {
+        return res.status(400).json({ message: 'Invalid parameters' });
+      }
+
+      const amountNum = parseFloat(amount);
+      if (isNaN(amountNum) || amountNum <= 0) {
+        return res.status(400).json({ message: 'Invalid amount' });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      let finalAmount = amount;
+      let transactionType = operation;
+
+      switch (operation) {
+        case 'add':
+          await storage.updateUserBalance(userId, amount);
+          break;
+        case 'subtract':
+          const currentBalance = parseFloat(user.balance);
+          if (currentBalance < amountNum) {
+            return res.status(400).json({ message: 'Insufficient balance' });
+          }
+          await storage.updateUserBalance(userId, `-${amount}`);
+          finalAmount = `-${amount}`;
+          break;
+        case 'set':
+          const newBalance = amountNum - parseFloat(user.balance);
+          await storage.updateUserBalance(userId, newBalance.toString());
+          finalAmount = newBalance.toString();
+          transactionType = newBalance >= 0 ? 'add' : 'subtract';
+          break;
+        default:
+          return res.status(400).json({ message: 'Invalid operation' });
+      }
+
+      // Record transaction
+      await storage.createFundTransaction({
+        userId,
+        amount: finalAmount,
+        type: transactionType,
+        description: `Admin ${operation}: ${description}`
+      });
+
+      res.json({ message: 'Balance operation completed successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to perform balance operation' });
+    }
+  });
+
+  // Get user transactions
+  app.get('/api/admin/user-transactions/:id', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: 'Invalid user ID' });
+      }
+
+      const transactions = await storage.getFundTransactions(userId);
+      res.json(transactions);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch user transactions' });
+    }
+  });
+
+  // Refund order
+  app.post('/api/admin/orders/:id/refund', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const orderId = parseInt(req.params.id);
+      const { userId, amount } = req.body;
+      
+      if (isNaN(orderId) || !userId || !amount) {
+        return res.status(400).json({ message: 'Invalid parameters' });
+      }
+
+      const order = await storage.getOrderById(orderId);
+      if (!order) {
+        return res.status(404).json({ message: 'Order not found' });
+      }
+
+      // Update order status to refunded
+      await storage.updateOrderStatus(orderId, 'refunded', 0);
+
+      // Add refund amount to user balance
+      await storage.updateUserBalance(userId, amount);
+
+      // Record refund transaction
+      await storage.createFundTransaction({
+        userId,
+        amount,
+        type: 'refund',
+        description: `Refund for order #${orderId}`
+      });
+
+      res.json({ message: 'Order refunded successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to process refund' });
+    }
+  });
+
   // Admin order management
   app.get('/api/admin/orders', authenticateToken, requireAdmin, async (req, res) => {
     try {

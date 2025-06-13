@@ -422,6 +422,7 @@ export default function AdminDashboard() {
         {/* Main Content Tabs */}
         <Tabs defaultValue="orders" className="space-y-6">
           <TabsList className="bg-gray-800 border-gray-700">
+            <TabsTrigger value="users">User Management</TabsTrigger>
             <TabsTrigger value="orders">Order Management</TabsTrigger>
             <TabsTrigger value="fund-requests">Fund Requests</TabsTrigger>
             <TabsTrigger value="platforms">Platform Management</TabsTrigger>

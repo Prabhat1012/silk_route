@@ -34,7 +34,7 @@ export default function UserManagement() {
 
   const updateBalanceMutation = useMutation({
     mutationFn: async ({ userId, amount }: { userId: number; amount: string }) => {
-      return apiRequest(`/api/admin/users/${userId}/balance`, 'PATCH', { amount });
+      return apiRequest('PATCH', `/api/admin/users/${userId}/balance`, { amount });
     },
     onSuccess: () => {
       toast({
@@ -56,10 +56,7 @@ export default function UserManagement() {
 
   const toggleAdminMutation = useMutation({
     mutationFn: async ({ userId, isAdmin }: { userId: number; isAdmin: boolean }) => {
-      return apiRequest(`/api/admin/users/${userId}/admin`, {
-        method: 'PATCH',
-        body: JSON.stringify({ isAdmin }),
-      });
+      return apiRequest('PATCH', `/api/admin/users/${userId}/admin`, { isAdmin });
     },
     onSuccess: () => {
       toast({
