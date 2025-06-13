@@ -153,6 +153,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/service-categories', authenticateToken, requireAdmin, async (req, res) => {
     try {
+      console.log('Creating category with data:', req.body);
+      
+      const categoryData = {
+        platformId: parseInt(req.body.platformId),
+        name: req.body.name,
+        description: req.body.description || null,
+        isActive: req.body.isActive !== false
+      };
+      
+      const validatedData = insertServiceCategorySchema.parse(categoryData);
+      const category = await storage.createServiceCategory(validatedData);
+      res.json(category);
+    } catch (error) {
+      console.error('Category creation error:', error);
+      res.status(400).json({ message: 'Invalid category data', error: error.message });
+    }
+  });
+
+  app.patch('/api/service-categories/:id', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const categoryData = {
+        ...req.body,
+        platformId: req.body.platformId ? parseInt(req.body.platformId) : undefined
+      };
+      
+      const validatedData = insertServiceCategorySchema.partial().parse(categoryData);
+      const category = await storage.updateServiceCategory(id, validatedData);
+      res.json(category);
+    } catch (error) {
+      console.error('Category update error:', error);
+      res.status(400).json({ message: 'Invalid category data', error: error.message });
+    }
+  });
+
+  app.delete('/api/service-categories/:id', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteServiceCategory(id);
+      res.json({ message: 'Category deleted successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to delete category' });
+    }
+  });
+
+  app.post('/api/service-categories', authenticateToken, requireAdmin, async (req, res) => {
+    try {
       const categoryData = insertServiceCategorySchema.parse(req.body);
       const category = await storage.createServiceCategory(categoryData);
       res.json(category);
@@ -186,11 +233,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/services', authenticateToken, requireAdmin, async (req, res) => {
     try {
-      const serviceData = insertServiceSchema.parse(req.body);
-      const service = await storage.createService(serviceData);
+      console.log('Creating service with data:', req.body);
+      
+      // Convert and validate the data
+      const serviceData = {
+        categoryId: parseInt(req.body.categoryId),
+        name: req.body.name,
+        description: req.body.description || null,
+        pricePerThousand: req.body.pricePerThousand.toString(),
+        minQuantity: parseInt(req.body.minQuantity) || 100,
+        maxQuantity: parseInt(req.body.maxQuantity) || 10000,
+        isInstantStart: req.body.isInstantStart || false,
+        isActive: req.body.isActive !== false
+      };
+      
+      // Validate with schema
+      const validatedData = insertServiceSchema.parse(serviceData);
+      const service = await storage.createService(validatedData);
       res.json(service);
     } catch (error) {
-      res.status(400).json({ message: 'Invalid service data' });
+      console.error('Service creation error:', error);
+      res.status(400).json({ message: 'Invalid service data', error: error.message });
     }
   });
 
