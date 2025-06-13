@@ -219,7 +219,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Service not found' });
       }
 
-      const totalAmount = (orderData.quantity / 1000) * parseFloat(service.pricePerThousand);
+      // Calculate total amount with proper rounding
+      const pricePerThousand = parseFloat(service.pricePerThousand);
+      if (isNaN(pricePerThousand)) {
+        return res.status(400).json({ message: 'Invalid service pricing' });
+      }
+      
+      const totalAmount = Math.round(((orderData.quantity / 1000) * pricePerThousand) * 100) / 100;
       const userBalance = parseFloat(req.user.balance);
 
       if (userBalance < totalAmount) {

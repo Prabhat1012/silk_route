@@ -84,9 +84,11 @@ export default function OrderForm() {
   // Calculate total charge when quantity or service changes
   useEffect(() => {
     const quantity = form.watch('quantity');
-    if (selectedService && quantity) {
+    if (selectedService && quantity && quantity > 0) {
       const total = calculateOrderTotal(quantity, selectedService.pricePerThousand);
       setTotalCharge(total);
+    } else {
+      setTotalCharge(0);
     }
   }, [form.watch('quantity'), selectedService]);
 

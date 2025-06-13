@@ -21,7 +21,14 @@ export function formatCurrencyLarge(amount: number | string): string {
 }
 
 export function calculateOrderTotal(quantity: number, pricePerThousand: string): number {
-  return (quantity / 1000) * parseFloat(pricePerThousand);
+  const price = parseFloat(pricePerThousand);
+  if (isNaN(price) || quantity <= 0) {
+    return 0;
+  }
+  // Calculate: (quantity / 1000) * price per thousand
+  const total = (quantity / 1000) * price;
+  // Round to 2 decimal places to avoid floating point precision issues
+  return Math.round(total * 100) / 100;
 }
 
 export function getStatusColor(status: string): string {
