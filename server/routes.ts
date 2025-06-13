@@ -445,8 +445,8 @@ async function initializeDefaultData() {
             name: 'Instagram Post Views | Image/Sidecard',
             description: 'You can view the number of views on your Instagram posts by going to your profile and tapping View Insights below a post.',
             pricePerThousand: '0.9468',
-            minQuantity: 10,
-            maxQuantity: 100000000,
+            minQuantity: 100,
+            maxQuantity: 10000,
             isInstantStart: true
           });
 
@@ -455,8 +455,8 @@ async function initializeDefaultData() {
             name: 'Instagram Likes | High Quality',
             description: 'High quality Instagram likes from real accounts',
             pricePerThousand: '1.2500',
-            minQuantity: 10,
-            maxQuantity: 50000,
+            minQuantity: 100,
+            maxQuantity: 10000,
             isInstantStart: true
           });
         }

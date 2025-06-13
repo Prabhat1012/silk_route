@@ -16,7 +16,7 @@ import { BoltIcon } from '@/components/ui/icons';
 const orderSchema = z.object({
   serviceId: z.number().min(1, 'Please select a service'),
   url: z.string().url('Please enter a valid URL'),
-  quantity: z.number().min(10, 'Minimum quantity is 10').max(100000000, 'Maximum quantity is 100,000,000'),
+  quantity: z.number().min(100, 'Minimum quantity is 100').max(10000, 'Maximum quantity is 10,000'),
 });
 
 type OrderFormData = z.infer<typeof orderSchema>;
@@ -33,7 +33,7 @@ export default function OrderForm() {
     defaultValues: {
       serviceId: 0,
       url: '',
-      quantity: 1000,
+      quantity: 100,
     },
     mode: 'onChange',
   });
@@ -209,7 +209,7 @@ export default function OrderForm() {
                       <FormControl>
                         <Input
                           type="number"
-                          placeholder="1000"
+                          placeholder="100"
                           className="bg-gray-100 border border-gray-300 rounded-lg px-4 py-3"
                           {...field}
                           onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
