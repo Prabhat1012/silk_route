@@ -35,72 +35,61 @@ A full-stack social media services marketplace application built with modern web
 - PostgreSQL database (local or cloud)
 - npm or yarn package manager
 
-## 🔧 Installation & Setup
+## 🔧 Quick Start
 
-### 1. Clone the Repository
+### Running on Replit (Recommended)
+1. Fork this Replit project
+2. The PostgreSQL database is automatically provisioned
+3. Click "Run" to start the application
+4. The app will be available at your Replit URL
+
+The application automatically:
+- Sets up the PostgreSQL database
+- Runs database migrations
+- Creates default admin user
+- Starts both frontend and backend servers
+
+### Local Development Setup
+
+#### 1. Clone the Repository
 ```bash
 git clone <repository-url>
 cd silk-route-platform
 ```
 
-### 2. Install Dependencies
+#### 2. Install Dependencies
 ```bash
 npm install
 ```
 
-### 3. Database Setup
+#### 3. Database Setup
+Set up PostgreSQL database and get connection string from:
+- [Neon](https://neon.tech) (Recommended)
+- [Supabase](https://supabase.com)
+- Local PostgreSQL installation
 
-#### Option A: Local PostgreSQL
-1. Install PostgreSQL on your system
-2. Create a new database:
-```sql
-CREATE DATABASE silk_route_db;
-```
-
-#### Option B: Cloud PostgreSQL (Recommended)
-1. Sign up for a PostgreSQL service (Neon, Supabase, etc.)
-2. Create a new database and get the connection string
-
-### 4. Environment Configuration
-
+#### 4. Environment Configuration
 Create a `.env` file in the root directory:
 
 ```env
 # Database Configuration
-DATABASE_URL="postgresql://username:password@localhost:5432/silk_route_db"
+DATABASE_URL="postgresql://username:password@host:5432/database"
 
-# JWT Secret (generate a secure random string)
+# JWT Secret (generate with: openssl rand -base64 32)
 JWT_SECRET="your-super-secure-jwt-secret-key-here"
 
 # Server Configuration
 NODE_ENV="development"
 PORT=5000
-
-# Optional: Admin User (for initial setup)
-ADMIN_EMAIL="admin@silkroute.com"
-ADMIN_PASSWORD="admin123"
 ```
 
-### 5. Database Migration
+#### 5. Database Setup
 ```bash
+# Push schema to database
 npm run db:push
-```
 
-### 6. Seed Initial Data (Optional)
-
-You can manually add initial data through the admin panel or by running SQL commands:
-
-```sql
--- Insert sample platforms
-INSERT INTO platforms (name, icon, color) VALUES 
-('Instagram', 'fab fa-instagram', '#E4405F'),
-('Facebook', 'fab fa-facebook', '#1877F2'),
-('TikTok', 'fab fa-tiktok', '#000000'),
-('YouTube', 'fab fa-youtube', '#FF0000');
-
--- Insert sample admin user (password: admin123)
-INSERT INTO users (email, password, "firstName", "lastName", balance, "isAdmin") VALUES 
-('admin@silkroute.com', '$2b$10$hash_here', 'Admin', 'User', 0, true);
+# Start the application
+npm run dev
 ```
 
 ## 🚀 Running the Application
@@ -110,12 +99,20 @@ INSERT INTO users (email, password, "firstName", "lastName", balance, "isAdmin")
 npm run dev
 ```
 
-This will start:
-- Frontend development server on `http://localhost:5000`
-- Backend API server
-- Hot module replacement for both frontend and backend
+This starts the full-stack application on port 5000:
+- Frontend served by Vite with hot reload
+- Backend Express API
+- PostgreSQL database connectivity
+- Automatic admin user creation
 
-### Production Build
+### Production Deployment
+
+#### On Replit
+1. Click the "Deploy" button in your Replit project
+2. Choose "Autoscale" deployment for production traffic
+3. Your app will be available at `<your-app-name>.replit.app`
+
+#### Manual Deployment
 ```bash
 npm run build
 npm start
@@ -177,17 +174,22 @@ npm start
 - `GET /api/admin/fund-requests` - Get all fund requests (admin)
 - `PUT /api/admin/fund-requests/:id/approve` - Approve fund request (admin)
 
-## 👤 Default Admin Access
+## 👤 Admin Access
 
-After setting up the database, create an admin user:
+### Default Admin User
+The application automatically creates an admin user on first startup:
 
-1. Register a normal user account
-2. Manually update the database to set `isAdmin = true` for that user:
+**Default Admin Credentials:**
+- Email: `admin@silkroute.com`
+- Password: `admin123`
+
+Access the admin panel at `/admin/login` with these credentials.
+
+### Creating Additional Admin Users
+To make an existing user an admin:
 ```sql
-UPDATE users SET "isAdmin" = true WHERE email = 'your-email@example.com';
+UPDATE users SET "isAdmin" = true WHERE email = 'user@example.com';
 ```
-
-3. Access admin panel at `/admin/login`
 
 ## 🎨 Customization
 
