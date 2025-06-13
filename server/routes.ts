@@ -194,6 +194,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch('/api/services/:id', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const serviceData = insertServiceSchema.partial().parse(req.body);
+      const service = await storage.updateService(id, serviceData);
+      res.json(service);
+    } catch (error) {
+      res.status(400).json({ message: 'Invalid service data' });
+    }
+  });
+
+  app.delete('/api/services/:id', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteService(id);
+      res.json({ message: 'Service deleted successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to delete service' });
+    }
+  });
+
   // Order routes
   app.get('/api/orders', authenticateToken, async (req: any, res) => {
     try {
