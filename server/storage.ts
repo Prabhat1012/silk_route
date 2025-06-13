@@ -17,6 +17,7 @@ import {
   type InsertService,
   type Order,
   type InsertOrder,
+  type CreateOrder,
   type PaymentSettings,
   type InsertPaymentSettings,
   type FundTransaction,
@@ -56,7 +57,7 @@ export interface IStorage {
   // Order operations
   getOrders(userId?: number): Promise<Order[]>;
   getOrderById(id: number): Promise<Order | undefined>;
-  createOrder(order: InsertOrder): Promise<Order>;
+  createOrder(order: CreateOrder): Promise<Order>;
   updateOrderStatus(id: number, status: string, progress?: number): Promise<void>;
 
   // Payment settings operations
@@ -218,7 +219,7 @@ export class DatabaseStorage implements IStorage {
     return order || undefined;
   }
 
-  async createOrder(insertOrder: InsertOrder): Promise<Order> {
+  async createOrder(insertOrder: InsertOrder & { totalAmount: string; status?: string; progress?: number }): Promise<Order> {
     const [order] = await db
       .insert(orders)
       .values(insertOrder)

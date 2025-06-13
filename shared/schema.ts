@@ -156,6 +156,11 @@ export type Service = typeof services.$inferSelect;
 export type InsertService = z.infer<typeof insertServiceSchema>;
 export type Order = typeof orders.$inferSelect;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
+export type CreateOrder = InsertOrder & {
+  totalAmount: string;
+  status?: string;
+  progress?: number;
+};
 export type PaymentSettings = typeof paymentSettings.$inferSelect;
 export type InsertPaymentSettings = z.infer<typeof insertPaymentSettingsSchema>;
 export type FundTransaction = typeof fundTransactions.$inferSelect;

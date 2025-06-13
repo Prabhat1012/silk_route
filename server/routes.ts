@@ -237,7 +237,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Create order with calculated total amount and default values
       const order = await storage.createOrder({
-        ...orderData,
+        userId: orderData.userId,
+        serviceId: orderData.serviceId,
+        url: orderData.url,
+        quantity: orderData.quantity,
         totalAmount: totalAmount.toFixed(2),
         status: 'pending',
         progress: 0
