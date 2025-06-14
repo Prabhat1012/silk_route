@@ -106,7 +106,7 @@ export default function SupportTicketDetail({ ticketId, onClose }: SupportTicket
 
   const addMessageMutation = useMutation({
     mutationFn: async (data: MessageFormData) => {
-      return apiRequest(`/api/support/tickets/${ticketId}/messages`, 'POST', data);
+      return apiRequest('POST', `/api/support/tickets/${ticketId}/messages`, data);
     },
     onSuccess: () => {
       toast({ title: "Message sent successfully" });

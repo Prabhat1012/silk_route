@@ -50,7 +50,7 @@ export default function SupportTicketForm() {
 
   const createTicketMutation = useMutation({
     mutationFn: async (data: SupportTicketFormData) => {
-      return apiRequest("/api/support/tickets", "POST", data);
+      return apiRequest("POST", "/api/support/tickets", data);
     },
     onSuccess: () => {
       toast({

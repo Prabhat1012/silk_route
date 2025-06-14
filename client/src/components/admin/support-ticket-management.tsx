@@ -132,7 +132,7 @@ function TicketDetailDialog({ ticket, onClose }: { ticket: SupportTicket; onClos
 
   const updateStatusMutation = useMutation({
     mutationFn: async (data: { status: string; adminNotes?: string }) => {
-      return apiRequest(`/api/admin/support/tickets/${ticket.id}/status`, "PATCH", data);
+      return apiRequest("PATCH", `/api/admin/support/tickets/${ticket.id}/status`, data);
     },
     onSuccess: () => {
       toast({ title: "Ticket status updated successfully" });
@@ -146,7 +146,7 @@ function TicketDetailDialog({ ticket, onClose }: { ticket: SupportTicket; onClos
 
   const addMessageMutation = useMutation({
     mutationFn: async (message: string) => {
-      return apiRequest(`/api/support/tickets/${ticket.id}/messages`, "POST", { message });
+      return apiRequest("POST", `/api/support/tickets/${ticket.id}/messages`, { message });
     },
     onSuccess: () => {
       toast({ title: "Message sent successfully" });

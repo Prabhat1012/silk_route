@@ -83,19 +83,15 @@ export default function OrderForm() {
     mutationFn: async (orderData: OrderFormData) => {
       await apiRequest('POST', '/api/orders', orderData);
     },
-    onSuccess: async () => {
-      // Force immediate refresh of all order-related data
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['/api/orders'] }),
-        queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] }),
-        queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] }),
-      ]);
+    onSuccess: () => {
+      // Invalidate queries without awaiting to prevent promise rejection
+      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
       
-      // Force immediate refetch
-      await Promise.all([
-        queryClient.refetchQueries({ queryKey: ['/api/orders'] }),
-        queryClient.refetchQueries({ queryKey: ['/api/auth/me'] }),
-      ]);
+      // Refetch immediately in background
+      queryClient.refetchQueries({ queryKey: ['/api/orders'] }).catch(() => {});
+      queryClient.refetchQueries({ queryKey: ['/api/auth/me'] }).catch(() => {});
       
       toast({
         title: "Order placed successfully!",
@@ -124,7 +120,11 @@ export default function OrderForm() {
       
       // Clear any form errors and validation state
       form.clearErrors();
-      form.trigger(); // Re-trigger validation to clear any stale state
+      
+      // Use setTimeout to avoid potential timing issues with form.trigger
+      setTimeout(() => {
+        form.trigger();
+      }, 0);
     },
     onError: (error: any) => {
       toast({
