@@ -287,15 +287,107 @@ export default function AddFunds() {
                 </form>
               </Form>
 
-              {/* Simulated payment notice */}
+              {/* Processing notice */}
               <div className="mt-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
                 <p className="text-xs text-yellow-700">
-                  <strong>Demo Notice:</strong> This is a demonstration. In production, this would integrate with a real payment gateway.
+                  <strong>Processing Time:</strong> Fund requests are typically processed within 24 hours during business days.
                 </p>
               </div>
             </CardContent>
           </Card>
         </div>
+
+        {/* Fund Request History */}
+        {showMyRequests && (
+          <Card className="mt-8">
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                <span>My Fund Requests</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => refetchTransactions()}
+                  className="flex items-center gap-2"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Refresh
+                </Button>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {userTransactions.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <p>No fund requests found.</p>
+                  <p className="text-sm mt-2">Submit your first fund request using the form above.</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {(userTransactions as any[]).map((transaction: any) => (
+                    <div key={transaction.id} className="border border-gray-200 rounded-lg p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          <span className="text-lg font-semibold text-gray-900">
+                            {formatCurrency(transaction.amount)}
+                          </span>
+                          {getStatusBadge(transaction.status)}
+                        </div>
+                        <span className="text-sm text-gray-500">
+                          {new Date(transaction.createdAt).toLocaleDateString('en-IN', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </span>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div>
+                          <span className="text-gray-600">Reference Number:</span>
+                          <div className="flex items-center gap-2">
+                            <code className="text-gray-800 bg-gray-100 px-2 py-1 rounded">
+                              {transaction.referenceNumber}
+                            </code>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => copyToClipboard(transaction.referenceNumber)}
+                              className="p-1 h-auto"
+                            >
+                              <Copy className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <span className="text-gray-600">Type:</span>
+                          <span className="ml-2 capitalize text-gray-800">
+                            {transaction.type || 'Fund Request'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {transaction.description && (
+                        <div className="mt-3 p-3 bg-gray-50 rounded-lg">
+                          <span className="text-sm text-gray-600">Description:</span>
+                          <p className="text-sm text-gray-800 mt-1">{transaction.description}</p>
+                        </div>
+                      )}
+
+                      {transaction.adminNotes && (
+                        <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                          <span className="text-sm text-blue-700 font-medium">Admin Notes:</span>
+                          <p className="text-sm text-blue-800 mt-1">{transaction.adminNotes}</p>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </div>
     </section>
   );
