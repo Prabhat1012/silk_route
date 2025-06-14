@@ -13,6 +13,7 @@ import { apiRequest } from '@/lib/queryClient';
 import { formatCurrency, calculateOrderTotal } from '@/lib/utils';
 import { BoltIcon } from '@/components/ui/icons';
 import { useAuth } from '@/hooks/useAuth';
+import AddFunds from '@/components/add-funds';
 
 const orderSchema = z.object({
   serviceId: z.number().min(1, 'Please select a service'),
@@ -26,6 +27,7 @@ export default function OrderForm() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
   const [selectedServiceId, setSelectedServiceId] = useState<number | null>(null);
   const [totalCharge, setTotalCharge] = useState<number>(0);
+  const [showAddFunds, setShowAddFunds] = useState<boolean>(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -401,8 +403,17 @@ export default function OrderForm() {
                     </div>
                     {totalCharge > parseFloat(user.balance || "0") && (
                       <div className="mt-3 p-3 bg-red-100 border border-red-200 rounded-lg">
-                        <div className="text-red-700 text-sm font-medium">
-                          ⚠️ Insufficient balance! You need {formatCurrency(totalCharge - parseFloat(user.balance || "0"))} more to place this order.
+                        <div className="flex justify-between items-center">
+                          <div className="text-red-700 text-sm font-medium">
+                            ⚠️ Insufficient balance! You need {formatCurrency(totalCharge - parseFloat(user.balance || "0"))} more to place this order.
+                          </div>
+                          <Button
+                            type="button"
+                            onClick={() => setShowAddFunds(true)}
+                            className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 text-sm"
+                          >
+                            Add Funds
+                          </Button>
                         </div>
                       </div>
                     )}
@@ -412,15 +423,46 @@ export default function OrderForm() {
                 {/* Submit Button */}
                 <Button
                   type="submit"
-                  className="w-full bg-silk-red hover:bg-silk-red/90 py-4 text-lg font-semibold"
-                  disabled={createOrderMutation.isPending || !selectedService || !form.formState.isValid}
+                  className="w-full bg-silk-red hover:bg-silk-red/90 py-4 text-lg font-semibold disabled:bg-gray-400 disabled:cursor-not-allowed"
+                  disabled={
+                    createOrderMutation.isPending || 
+                    !selectedService || 
+                    !form.formState.isValid ||
+                    (user && totalCharge > 0 && totalCharge > parseFloat(user.balance || "0"))
+                  }
                 >
-                  {createOrderMutation.isPending ? "Processing..." : "Submit Order"}
+                  {createOrderMutation.isPending 
+                    ? "Processing..." 
+                    : (user && totalCharge > 0 && totalCharge > parseFloat(user.balance || "0"))
+                      ? "Insufficient Balance"
+                      : "Submit Order"
+                  }
                 </Button>
               </form>
             </Form>
           </CardContent>
         </Card>
+
+        {/* Add Funds Modal */}
+        {showAddFunds && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+              <div className="p-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 className="text-lg font-semibold">Add Funds to Your Account</h3>
+                <Button
+                  type="button"
+                  onClick={() => setShowAddFunds(false)}
+                  className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-1"
+                >
+                  ×
+                </Button>
+              </div>
+              <div className="p-4">
+                <AddFunds />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );
