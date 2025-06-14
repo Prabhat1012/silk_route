@@ -114,11 +114,7 @@ export default function EnhancedDashboard() {
   // Payment settings mutation
   const updatePaymentMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await apiRequest('/api/payment-settings', {
-        method: 'PUT',
-        body: JSON.stringify(data),
-        headers: { 'Content-Type': 'application/json' }
-      });
+      const response = await apiRequest('PUT', '/api/payment-settings', data);
       return response.json();
     },
     onSuccess: () => {
@@ -140,11 +136,7 @@ export default function EnhancedDashboard() {
   // Category creation mutation
   const createCategoryMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await apiRequest('/api/service-categories', {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: { 'Content-Type': 'application/json' }
-      });
+      const response = await apiRequest('POST', '/api/service-categories', data);
       return response.json();
     },
     onSuccess: () => {
@@ -167,11 +159,7 @@ export default function EnhancedDashboard() {
   // Service creation mutation
   const createServiceMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await apiRequest('/api/services', {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: { 'Content-Type': 'application/json' }
-      });
+      const response = await apiRequest('POST', '/api/services', data);
       return response.json();
     },
     onSuccess: () => {
