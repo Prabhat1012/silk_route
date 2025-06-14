@@ -42,17 +42,17 @@ export default function AddFunds() {
     queryKey: ['/api/payment-settings'],
   });
 
-  // Fetch user's fund transactions
-  const { data: userTransactions = [], refetch: refetchTransactions } = useQuery({
-    queryKey: ['/api/funds/transactions', user?.id],
+  // Fetch user's fund requests
+  const { data: userFundRequests = [], refetch: refetchFundRequests } = useQuery({
+    queryKey: ['/api/funds/requests', user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
-      const response = await fetch(`/api/funds/transactions`, {
+      const response = await fetch(`/api/funds/requests`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
         },
       });
-      if (!response.ok) throw new Error('Failed to fetch transactions');
+      if (!response.ok) throw new Error('Failed to fetch fund requests');
       return response.json();
     },
     enabled: !!user?.id,
@@ -67,9 +67,9 @@ export default function AddFunds() {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/funds/transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/funds/requests'] });
       queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
-      refetchTransactions();
+      refetchFundRequests();
       toast({
         title: "Fund request submitted!",
         description: "Your request is under review. You will be notified once it's approved.",
@@ -306,7 +306,7 @@ export default function AddFunds() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => refetchTransactions()}
+                  onClick={() => refetchFundRequests()}
                   className="flex items-center gap-2"
                 >
                   <RefreshCw className="w-4 h-4" />
@@ -315,14 +315,14 @@ export default function AddFunds() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {userTransactions.length === 0 ? (
+              {userFundRequests.length === 0 ? (
                 <div className="text-center py-8 text-gray-500">
                   <p>No fund requests found.</p>
                   <p className="text-sm mt-2">Submit your first fund request using the form above.</p>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {(userTransactions as any[]).map((transaction: any) => (
+                  {(userFundRequests as any[]).map((request: any) => (
                     <div key={transaction.id} className="border border-gray-200 rounded-lg p-4">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-3">

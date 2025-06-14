@@ -79,6 +79,7 @@ export interface IStorage {
   // Fund request operations
   createFundRequest(request: InsertFundRequest): Promise<FundRequest>;
   getFundRequests(): Promise<FundRequest[]>;
+  getUserFundRequests(userId: number): Promise<FundRequest[]>;
   getFundRequestById(id: number): Promise<FundRequest | undefined>;
   updateFundRequestStatus(id: number, status: string, adminNotes?: string): Promise<void>;
 
@@ -351,6 +352,14 @@ export class DatabaseStorage implements IStorage {
     .from(fundRequests)
     .leftJoin(users, eq(fundRequests.userId, users.id))
     .orderBy(desc(fundRequests.createdAt));
+  }
+
+  async getUserFundRequests(userId: number): Promise<FundRequest[]> {
+    return await db
+      .select()
+      .from(fundRequests)
+      .where(eq(fundRequests.userId, userId))
+      .orderBy(desc(fundRequests.createdAt));
   }
 
   async getFundRequestById(id: number): Promise<FundRequest | undefined> {

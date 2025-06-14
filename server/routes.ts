@@ -463,6 +463,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get user's fund requests
+  app.get('/api/funds/requests', authenticateToken, async (req: any, res) => {
+    try {
+      const requests = await storage.getUserFundRequests(req.user.id);
+      res.json(requests);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch fund requests' });
+    }
+  });
+
   // Get fund requests for admin
   app.get('/api/admin/fund-requests', authenticateToken, requireAdmin, async (req, res) => {
     try {
