@@ -100,10 +100,22 @@ export default function OrderForm() {
         title: "Order placed successfully!",
         description: "Your order has been submitted and will be processed shortly.",
       });
-      form.reset();
+      
+      // Complete form reset
+      form.reset({
+        serviceId: 0,
+        url: '',
+        quantity: undefined,
+      });
       setSelectedCategoryId(null);
       setSelectedServiceId(null);
       setTotalCharge(0);
+      
+      // Force re-render by clearing form state
+      form.clearErrors();
+      form.resetField('serviceId');
+      form.resetField('url');
+      form.resetField('quantity');
     },
     onError: (error: any) => {
       toast({
@@ -237,7 +249,10 @@ export default function OrderForm() {
                 {/* Category Selection */}
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-gray-600">Category</label>
-                  <Select onValueChange={handleCategoryChange}>
+                  <Select 
+                    value={selectedCategoryId ? selectedCategoryId.toString() : ""} 
+                    onValueChange={handleCategoryChange}
+                  >
                     <SelectTrigger className="w-full bg-gray-100 border border-gray-300 rounded-lg px-4 py-3">
                       <SelectValue placeholder="Select a category" />
                     </SelectTrigger>
@@ -255,7 +270,10 @@ export default function OrderForm() {
                 {selectedCategoryId && (
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-600">Service</label>
-                    <Select onValueChange={handleServiceChange}>
+                    <Select 
+                      value={selectedServiceId ? selectedServiceId.toString() : ""} 
+                      onValueChange={handleServiceChange}
+                    >
                       <SelectTrigger className="w-full bg-gray-100 border border-gray-300 rounded-lg px-4 py-3">
                         <SelectValue placeholder="Select a service" />
                       </SelectTrigger>
