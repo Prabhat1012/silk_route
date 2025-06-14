@@ -48,48 +48,47 @@ export default function Landing() {
       name: "Priya Sharma",
       role: "Content Creator",
       content: "Silk Route helped me grow my Instagram from 2K to 50K followers in just 3 months! Amazing service and support.",
-      rating: 5,
-      avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b192?w=64&h=64&fit=crop&crop=face"
+      rating: 5
     },
     {
       name: "Rohit Patel",
-      role: "Digital Marketer",
+      role: "Digital Marketer", 
       content: "Best SMM panel I've used. Fast delivery, genuine engagement, and great customer support. Highly recommended!",
-      rating: 5,
-      avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=64&h=64&fit=crop&crop=face"
+      rating: 5
     },
     {
       name: "Ananya Singh",
       role: "Influencer",
       content: "The quality of followers and engagement is outstanding. My brand partnerships increased significantly!",
-      rating: 5,
-      avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=64&h=64&fit=crop&crop=face"
+      rating: 5
+    },
+    {
+      name: "Vikash Kumar",
+      role: "YouTuber",
+      content: "My YouTube channel growth was stuck for months. After using Silk Route, I gained 10K subscribers in 2 weeks!",
+      rating: 5
+    },
+    {
+      name: "Neha Gupta",
+      role: "Fashion Blogger",
+      content: "Real followers, instant delivery, and amazing customer service. Silk Route is definitely the best in India!",
+      rating: 5
+    },
+    {
+      name: "Arjun Mehta",
+      role: "Business Owner",
+      content: "Helped my business page reach thousands of potential customers. ROI was incredible and service was professional.",
+      rating: 5
+    },
+    {
+      name: "Pooja Rani",
+      role: "Travel Influencer",
+      content: "Safe, secure, and effective. My Instagram engagement doubled within a week. Highly recommend to all content creators!",
+      rating: 5
     }
   ];
 
-  const pricingPlans = [
-    {
-      name: "Starter",
-      price: "₹499",
-      period: "/month",
-      features: ["1,000 Instagram Likes", "500 Followers", "Basic Support", "Fast Delivery"],
-      popular: false
-    },
-    {
-      name: "Professional",
-      price: "₹1,299",
-      period: "/month",
-      features: ["5,000 Instagram Likes", "2,000 Followers", "Priority Support", "All Platforms", "Analytics Dashboard"],
-      popular: true
-    },
-    {
-      name: "Enterprise",
-      price: "₹2,999",
-      period: "/month",
-      features: ["Unlimited Likes", "10,000 Followers", "24/7 Dedicated Support", "Custom Packages", "White-label Solution"],
-      popular: false
-    }
-  ];
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white">
@@ -287,16 +286,9 @@ export default function Landing() {
                 <blockquote className="text-xl md:text-2xl text-gray-700 text-center mb-8 leading-relaxed italic">
                   "{testimonials[currentTestimonial].content}"
                 </blockquote>
-                <div className="flex items-center justify-center">
-                  <img 
-                    src={testimonials[currentTestimonial].avatar} 
-                    alt={testimonials[currentTestimonial].name}
-                    className="w-16 h-16 rounded-full mr-4 object-cover"
-                  />
-                  <div>
-                    <div className="font-bold text-gray-900 text-lg">{testimonials[currentTestimonial].name}</div>
-                    <div className="text-gray-600">{testimonials[currentTestimonial].role}</div>
-                  </div>
+                <div className="text-center">
+                  <div className="font-bold text-gray-900 text-lg mb-1">{testimonials[currentTestimonial].name}</div>
+                  <div className="text-gray-600">{testimonials[currentTestimonial].role}</div>
                 </div>
               </CardContent>
             </Card>
@@ -317,49 +309,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Pricing Preview Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Simple, Transparent Pricing</h2>
-            <p className="text-gray-600 text-xl max-w-3xl mx-auto">Choose the perfect plan for your social media growth needs</p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {pricingPlans.map((plan, index) => (
-              <Card key={plan.name} className={`relative p-8 ${plan.popular ? 'border-2 border-silk-blue shadow-2xl scale-105' : 'border border-gray-200 hover:shadow-lg'} transition-all duration-300`}>
-                {plan.popular && (
-                  <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-silk-blue to-silk-purple text-white px-4 py-1">
-                    Most Popular
-                  </Badge>
-                )}
-                <CardContent className="pt-6">
-                  <div className="text-center mb-8">
-                    <h3 className="text-2xl font-bold text-gray-900 mb-4">{plan.name}</h3>
-                    <div className="flex items-center justify-center mb-4">
-                      <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
-                      <span className="text-gray-600 ml-2">{plan.period}</span>
-                    </div>
-                  </div>
-                  <ul className="space-y-4 mb-8">
-                    {plan.features.map((feature, featureIndex) => (
-                      <li key={featureIndex} className="flex items-center">
-                        <CheckCircle className="w-5 h-5 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-gray-700">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href="/register">
-                    <Button className={`w-full py-3 ${plan.popular ? 'bg-gradient-to-r from-silk-blue to-silk-purple hover:from-silk-blue/90 hover:to-silk-purple/90' : 'bg-gray-900 hover:bg-gray-800'} text-white rounded-full transition-all duration-300`}>
-                      Get Started
-                    </Button>
-                  </Link>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
+
 
       {/* Platforms Section */}
       <section className="py-20 bg-gradient-to-br from-gray-50 to-purple-50">
