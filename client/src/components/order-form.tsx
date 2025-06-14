@@ -82,13 +82,20 @@ export default function OrderForm() {
     mutationFn: async (orderData: OrderFormData) => {
       await apiRequest('POST', '/api/orders', orderData);
     },
-    onSuccess: () => {
-      // Invalidate and refetch order caches immediately for instant refresh
-      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
-      queryClient.refetchQueries({ queryKey: ['/api/orders'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
-      queryClient.refetchQueries({ queryKey: ['/api/auth/me'] });
+    onSuccess: async () => {
+      // Force immediate refresh of all order-related data
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['/api/orders'] }),
+        queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] }),
+        queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] }),
+      ]);
+      
+      // Force immediate refetch
+      await Promise.all([
+        queryClient.refetchQueries({ queryKey: ['/api/orders'] }),
+        queryClient.refetchQueries({ queryKey: ['/api/auth/me'] }),
+      ]);
+      
       toast({
         title: "Order placed successfully!",
         description: "Your order has been submitted and will be processed shortly.",

@@ -38,11 +38,14 @@ export default function OrderHistory() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
 
-  // Fetch user orders with polling for real-time updates
-  const { data: orders = [], isLoading } = useQuery<Order[]>({
+  // Fetch user orders with immediate refresh capability
+  const { data: orders = [], isLoading, refetch } = useQuery<Order[]>({
     queryKey: ['/api/orders'],
-    refetchInterval: 30000, // Poll every 30 seconds for real-time updates
+    refetchInterval: 5000, // More frequent polling - every 5 seconds
     refetchIntervalInBackground: true,
+    staleTime: 0, // Always consider data stale
+    refetchOnWindowFocus: true, // Refetch when window gains focus
+    refetchOnMount: true, // Always refetch on component mount
   });
 
   // Fetch platforms for filtering
@@ -116,6 +119,13 @@ export default function OrderHistory() {
             <p className="text-gray-600">Track your orders and view delivery status</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 mt-4 md:mt-0">
+            <button
+              onClick={() => refetch()}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors disabled:bg-gray-400"
+              disabled={isLoading}
+            >
+              {isLoading ? 'Refreshing...' : 'Refresh'}
+            </button>
             <Input
               placeholder="Search orders..."
               value={searchTerm}
