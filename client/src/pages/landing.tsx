@@ -1,10 +1,96 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { CompassIcon, TrendingUpIcon } from '@/components/ui/icons';
+import { Star, CheckCircle, Users, Zap, Shield, Clock, ArrowRight, Play } from 'lucide-react';
+import logoImage from '@assets/Screenshot_2025-06-11_131135-removebg-preview_1749874874344.png';
 
 export default function Landing() {
+  const [currentTestimonial, setCurrentTestimonial] = useState(0);
+  const [statsCounter, setStatsCounter] = useState({ orders: 0, customers: 0, platforms: 0 });
+
+  // Auto-rotate testimonials
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Animate stats counter
+  useEffect(() => {
+    const duration = 2000;
+    const steps = 60;
+    const stepDuration = duration / steps;
+    
+    const targets = { orders: 25000, customers: 5000, platforms: 15 };
+    let step = 0;
+    
+    const timer = setInterval(() => {
+      step++;
+      const progress = step / steps;
+      setStatsCounter({
+        orders: Math.floor(targets.orders * progress),
+        customers: Math.floor(targets.customers * progress),
+        platforms: Math.floor(targets.platforms * progress)
+      });
+      
+      if (step >= steps) clearInterval(timer);
+    }, stepDuration);
+    
+    return () => clearInterval(timer);
+  }, []);
+
+  const testimonials = [
+    {
+      name: "Priya Sharma",
+      role: "Content Creator",
+      content: "Silk Route helped me grow my Instagram from 2K to 50K followers in just 3 months! Amazing service and support.",
+      rating: 5,
+      avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b192?w=64&h=64&fit=crop&crop=face"
+    },
+    {
+      name: "Rohit Patel",
+      role: "Digital Marketer",
+      content: "Best SMM panel I've used. Fast delivery, genuine engagement, and great customer support. Highly recommended!",
+      rating: 5,
+      avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=64&h=64&fit=crop&crop=face"
+    },
+    {
+      name: "Ananya Singh",
+      role: "Influencer",
+      content: "The quality of followers and engagement is outstanding. My brand partnerships increased significantly!",
+      rating: 5,
+      avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=64&h=64&fit=crop&crop=face"
+    }
+  ];
+
+  const pricingPlans = [
+    {
+      name: "Starter",
+      price: "₹499",
+      period: "/month",
+      features: ["1,000 Instagram Likes", "500 Followers", "Basic Support", "Fast Delivery"],
+      popular: false
+    },
+    {
+      name: "Professional",
+      price: "₹1,299",
+      period: "/month",
+      features: ["5,000 Instagram Likes", "2,000 Followers", "Priority Support", "All Platforms", "Analytics Dashboard"],
+      popular: true
+    },
+    {
+      name: "Enterprise",
+      price: "₹2,999",
+      period: "/month",
+      features: ["Unlimited Likes", "10,000 Followers", "24/7 Dedicated Support", "Custom Packages", "White-label Solution"],
+      popular: false
+    }
+  ];
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white">
       {/* Navigation */}
@@ -12,9 +98,11 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-yellow-600 to-yellow-800 rounded-full flex items-center justify-center">
-                <CompassIcon className="text-white text-lg" />
-              </div>
+              <img 
+                src={logoImage} 
+                alt="Silk Route Logo" 
+                className="w-12 h-12 object-contain"
+              />
               <div className="flex flex-col">
                 <span className="text-lg font-bold text-gray-800 tracking-wide">SILK ROUTE</span>
                 <span className="text-xs text-gray-500 -mt-1">Social Media Services</span>
@@ -33,81 +121,252 @@ export default function Landing() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-blue-50 via-purple-50 to-red-50 py-12 lg:py-20 overflow-hidden">
+      <section className="relative bg-gradient-to-br from-blue-50 via-purple-50 to-red-50 py-16 lg:py-24 overflow-hidden">
+        {/* Background decorations */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute -top-10 -right-10 w-40 h-40 bg-gradient-to-br from-silk-blue/20 to-silk-purple/20 rounded-full blur-3xl"></div>
+          <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-gradient-to-br from-silk-red/20 to-silk-purple/20 rounded-full blur-3xl"></div>
+        </div>
+        
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center animate-fade-in">
-            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
+          <div className="text-center">
+            <Badge className="mb-6 bg-gradient-to-r from-silk-blue to-silk-purple text-white px-4 py-2">
+              🚀 India's #1 SMM Panel
+            </Badge>
+            <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
               Boost Your 
               <span className="bg-gradient-to-r from-silk-blue to-silk-purple bg-clip-text text-transparent">
                 {' '}Social Media
               </span>
+              <br />
+              <span className="text-4xl md:text-5xl">Growth Today!</span>
             </h1>
-            <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-              Get real likes, followers, views, and engagement from the most trusted social media marketplace. 
-              Fast delivery, competitive prices, and 24/7 support.
+            <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-4xl mx-auto leading-relaxed">
+              Get real likes, followers, views, and engagement from India's most trusted social media marketplace. 
+              <span className="font-semibold text-silk-blue"> Fast delivery, competitive prices, and 24/7 support.</span>
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            
+            {/* Trust indicators */}
+            <div className="flex flex-wrap justify-center items-center gap-6 mb-10 text-sm text-gray-600">
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-5 h-5 text-green-500" />
+                <span>100% Safe & Secure</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Zap className="w-5 h-5 text-yellow-500" />
+                <span>Instant Start</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Shield className="w-5 h-5 text-blue-500" />
+                <span>Money Back Guarantee</span>
+              </div>
+            </div>
+            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
               <Link href="/register">
-                <Button size="lg" className="bg-silk-red hover:bg-silk-red/90 text-lg px-8 py-4">
+                <Button size="lg" className="bg-gradient-to-r from-silk-red to-pink-600 hover:from-silk-red/90 hover:to-pink-600/90 text-white text-lg px-10 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
                   Start Boosting Now
+                  <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </Link>
-              <Button size="lg" variant="outline" className="text-lg px-8 py-4">
-                View Pricing
+              <Button size="lg" variant="outline" className="text-lg px-10 py-4 rounded-full border-2 hover:bg-gray-50 transition-all duration-300">
+                <Play className="mr-2 w-5 h-5" />
+                View Demo
               </Button>
+            </div>
+            
+            {/* Live Stats */}
+            <div className="grid grid-cols-3 gap-8 max-w-2xl mx-auto">
+              <div className="text-center">
+                <div className="text-3xl md:text-4xl font-bold text-silk-blue mb-2">{statsCounter.orders.toLocaleString()}+</div>
+                <div className="text-sm text-gray-600 uppercase tracking-wide">Orders Completed</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl md:text-4xl font-bold text-silk-purple mb-2">{statsCounter.customers.toLocaleString()}+</div>
+                <div className="text-sm text-gray-600 uppercase tracking-wide">Happy Customers</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl md:text-4xl font-bold text-silk-red mb-2">{statsCounter.platforms}+</div>
+                <div className="text-sm text-gray-600 uppercase tracking-wide">Platforms Supported</div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section className="py-16 bg-white">
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Why Choose Silk Route?</h2>
-            <p className="text-gray-600 text-lg">Trusted by thousands of content creators and businesses</p>
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Why Choose Silk Route?</h2>
+            <p className="text-gray-600 text-xl max-w-3xl mx-auto">Trusted by thousands of content creators and businesses across India</p>
           </div>
           
-          <div className="grid md:grid-cols-3 gap-8">
-            <Card className="p-6 hover:shadow-lg transition-shadow">
+          <div className="grid md:grid-cols-3 gap-8 mb-16">
+            <Card className="group p-8 hover:shadow-2xl transition-all duration-300 border-0 bg-gradient-to-br from-blue-50 to-white hover:scale-105">
               <CardContent className="pt-6">
-                <div className="w-12 h-12 bg-silk-blue rounded-lg flex items-center justify-center mb-4">
-                  <TrendingUpIcon className="text-white" />
+                <div className="w-16 h-16 bg-gradient-to-br from-silk-blue to-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <Zap className="text-white w-8 h-8" />
                 </div>
-                <h3 className="text-xl font-semibold mb-2">Fast Delivery</h3>
-                <p className="text-gray-600">Get your orders processed and delivered within minutes of purchase.</p>
+                <h3 className="text-2xl font-bold mb-4 text-gray-900">Lightning Fast</h3>
+                <p className="text-gray-600 text-lg leading-relaxed">Get your orders processed and delivered within minutes. Our automated systems ensure instant start for most services.</p>
               </CardContent>
             </Card>
 
-            <Card className="p-6 hover:shadow-lg transition-shadow">
+            <Card className="group p-8 hover:shadow-2xl transition-all duration-300 border-0 bg-gradient-to-br from-purple-50 to-white hover:scale-105">
               <CardContent className="pt-6">
-                <div className="w-12 h-12 bg-silk-purple rounded-lg flex items-center justify-center mb-4">
-                  <i className="fas fa-shield-alt text-white"></i>
+                <div className="w-16 h-16 bg-gradient-to-br from-silk-purple to-purple-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <Shield className="text-white w-8 h-8" />
                 </div>
-                <h3 className="text-xl font-semibold mb-2">Safe & Secure</h3>
-                <p className="text-gray-600">All our services are 100% safe and comply with platform guidelines.</p>
+                <h3 className="text-2xl font-bold mb-4 text-gray-900">100% Safe & Secure</h3>
+                <p className="text-gray-600 text-lg leading-relaxed">All our services are completely safe and comply with platform guidelines. Your account security is our top priority.</p>
               </CardContent>
             </Card>
 
-            <Card className="p-6 hover:shadow-lg transition-shadow">
+            <Card className="group p-8 hover:shadow-2xl transition-all duration-300 border-0 bg-gradient-to-br from-red-50 to-white hover:scale-105">
               <CardContent className="pt-6">
-                <div className="w-12 h-12 bg-silk-red rounded-lg flex items-center justify-center mb-4">
-                  <i className="fas fa-headset text-white"></i>
+                <div className="w-16 h-16 bg-gradient-to-br from-silk-red to-red-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <Clock className="text-white w-8 h-8" />
                 </div>
-                <h3 className="text-xl font-semibold mb-2">24/7 Support</h3>
-                <p className="text-gray-600">Our dedicated support team is available round the clock to help you.</p>
+                <h3 className="text-2xl font-bold mb-4 text-gray-900">24/7 Support</h3>
+                <p className="text-gray-600 text-lg leading-relaxed">Our dedicated support team is available round the clock to help you. Get instant assistance via chat or email.</p>
               </CardContent>
             </Card>
+          </div>
+
+          {/* Additional Features Grid */}
+          <div className="grid md:grid-cols-4 gap-6">
+            <div className="text-center p-6">
+              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-6 h-6 text-green-600" />
+              </div>
+              <h4 className="font-semibold text-gray-900 mb-2">Money Back Guarantee</h4>
+              <p className="text-sm text-gray-600">100% refund if not satisfied</p>
+            </div>
+            <div className="text-center p-6">
+              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Users className="w-6 h-6 text-blue-600" />
+              </div>
+              <h4 className="font-semibold text-gray-900 mb-2">Real Users</h4>
+              <p className="text-sm text-gray-600">Genuine followers and engagement</p>
+            </div>
+            <div className="text-center p-6">
+              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <TrendingUpIcon className="w-6 h-6 text-purple-600" />
+              </div>
+              <h4 className="font-semibold text-gray-900 mb-2">Gradual Delivery</h4>
+              <p className="text-sm text-gray-600">Natural growth patterns</p>
+            </div>
+            <div className="text-center p-6">
+              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Star className="w-6 h-6 text-orange-600" />
+              </div>
+              <h4 className="font-semibold text-gray-900 mb-2">Premium Quality</h4>
+              <p className="text-sm text-gray-600">High retention rates</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">What Our Customers Say</h2>
+            <p className="text-gray-600 text-xl max-w-3xl mx-auto">Join thousands of satisfied customers who have transformed their social media presence</p>
+          </div>
+          
+          <div className="relative">
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl p-8 md:p-12 max-w-4xl mx-auto">
+              <CardContent className="pt-0">
+                <div className="flex justify-center mb-6">
+                  {[...Array(testimonials[currentTestimonial].rating)].map((_, i) => (
+                    <Star key={i} className="w-6 h-6 text-yellow-400 fill-current" />
+                  ))}
+                </div>
+                <blockquote className="text-xl md:text-2xl text-gray-700 text-center mb-8 leading-relaxed italic">
+                  "{testimonials[currentTestimonial].content}"
+                </blockquote>
+                <div className="flex items-center justify-center">
+                  <img 
+                    src={testimonials[currentTestimonial].avatar} 
+                    alt={testimonials[currentTestimonial].name}
+                    className="w-16 h-16 rounded-full mr-4 object-cover"
+                  />
+                  <div>
+                    <div className="font-bold text-gray-900 text-lg">{testimonials[currentTestimonial].name}</div>
+                    <div className="text-gray-600">{testimonials[currentTestimonial].role}</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            
+            {/* Testimonial indicators */}
+            <div className="flex justify-center mt-8 space-x-2">
+              {testimonials.map((_, index) => (
+                <button
+                  key={index}
+                  className={`w-3 h-3 rounded-full transition-colors duration-300 ${
+                    index === currentTestimonial ? 'bg-silk-blue' : 'bg-gray-300'
+                  }`}
+                  onClick={() => setCurrentTestimonial(index)}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing Preview Section */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Simple, Transparent Pricing</h2>
+            <p className="text-gray-600 text-xl max-w-3xl mx-auto">Choose the perfect plan for your social media growth needs</p>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            {pricingPlans.map((plan, index) => (
+              <Card key={plan.name} className={`relative p-8 ${plan.popular ? 'border-2 border-silk-blue shadow-2xl scale-105' : 'border border-gray-200 hover:shadow-lg'} transition-all duration-300`}>
+                {plan.popular && (
+                  <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-silk-blue to-silk-purple text-white px-4 py-1">
+                    Most Popular
+                  </Badge>
+                )}
+                <CardContent className="pt-6">
+                  <div className="text-center mb-8">
+                    <h3 className="text-2xl font-bold text-gray-900 mb-4">{plan.name}</h3>
+                    <div className="flex items-center justify-center mb-4">
+                      <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
+                      <span className="text-gray-600 ml-2">{plan.period}</span>
+                    </div>
+                  </div>
+                  <ul className="space-y-4 mb-8">
+                    {plan.features.map((feature, featureIndex) => (
+                      <li key={featureIndex} className="flex items-center">
+                        <CheckCircle className="w-5 h-5 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-gray-700">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href="/register">
+                    <Button className={`w-full py-3 ${plan.popular ? 'bg-gradient-to-r from-silk-blue to-silk-purple hover:from-silk-blue/90 hover:to-silk-purple/90' : 'bg-gray-900 hover:bg-gray-800'} text-white rounded-full transition-all duration-300`}>
+                      Get Started
+                    </Button>
+                  </Link>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Platforms Section */}
-      <section className="py-16 bg-gray-50">
+      <section className="py-20 bg-gradient-to-br from-gray-50 to-purple-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Supported Platforms</h2>
-            <p className="text-gray-600 text-lg">Boost your presence across all major social media platforms</p>
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Supported Platforms</h2>
+            <p className="text-gray-600 text-xl max-w-3xl mx-auto">Boost your presence across all major social media platforms with our comprehensive services</p>
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
@@ -123,11 +382,11 @@ export default function Landing() {
               { name: 'Twitch', icon: 'fab fa-twitch', color: 'bg-purple-600' },
               { name: 'Telegram', icon: 'fab fa-telegram', color: 'bg-blue-400' },
             ].map((platform) => (
-              <div key={platform.name} className="bg-white rounded-xl p-4 hover:shadow-md transition-shadow text-center">
-                <div className={`w-12 h-12 ${platform.color} rounded-xl flex items-center justify-center mx-auto mb-3`}>
-                  <i className={`${platform.icon} text-white text-xl`}></i>
+              <div key={platform.name} className="group bg-white rounded-2xl p-6 hover:shadow-xl transition-all duration-300 text-center hover:scale-105">
+                <div className={`w-16 h-16 ${platform.color} rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300`}>
+                  <i className={`${platform.icon} text-white text-2xl`}></i>
                 </div>
-                <span className="font-medium text-gray-700">{platform.name}</span>
+                <span className="font-semibold text-gray-800 text-lg">{platform.name}</span>
               </div>
             ))}
           </div>
@@ -135,17 +394,54 @@ export default function Landing() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 bg-gradient-to-r from-silk-blue to-silk-purple">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">Ready to Grow Your Social Media?</h2>
-          <p className="text-xl text-blue-100 mb-8">
-            Join thousands of satisfied customers who have boosted their social media presence with Silk Route.
+      <section className="py-24 bg-gradient-to-r from-silk-blue via-silk-purple to-silk-red relative overflow-hidden">
+        {/* Background Pattern */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-0 left-0 w-full h-full" style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='7' cy='7' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+          }}></div>
+        </div>
+        
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+          <h2 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
+            Ready to Grow Your 
+            <br />
+            <span className="text-yellow-300">Social Media?</span>
+          </h2>
+          <p className="text-xl md:text-2xl text-blue-100 mb-12 max-w-4xl mx-auto leading-relaxed">
+            Join thousands of satisfied customers who have boosted their social media presence with Silk Route. 
+            Start your growth journey today with India's most trusted SMM panel.
           </p>
-          <Link href="/register">
-            <Button size="lg" className="bg-white text-silk-blue hover:bg-gray-100 text-lg px-8 py-4">
-              Get Started Today
-            </Button>
-          </Link>
+          
+          <div className="flex flex-col sm:flex-row gap-6 justify-center mb-12">
+            <Link href="/register">
+              <Button size="lg" className="bg-white text-silk-blue hover:bg-gray-100 text-xl px-12 py-6 rounded-full shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105 font-semibold">
+                Get Started Today
+                <ArrowRight className="ml-3 w-6 h-6" />
+              </Button>
+            </Link>
+            <Link href="/login">
+              <Button size="lg" variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-silk-blue text-xl px-12 py-6 rounded-full transition-all duration-300 font-semibold">
+                Login to Account
+              </Button>
+            </Link>
+          </div>
+          
+          {/* Trust badges */}
+          <div className="flex flex-wrap justify-center items-center gap-8 text-white/80">
+            <div className="flex items-center gap-2 text-lg">
+              <Shield className="w-6 h-6" />
+              <span>SSL Secured</span>
+            </div>
+            <div className="flex items-center gap-2 text-lg">
+              <CheckCircle className="w-6 h-6" />
+              <span>Money Back Guarantee</span>
+            </div>
+            <div className="flex items-center gap-2 text-lg">
+              <Clock className="w-6 h-6" />
+              <span>24/7 Support</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -155,9 +451,11 @@ export default function Landing() {
           <div className="grid md:grid-cols-4 gap-8">
             <div className="md:col-span-2">
               <div className="flex items-center space-x-3 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-yellow-600 to-yellow-800 rounded-full flex items-center justify-center">
-                  <CompassIcon className="text-white text-lg" />
-                </div>
+                <img 
+                  src={logoImage} 
+                  alt="Silk Route Logo" 
+                  className="w-12 h-12 object-contain"
+                />
                 <div className="flex flex-col">
                   <span className="text-lg font-bold text-gray-800 tracking-wide">SILK ROUTE</span>
                   <span className="text-xs text-gray-500 -mt-1">Social Media Services</span>
