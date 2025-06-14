@@ -129,7 +129,7 @@ export default function SupportTicketList() {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {tickets.map((ticket: SupportTicket) => (
+          {(tickets as any[])?.map((ticket: SupportTicket) => (
             <div
               key={ticket.id}
               className="border rounded-lg p-4 hover:shadow-md transition-shadow"
@@ -169,12 +169,12 @@ export default function SupportTicketList() {
 
               <div className="flex items-center justify-between text-sm text-gray-500">
                 <div className="flex items-center gap-4">
-                  <span>Created: {formatDate(ticket.createdAt)}</span>
+                  <span>Created: {format(new Date(ticket.createdAt), 'MMM dd, yyyy')}</span>
                   {ticket.orderId && (
                     <span>Order ID: #{ticket.orderId}</span>
                   )}
                 </div>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => setSelectedTicket(ticket.id)}>
                   <Eye className="h-4 w-4 mr-1" />
                   View Details
                 </Button>
@@ -183,6 +183,21 @@ export default function SupportTicketList() {
           ))}
         </div>
       </CardContent>
+
+      {/* Ticket Detail Dialog */}
+      <Dialog open={!!selectedTicket} onOpenChange={() => setSelectedTicket(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Support Ticket Details</DialogTitle>
+          </DialogHeader>
+          {selectedTicket && (
+            <SupportTicketDetail 
+              ticketId={selectedTicket} 
+              onClose={() => setSelectedTicket(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

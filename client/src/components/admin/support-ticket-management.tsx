@@ -6,11 +6,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { getQueryFn, apiRequest } from "@/lib/queryClient";
-import { formatDate } from "@/lib/utils";
-import { MessageCircle, Clock, CheckCircle, AlertCircle, Eye, User, Calendar, Hash } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { 
+  MessageCircle, 
+  Clock, 
+  CheckCircle, 
+  AlertCircle, 
+  Eye, 
+  User, 
+  Calendar, 
+  Hash,
+  Send,
+  FileText,
+  ShieldCheck,
+  Filter
+} from "lucide-react";
 
 interface SupportTicket {
   id: number;
@@ -36,11 +51,6 @@ interface TicketMessage {
   isAdmin: boolean;
   attachments?: string[];
   createdAt: string;
-}
-
-interface TicketDetail {
-  ticket: SupportTicket;
-  messages: TicketMessage[];
 }
 
 const getStatusIcon = (status: string) => {
@@ -139,12 +149,13 @@ function TicketDetailDialog({ ticket, onClose }: { ticket: SupportTicket; onClos
       return apiRequest(`/api/support/tickets/${ticket.id}/messages`, "POST", { message });
     },
     onSuccess: () => {
-      toast({ title: "Message added successfully" });
+      toast({ title: "Message sent successfully" });
       setNewMessage("");
       queryClient.invalidateQueries({ queryKey: [`/api/support/tickets/${ticket.id}`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/support/tickets'] });
     },
     onError: () => {
-      toast({ title: "Failed to add message", variant: "destructive" });
+      toast({ title: "Failed to send message", variant: "destructive" });
     },
   });
 
@@ -161,13 +172,15 @@ function TicketDetailDialog({ ticket, onClose }: { ticket: SupportTicket; onClos
     }
   };
 
+  const { ticket: fullTicket, messages } = (ticketDetail as any) || { ticket: ticket, messages: [] };
+
   return (
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <MessageCircle className="h-5 w-5" />
-            Ticket #{ticket.id} - {ticket.subject}
+            <Hash className="h-5 w-5" />
+            Ticket #{ticket.id}: {ticket.subject}
           </DialogTitle>
           <DialogDescription>
             Manage and respond to support ticket
@@ -191,27 +204,25 @@ function TicketDetailDialog({ ticket, onClose }: { ticket: SupportTicket; onClos
                 <div>
                   <label className="text-sm font-medium text-gray-500">Priority</label>
                   <Badge className={getPriorityColor(ticket.priority)}>
-                    {ticket.priority.toUpperCase()}
+                    {ticket.priority.charAt(0).toUpperCase() + ticket.priority.slice(1)}
                   </Badge>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">Status</label>
                   <Badge className={getStatusColor(ticket.status)}>
-                    <div className="flex items-center gap-1">
-                      {getStatusIcon(ticket.status)}
-                      {ticket.status.replace('_', ' ').toUpperCase()}
-                    </div>
+                    {getStatusIcon(ticket.status)}
+                    {ticket.status.replace('_', ' ')}
                   </Badge>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">Created</label>
-                  <p className="text-sm">{formatDate(ticket.createdAt)}</p>
+                  <p className="text-sm">{formatDistanceToNow(new Date(ticket.createdAt), { addSuffix: true })}</p>
                 </div>
               </div>
-
+              
               <div>
                 <label className="text-sm font-medium text-gray-500">Description</label>
-                <p className="text-sm mt-1 p-3 bg-gray-50 rounded-lg">{ticket.description}</p>
+                <p className="text-sm mt-1 whitespace-pre-wrap">{ticket.description}</p>
               </div>
 
               {ticket.orderId && (
@@ -221,64 +232,24 @@ function TicketDetailDialog({ ticket, onClose }: { ticket: SupportTicket; onClos
                 </div>
               )}
 
-              {ticket.screenshots && ticket.screenshots.length > 0 && (
+              {fullTicket?.screenshots && fullTicket.screenshots.length > 0 && (
                 <div>
                   <label className="text-sm font-medium text-gray-500">Screenshots</label>
-                  <p className="text-sm text-gray-600">{ticket.screenshots.length} screenshot(s) attached</p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2">
+                    {fullTicket.screenshots.map((screenshot: string, index: number) => (
+                      <img
+                        key={index}
+                        src={screenshot}
+                        alt={`Screenshot ${index + 1}`}
+                        className="rounded border max-h-32 object-cover cursor-pointer hover:opacity-80"
+                        onClick={() => window.open(screenshot, '_blank')}
+                      />
+                    ))}
+                  </div>
                 </div>
               )}
             </CardContent>
           </Card>
-
-          {/* Messages */}
-          {ticketDetail && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Conversation</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4 max-h-64 overflow-y-auto">
-                  {ticketDetail.messages.map((message: TicketMessage) => (
-                    <div
-                      key={message.id}
-                      className={`p-3 rounded-lg ${
-                        message.isAdmin
-                          ? 'bg-blue-50 border-l-4 border-blue-500 ml-8'
-                          : 'bg-gray-50 border-l-4 border-gray-300 mr-8'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 mb-2">
-                        <User className="h-4 w-4" />
-                        <span className="font-medium">
-                          {message.isAdmin ? 'Admin' : 'Customer'}
-                        </span>
-                        <span className="text-xs text-gray-500">
-                          {formatDate(message.createdAt)}
-                        </span>
-                      </div>
-                      <p className="text-sm">{message.message}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-4 space-y-3">
-                  <Textarea
-                    placeholder="Type your response..."
-                    value={newMessage}
-                    onChange={(e) => setNewMessage(e.target.value)}
-                    className="min-h-[80px]"
-                  />
-                  <Button
-                    onClick={handleAddMessage}
-                    disabled={!newMessage.trim() || addMessageMutation.isPending}
-                    className="w-full"
-                  >
-                    {addMessageMutation.isPending ? "Sending..." : "Send Response"}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
 
           {/* Admin Actions */}
           <Card>
@@ -288,9 +259,7 @@ function TicketDetailDialog({ ticket, onClose }: { ticket: SupportTicket; onClos
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">
-                    Update Status
-                  </label>
+                  <label className="text-sm font-medium">Update Status</label>
                   <Select value={selectedStatus} onValueChange={setSelectedStatus}>
                     <SelectTrigger>
                       <SelectValue />
@@ -304,26 +273,116 @@ function TicketDetailDialog({ ticket, onClose }: { ticket: SupportTicket; onClos
                     </SelectContent>
                   </Select>
                 </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">
-                    Admin Notes
-                  </label>
-                  <Textarea
-                    placeholder="Internal notes..."
-                    value={adminNotes}
-                    onChange={(e) => setAdminNotes(e.target.value)}
-                    className="min-h-[80px]"
-                  />
+                <div className="flex items-end">
+                  <Button onClick={handleStatusUpdate} disabled={updateStatusMutation.isPending}>
+                    {updateStatusMutation.isPending ? "Updating..." : "Update Status"}
+                  </Button>
                 </div>
               </div>
-              
-              <Button
-                onClick={handleStatusUpdate}
-                disabled={updateStatusMutation.isPending}
-                className="w-full"
-              >
-                {updateStatusMutation.isPending ? "Updating..." : "Update Ticket"}
-              </Button>
+
+              <div>
+                <label className="text-sm font-medium">Admin Notes (Internal)</label>
+                <Textarea
+                  value={adminNotes}
+                  onChange={(e) => setAdminNotes(e.target.value)}
+                  placeholder="Add internal notes about this ticket..."
+                  className="mt-1"
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Conversation */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MessageCircle className="h-5 w-5" />
+                Conversation
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ScrollArea className="h-64 w-full pr-4">
+                <div className="space-y-4">
+                  {messages.length === 0 ? (
+                    <div className="text-center text-muted-foreground py-8">
+                      No messages yet. Start the conversation below.
+                    </div>
+                  ) : (
+                    messages.map((message: any) => (
+                      <div
+                        key={message.id}
+                        className={`flex gap-3 ${
+                          message.isAdmin ? 'flex-row' : 'flex-row-reverse'
+                        }`}
+                      >
+                        <div className={`
+                          flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center
+                          ${message.isAdmin 
+                            ? 'bg-blue-100 text-blue-600' 
+                            : 'bg-gray-100 text-gray-600'
+                          }
+                        `}>
+                          {message.isAdmin ? (
+                            <ShieldCheck className="h-4 w-4" />
+                          ) : (
+                            <User className="h-4 w-4" />
+                          )}
+                        </div>
+                        
+                        <div className={`
+                          flex-1 max-w-[70%] space-y-1
+                          ${message.isAdmin ? 'text-left' : 'text-right'}
+                        `}>
+                          <div className={`
+                            inline-block px-4 py-2 rounded-lg text-sm
+                            ${message.isAdmin 
+                              ? 'bg-blue-100 text-blue-900' 
+                              : 'bg-gray-100 text-gray-900'
+                            }
+                          `}>
+                            <p className="whitespace-pre-wrap">{message.message}</p>
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {message.isAdmin ? 'Admin' : 'Customer'} • {' '}
+                            {formatDistanceToNow(new Date(message.createdAt), { addSuffix: true })}
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </ScrollArea>
+
+              <Separator className="my-4" />
+
+              {/* Add Message */}
+              {selectedStatus !== 'closed' && (
+                <div className="space-y-4">
+                  <Textarea
+                    value={newMessage}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                    placeholder="Type your response to the customer..."
+                    className="resize-none"
+                    rows={3}
+                  />
+                  <div className="flex justify-end">
+                    <Button
+                      onClick={handleAddMessage}
+                      disabled={!newMessage.trim() || addMessageMutation.isPending}
+                      className="flex items-center gap-2"
+                    >
+                      <Send className="h-4 w-4" />
+                      {addMessageMutation.isPending ? "Sending..." : "Send Message"}
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {selectedStatus === 'closed' && (
+                <div className="text-center text-muted-foreground py-4 bg-gray-50 rounded-lg">
+                  This ticket has been closed. No new messages can be added.
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -342,7 +401,7 @@ export default function SupportTicketManagement() {
     queryFn: getQueryFn({ on401: "throw" }),
   });
 
-  const filteredTickets = tickets?.filter((ticket: SupportTicket) => 
+  const filteredTickets = (tickets as any[])?.filter((ticket: SupportTicket) => 
     statusFilter === "all" || ticket.status === statusFilter
   ) || [];
 
@@ -363,7 +422,7 @@ export default function SupportTicketManagement() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <MessageCircle className="h-5 w-5" />
+            <MessageCircle className="h-6 w-6" />
             Support Ticket Management
           </CardTitle>
           <CardDescription>
@@ -371,61 +430,58 @@ export default function SupportTicketManagement() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col sm:flex-row gap-4 mb-6">
-            <div className="flex-1">
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-48">
-                  <SelectValue placeholder="Filter by status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Tickets</SelectItem>
-                  <SelectItem value="open">Open</SelectItem>
-                  <SelectItem value="in_progress">In Progress</SelectItem>
-                  <SelectItem value="waiting_user">Waiting for User</SelectItem>
-                  <SelectItem value="resolved">Resolved</SelectItem>
-                  <SelectItem value="closed">Closed</SelectItem>
-                </SelectContent>
-              </Select>
+          {/* Filters */}
+          <div className="flex items-center gap-4 mb-6">
+            <div className="flex items-center gap-2">
+              <Filter className="h-4 w-4" />
+              <span className="text-sm font-medium">Filter by status:</span>
             </div>
-            <div className="text-sm text-gray-500 sm:self-center">
-              Total: {filteredTickets.length} ticket(s)
-            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Tickets</SelectItem>
+                <SelectItem value="open">Open</SelectItem>
+                <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="waiting_user">Waiting for User</SelectItem>
+                <SelectItem value="resolved">Resolved</SelectItem>
+                <SelectItem value="closed">Closed</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
-          {filteredTickets.length === 0 ? (
-            <div className="text-center py-8">
-              <MessageCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500">No support tickets found</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {filteredTickets.map((ticket: SupportTicket) => (
+          {/* Tickets List */}
+          <div className="space-y-4">
+            {filteredTickets.length === 0 ? (
+              <div className="text-center py-8">
+                <MessageCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-500 mb-2">No support tickets found</p>
+                <p className="text-sm text-gray-400">
+                  {statusFilter === "all" ? "No tickets have been created yet" : `No ${statusFilter.replace('_', ' ')} tickets`}
+                </p>
+              </div>
+            ) : (
+              filteredTickets.map((ticket: SupportTicket) => (
                 <div
                   key={ticket.id}
                   className="border rounded-lg p-4 hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3 flex-wrap">
+                    <div className="flex items-center gap-3">
                       <Badge className={getCategoryColor(ticket.category)}>
-                        {ticket.category.charAt(0).toUpperCase() + ticket.category.slice(1)}
+                        {ticket.category}
                       </Badge>
-                      <Badge 
-                        variant="outline" 
-                        className={getStatusColor(ticket.status)}
-                      >
-                        <div className="flex items-center gap-1">
-                          {getStatusIcon(ticket.status)}
-                          {ticket.status.replace('_', ' ').toUpperCase()}
-                        </div>
+                      <Badge className={getPriorityColor(ticket.priority)}>
+                        {ticket.priority}
                       </Badge>
-                      {ticket.priority !== 'medium' && (
-                        <Badge className={getPriorityColor(ticket.priority)}>
-                          {ticket.priority.toUpperCase()}
-                        </Badge>
-                      )}
+                      <Badge className={getStatusColor(ticket.status)}>
+                        {getStatusIcon(ticket.status)}
+                        {ticket.status.replace('_', ' ')}
+                      </Badge>
                     </div>
                     <div className="text-sm text-gray-500">
-                      Ticket #{ticket.id}
+                      #{ticket.id}
                     </div>
                   </div>
 
@@ -438,24 +494,24 @@ export default function SupportTicketManagement() {
                   </p>
 
                   <div className="flex items-center justify-between text-sm text-gray-500">
-                    <div className="flex items-center gap-4 flex-wrap">
-                      <div className="flex items-center gap-1">
-                        <User className="h-4 w-4" />
-                        User ID: {ticket.userId}
-                      </div>
+                    <div className="flex items-center gap-4">
                       <div className="flex items-center gap-1">
                         <Calendar className="h-4 w-4" />
-                        {formatDate(ticket.createdAt)}
+                        {formatDistanceToNow(new Date(ticket.createdAt), { addSuffix: true })}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <User className="h-4 w-4" />
+                        User #{ticket.userId}
                       </div>
                       {ticket.orderId && (
                         <div className="flex items-center gap-1">
-                          <Hash className="h-4 w-4" />
+                          <FileText className="h-4 w-4" />
                           Order #{ticket.orderId}
                         </div>
                       )}
                     </div>
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       size="sm"
                       onClick={() => setSelectedTicket(ticket)}
                     >
@@ -464,12 +520,13 @@ export default function SupportTicketManagement() {
                     </Button>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
+              ))
+            )}
+          </div>
         </CardContent>
       </Card>
 
+      {/* Ticket Detail Dialog */}
       {selectedTicket && (
         <TicketDetailDialog
           ticket={selectedTicket}
