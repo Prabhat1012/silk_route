@@ -123,18 +123,19 @@ export default function Landing() {
       <section className="relative bg-gradient-to-br from-blue-50 via-purple-50 to-red-50 py-16 lg:py-24 overflow-hidden">
         {/* Background decorations */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-10 -right-10 w-40 h-40 bg-gradient-to-br from-silk-blue/20 to-silk-purple/20 rounded-full blur-3xl"></div>
-          <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-gradient-to-br from-silk-red/20 to-silk-purple/20 rounded-full blur-3xl"></div>
+          <div className="absolute -top-10 -right-10 w-40 h-40 bg-gradient-to-br from-silk-blue/20 to-silk-purple/20 rounded-full blur-3xl animate-float"></div>
+          <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-gradient-to-br from-silk-red/20 to-silk-purple/20 rounded-full blur-3xl animate-float" style={{ animationDelay: '1.5s' }}></div>
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-silk-purple/10 to-silk-blue/10 rounded-full blur-3xl animate-pulse-subtle"></div>
         </div>
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="text-center">
-            <Badge className="mb-6 bg-gradient-to-r from-silk-blue to-silk-purple text-white px-4 py-2">
+            <Badge className="mb-6 bg-gradient-to-r from-silk-blue to-silk-purple text-white px-4 py-2 animate-scale-in">
               🚀 India's #1 SMM Panel
             </Badge>
-            <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
+            <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight animate-slide-up">
               Boost Your 
-              <span className="bg-gradient-to-r from-silk-blue to-silk-purple bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-silk-blue to-silk-purple bg-clip-text text-transparent animate-pulse-subtle">
                 {' '}Social Media
               </span>
               <br />
