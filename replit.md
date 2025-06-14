@@ -127,6 +127,7 @@ This is a full-stack social media services marketplace application built with mo
 - June 14, 2025: Fixed database connection issues by creating PostgreSQL database and applying schema migrations
 - June 14, 2025: Redesigned admin dashboard navigation with mobile-responsive interface - dropdown selector for mobile devices, responsive button grid for desktop/tablet, maintaining all existing functionality
 - June 14, 2025: Enhanced add funds section with comprehensive user experience improvements - added balance checking with visual indicators, fund request status tracking, improved UPI payment interface with copy-to-clipboard functionality, integrated fund request history with admin notes display, and seamless connection to existing admin approval system
+- June 14, 2025: Fixed order form quantity field persistence issue - quantity now properly resets to empty after order submission, enhanced form reset mechanism with forced re-rendering using React keys, improved form state management for better user experience
 
 ## User Preferences
 

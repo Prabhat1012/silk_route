@@ -366,14 +366,14 @@ export default function OrderForm() {
                               field.onChange(value);
                             }}
                           />
-                          {(selectedService as any) && totalCharge > 0 && (
+                          {selectedService && totalCharge > 0 && (
                             <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-blue-600">
                               {formatCurrency(totalCharge)}
                             </div>
                           )}
                         </div>
                       </FormControl>
-                      {(selectedService as any) && (
+                      {selectedService && (
                         <div className="bg-gray-50 rounded-lg p-4 border border-gray-200 space-y-3">
                           <div className="flex justify-between items-center text-sm">
                             <div className="flex items-center space-x-4">
