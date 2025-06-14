@@ -21,7 +21,8 @@ import {
   Settings,
   Plus,
   Save,
-  ChevronDown
+  ChevronDown,
+  MessageCircle
 } from 'lucide-react';
 
 // Import enhanced components
@@ -30,6 +31,7 @@ import OrderManagement from './order-management';
 import RefundManagement from './refund-management';
 import FundRequestsManagement from './fund-requests-management';
 import AdminManagement from './admin-management';
+import SupportTicketManagement from './support-ticket-management';
 
 export default function EnhancedDashboard() {
   const { user } = useAuth();
@@ -58,6 +60,7 @@ export default function EnhancedDashboard() {
     { id: 'services', label: 'Services', icon: Settings },
     { id: 'users', label: 'User Management', icon: Users },
     { id: 'orders', label: 'Order Management', icon: ShoppingCart },
+    { id: 'support', label: 'Support Tickets', icon: MessageCircle },
     { id: 'admins', label: 'Admin Management', icon: Activity }
   ];
 
@@ -603,6 +606,10 @@ export default function EnhancedDashboard() {
 
         {activeTab === 'orders' && (
           <OrderManagement />
+        )}
+
+        {activeTab === 'support' && (
+          <SupportTicketManagement />
         )}
 
         {activeTab === 'admins' && (
