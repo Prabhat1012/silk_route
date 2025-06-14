@@ -219,3 +219,7 @@ export type FundTransaction = typeof fundTransactions.$inferSelect;
 export type InsertFundTransaction = z.infer<typeof insertFundTransactionSchema>;
 export type FundRequest = typeof fundRequests.$inferSelect;
 export type InsertFundRequest = z.infer<typeof insertFundRequestSchema>;
+export type SupportTicket = typeof supportTickets.$inferSelect;
+export type InsertSupportTicket = z.infer<typeof insertSupportTicketSchema>;
+export type SupportTicketMessage = typeof supportTicketMessages.$inferSelect;
+export type InsertSupportTicketMessage = z.infer<typeof insertSupportTicketMessageSchema>;

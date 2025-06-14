@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { insertUserSchema, insertAdminUserSchema, insertOrderSchema, insertPlatformSchema, insertServiceCategorySchema, insertServiceSchema, insertPaymentSettingsSchema, insertFundTransactionSchema, insertFundRequestSchema } from "@shared/schema";
+import { insertUserSchema, insertAdminUserSchema, insertOrderSchema, insertPlatformSchema, insertServiceCategorySchema, insertServiceSchema, insertPaymentSettingsSchema, insertFundTransactionSchema, insertFundRequestSchema, insertSupportTicketSchema, insertSupportTicketMessageSchema } from "@shared/schema";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 

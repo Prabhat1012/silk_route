@@ -7,6 +7,8 @@ import {
   paymentSettings,
   fundTransactions,
   fundRequests,
+  supportTickets,
+  supportTicketMessages,
   type User,
   type InsertUser,
   type Platform,
@@ -24,6 +26,10 @@ import {
   type InsertFundTransaction,
   type FundRequest,
   type InsertFundRequest,
+  type SupportTicket,
+  type InsertSupportTicket,
+  type SupportTicketMessage,
+  type InsertSupportTicketMessage,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
@@ -75,6 +81,14 @@ export interface IStorage {
   getFundRequests(): Promise<FundRequest[]>;
   getFundRequestById(id: number): Promise<FundRequest | undefined>;
   updateFundRequestStatus(id: number, status: string, adminNotes?: string): Promise<void>;
+
+  // Support ticket operations
+  createSupportTicket(ticket: InsertSupportTicket): Promise<SupportTicket>;
+  getSupportTickets(userId?: number): Promise<SupportTicket[]>;
+  getSupportTicketById(id: number): Promise<SupportTicket | undefined>;
+  updateSupportTicketStatus(id: number, status: string, adminNotes?: string, assignedAdminId?: number): Promise<void>;
+  createSupportTicketMessage(message: InsertSupportTicketMessage): Promise<SupportTicketMessage>;
+  getSupportTicketMessages(ticketId: number): Promise<SupportTicketMessage[]>;
 
   // Admin operations
   getOrderStats(): Promise<{ totalOrders: number; activeUsers: number; revenue: string; activeServices: number }>;
@@ -487,6 +501,50 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(users)
       .where(eq(users.id, userId));
+  }
+
+  // Support ticket operations
+  async createSupportTicket(insertTicket: InsertSupportTicket): Promise<SupportTicket> {
+    const [ticket] = await db
+      .insert(supportTickets)
+      .values(insertTicket)
+      .returning();
+    return ticket;
+  }
+
+  async getSupportTickets(userId?: number): Promise<SupportTicket[]> {
+    if (userId) {
+      return await db.select().from(supportTickets).where(eq(supportTickets.userId, userId)).orderBy(desc(supportTickets.createdAt));
+    }
+    return await db.select().from(supportTickets).orderBy(desc(supportTickets.createdAt));
+  }
+
+  async getSupportTicketById(id: number): Promise<SupportTicket | undefined> {
+    const [ticket] = await db.select().from(supportTickets).where(eq(supportTickets.id, id));
+    return ticket || undefined;
+  }
+
+  async updateSupportTicketStatus(id: number, status: string, adminNotes?: string, assignedAdminId?: number): Promise<void> {
+    const updateData: any = { status, updatedAt: new Date() };
+    if (adminNotes !== undefined) updateData.adminNotes = adminNotes;
+    if (assignedAdminId !== undefined) updateData.assignedAdminId = assignedAdminId;
+    
+    await db
+      .update(supportTickets)
+      .set(updateData)
+      .where(eq(supportTickets.id, id));
+  }
+
+  async createSupportTicketMessage(insertMessage: InsertSupportTicketMessage): Promise<SupportTicketMessage> {
+    const [message] = await db
+      .insert(supportTicketMessages)
+      .values(insertMessage)
+      .returning();
+    return message;
+  }
+
+  async getSupportTicketMessages(ticketId: number): Promise<SupportTicketMessage[]> {
+    return await db.select().from(supportTicketMessages).where(eq(supportTicketMessages.ticketId, ticketId)).orderBy(supportTicketMessages.createdAt);
   }
 }
 
