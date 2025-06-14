@@ -12,6 +12,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency, formatCurrencyLarge } from '@/lib/utils';
 import { apiRequest } from '@/lib/queryClient';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { 
   Users, 
   ShoppingCart, 
@@ -20,7 +21,8 @@ import {
   CreditCard,
   Settings,
   Plus,
-  Save
+  Save,
+  ChevronDown
 } from 'lucide-react';
 
 // Import enhanced components
@@ -34,6 +36,10 @@ export default function EnhancedDashboard() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const isMobile = useIsMobile();
+
+  // Active tab state
+  const [activeTab, setActiveTab] = useState('payment');
 
   // Payment form states
   const [paymentFormData, setPaymentFormData] = useState({
@@ -44,6 +50,17 @@ export default function EnhancedDashboard() {
 
   // Initialize form with current settings
   const [isFormInitialized, setIsFormInitialized] = useState(false);
+
+  // Tab configuration
+  const tabConfig = [
+    { id: 'payment', label: 'Payment Settings', icon: CreditCard },
+    { id: 'fund-requests', label: 'Fund Requests', icon: DollarSign },
+    { id: 'categories', label: 'Categories', icon: Plus },
+    { id: 'services', label: 'Services', icon: Settings },
+    { id: 'users', label: 'User Management', icon: Users },
+    { id: 'orders', label: 'Order Management', icon: ShoppingCart },
+    { id: 'admins', label: 'Admin Management', icon: Activity }
+  ];
 
   // Category form states
   const [categoryFormData, setCategoryFormData] = useState({
