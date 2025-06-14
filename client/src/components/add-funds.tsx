@@ -5,12 +5,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { formatCurrency } from '@/lib/utils';
 import { QRCodeIcon } from '@/components/ui/icons';
+import { Badge } from '@/components/ui/badge';
+import { CheckCircle, Clock, XCircle, Copy, RefreshCw } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 
 const addFundsSchema = z.object({
   amount: z.number().min(10, 'Minimum amount is ₹10').max(100000, 'Maximum amount is ₹1,00,000'),
@@ -21,8 +24,10 @@ type AddFundsFormData = z.infer<typeof addFundsSchema>;
 
 export default function AddFunds() {
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
+  const [showMyRequests, setShowMyRequests] = useState<boolean>(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const form = useForm<AddFundsFormData>({
     resolver: zodResolver(addFundsSchema),
@@ -37,6 +42,22 @@ export default function AddFunds() {
     queryKey: ['/api/payment-settings'],
   });
 
+  // Fetch user's fund transactions
+  const { data: userTransactions = [], refetch: refetchTransactions } = useQuery({
+    queryKey: ['/api/funds/transactions', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      const response = await fetch(`/api/funds/transactions`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
+        },
+      });
+      if (!response.ok) throw new Error('Failed to fetch transactions');
+      return response.json();
+    },
+    enabled: !!user?.id,
+  });
+
   // Fund request mutation
   const fundRequestMutation = useMutation({
     mutationFn: async (data: AddFundsFormData) => {
@@ -47,6 +68,8 @@ export default function AddFunds() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/funds/transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      refetchTransactions();
       toast({
         title: "Fund request submitted!",
         description: "Your request is under review. You will be notified once it's approved.",
@@ -70,6 +93,30 @@ export default function AddFunds() {
     form.setValue('amount', amount);
   };
 
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copied to clipboard",
+      description: `${text} has been copied to your clipboard`,
+    });
+  };
+
+  const getStatusBadge = (status: string) => {
+    const statusConfig = {
+      pending: { color: 'bg-yellow-100 text-yellow-800', icon: Clock, text: 'Pending' },
+      approved: { color: 'bg-green-100 text-green-800', icon: CheckCircle, text: 'Approved' },
+      rejected: { color: 'bg-red-100 text-red-800', icon: XCircle, text: 'Rejected' },
+    };
+    const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending;
+    const Icon = config.icon;
+    return (
+      <Badge className={`flex items-center gap-1 ${config.color}`}>
+        <Icon className="w-3 h-3" />
+        {config.text}
+      </Badge>
+    );
+  };
+
   const onSubmit = async (data: AddFundsFormData) => {
     await fundRequestMutation.mutateAsync(data);
   };
@@ -80,13 +127,35 @@ export default function AddFunds() {
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-gray-900 mb-4">Add Funds</h2>
           <p className="text-gray-600 text-lg">Quick and secure payment methods</p>
+          {user && (
+            <div className="mt-4 flex justify-center items-center gap-4">
+              <div className="bg-gradient-to-r from-green-100 to-blue-100 px-4 py-2 rounded-lg">
+                <span className="text-sm text-gray-600">Current Balance: </span>
+                <span className="font-bold text-green-600">{formatCurrency(parseFloat(user.balance || "0"))}</span>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowMyRequests(!showMyRequests)}
+                className="flex items-center gap-2"
+              >
+                <RefreshCw className="w-4 h-4" />
+                {showMyRequests ? 'Hide' : 'Show'} My Requests
+              </Button>
+            </div>
+          )}
         </div>
         
         <div className="grid md:grid-cols-2 gap-8">
           {/* QR Code Payment */}
           <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border border-gray-200">
-            <CardContent className="p-8">
-              <h3 className="text-xl font-semibold text-gray-900 mb-6">UPI Payment</h3>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <QRCodeIcon className="w-5 h-5" />
+                UPI Payment
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6">
               <div className="bg-white rounded-xl p-6 text-center shadow-sm">
                 <div className="w-48 h-48 bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl mx-auto mb-4 flex items-center justify-center overflow-hidden">
                   {(paymentSettings as any)?.qrCodeImage ? (
@@ -99,15 +168,28 @@ export default function AddFunds() {
                     <QRCodeIcon className="w-16 h-16 text-gray-400" />
                   )}
                 </div>
-                <p className="text-sm text-gray-600 mb-2">Scan QR code to pay</p>
-                <p className="text-xs text-gray-500">
-                  UPI ID: {(paymentSettings as any)?.upiId || 'silk.route@paytm'}
-                </p>
+                <div className="space-y-3">
+                  <p className="text-sm text-gray-600">Scan QR code to pay instantly</p>
+                  <div className="flex items-center justify-center gap-2 bg-gray-50 rounded-lg p-2">
+                    <span className="text-xs text-gray-500">UPI ID:</span>
+                    <code className="text-sm font-mono text-gray-800">
+                      {(paymentSettings as any)?.upiId || 'silk.route@paytm'}
+                    </code>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => copyToClipboard((paymentSettings as any)?.upiId || 'silk.route@paytm')}
+                      className="p-1 h-auto"
+                    >
+                      <Copy className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
               </div>
               {(paymentSettings as any)?.paymentInstructions && (
-                <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
                   <p className="text-xs text-blue-700">
-                    <strong>Instructions:</strong><br />
+                    <strong>Payment Instructions:</strong><br />
                     {(paymentSettings as any).paymentInstructions}
                   </p>
                 </div>
@@ -117,8 +199,10 @@ export default function AddFunds() {
 
           {/* Manual Entry */}
           <Card className="bg-gradient-to-br from-red-50 to-orange-50 border border-gray-200">
-            <CardContent className="p-8">
-              <h3 className="text-xl font-semibold text-gray-900 mb-6">Add Amount</h3>
+            <CardHeader>
+              <CardTitle>Add Amount</CardTitle>
+            </CardHeader>
+            <CardContent className="p-6">
               
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
