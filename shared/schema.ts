@@ -94,6 +94,34 @@ export const fundRequests = pgTable("fund_requests", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Support tickets table
+export const supportTickets = pgTable("support_tickets", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  category: text("category").notNull(), // refill, refund, payment, technical, other
+  subject: text("subject").notNull(),
+  description: text("description").notNull(),
+  orderId: integer("order_id").references(() => orders.id),
+  priority: text("priority").default("medium"), // low, medium, high, urgent
+  status: text("status").default("open"), // open, in_progress, waiting_user, resolved, closed
+  screenshots: text("screenshots").array(), // Array of screenshot URLs/paths
+  adminNotes: text("admin_notes"),
+  assignedAdminId: integer("assigned_admin_id").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Support ticket messages table for conversation tracking
+export const supportTicketMessages = pgTable("support_ticket_messages", {
+  id: serial("id").primaryKey(),
+  ticketId: integer("ticket_id").notNull().references(() => supportTickets.id),
+  userId: integer("user_id").notNull().references(() => users.id),
+  message: text("message").notNull(),
+  isAdmin: boolean("is_admin").default(false),
+  attachments: text("attachments").array(), // Array of attachment URLs/paths
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -150,6 +178,22 @@ export const insertFundRequestSchema = createInsertSchema(fundRequests).omit({
   adminNotes: true,
   createdAt: true,
   updatedAt: true,
+});
+
+export const insertSupportTicketSchema = createInsertSchema(supportTickets).omit({
+  id: true,
+  priority: true,
+  status: true,
+  adminNotes: true,
+  assignedAdminId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSupportTicketMessageSchema = createInsertSchema(supportTicketMessages).omit({
+  id: true,
+  isAdmin: true,
+  createdAt: true,
 });
 
 // Types
