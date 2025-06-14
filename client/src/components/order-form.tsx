@@ -83,10 +83,12 @@ export default function OrderForm() {
       await apiRequest('POST', '/api/orders', orderData);
     },
     onSuccess: () => {
-      // Invalidate both customer and admin order caches for real-time synchronization
+      // Invalidate and refetch order caches immediately for instant refresh
       queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
+      queryClient.refetchQueries({ queryKey: ['/api/orders'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] });
       queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      queryClient.refetchQueries({ queryKey: ['/api/auth/me'] });
       toast({
         title: "Order placed successfully!",
         description: "Your order has been submitted and will be processed shortly.",
