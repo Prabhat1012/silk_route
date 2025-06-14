@@ -152,7 +152,7 @@ export default function SupportTicketDetail({ ticketId, onClose }: SupportTicket
     );
   }
 
-  const { ticket, messages } = ticketDetail;
+  const { ticket, messages } = ticketDetail as any || { ticket: null, messages: [] };
 
   return (
     <div className="space-y-6">
@@ -202,7 +202,7 @@ export default function SupportTicketDetail({ ticketId, onClose }: SupportTicket
               <div>
                 <h4 className="font-medium mb-2">Screenshots</h4>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                  {ticket.screenshots.map((screenshot, index) => (
+                  {ticket.screenshots.map((screenshot: string, index: number) => (
                     <img
                       key={index}
                       src={screenshot}

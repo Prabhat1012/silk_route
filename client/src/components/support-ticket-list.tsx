@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getQueryFn } from "@/lib/queryClient";
-import { formatDate } from "@/lib/utils";
+import { formatDistanceToNow, format } from "date-fns";
 import { MessageCircle, Clock, CheckCircle, AlertCircle, Eye } from "lucide-react";
+import SupportTicketDetail from "./support-ticket-detail";
 
 interface SupportTicket {
   id: number;
@@ -69,6 +72,8 @@ const getCategoryColor = (category: string) => {
 };
 
 export default function SupportTicketList() {
+  const [selectedTicket, setSelectedTicket] = useState<number | null>(null);
+  
   const { data: tickets, isLoading } = useQuery({
     queryKey: ['/api/support/tickets'],
     queryFn: getQueryFn({ on401: "throw" }),
@@ -86,7 +91,7 @@ export default function SupportTicketList() {
     );
   }
 
-  if (!tickets || tickets.length === 0) {
+  if (!tickets || (tickets as any[]).length === 0) {
     return (
       <Card>
         <CardHeader>
@@ -116,7 +121,7 @@ export default function SupportTicketList() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <MessageCircle className="h-5 w-5" />
-          Your Support Tickets ({tickets.length})
+          Your Support Tickets ({(tickets as any[])?.length || 0})
         </CardTitle>
         <CardDescription>
           View and track all your support requests
