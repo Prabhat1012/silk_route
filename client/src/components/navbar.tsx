@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { formatCurrency } from '@/lib/utils';
 import { CompassIcon, WalletIcon } from '@/components/ui/icons';
 import logoImage from '@assets/Screenshot_2025-06-11_131135-removebg-preview_1749874874344.png';
+import SupportTicketButton from './support-ticket-button';
 
 export default function Navbar() {
   const { user, logout } = useAuth();

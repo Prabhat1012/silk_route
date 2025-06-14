@@ -852,6 +852,117 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Support Ticket Routes
+
+  // User routes - Create and view own tickets
+  app.post('/api/support/tickets', authenticateToken, async (req: any, res) => {
+    try {
+      const ticketData = insertSupportTicketSchema.parse({
+        ...req.body,
+        userId: req.user.id
+      });
+      
+      const ticket = await storage.createSupportTicket(ticketData);
+      res.json(ticket);
+    } catch (error) {
+      console.error('Create ticket error:', error);
+      res.status(500).json({ message: 'Failed to create support ticket' });
+    }
+  });
+
+  app.get('/api/support/tickets', authenticateToken, async (req: any, res) => {
+    try {
+      const tickets = await storage.getSupportTickets(req.user.id);
+      res.json(tickets);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch support tickets' });
+    }
+  });
+
+  app.get('/api/support/tickets/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const ticketId = parseInt(req.params.id);
+      const ticket = await storage.getSupportTicketById(ticketId);
+      
+      if (!ticket) {
+        return res.status(404).json({ message: 'Ticket not found' });
+      }
+
+      // Users can only view their own tickets, admins can view all
+      if (!req.user.isAdmin && ticket.userId !== req.user.id) {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      const messages = await storage.getSupportTicketMessages(ticketId);
+      res.json({ ticket, messages });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch ticket details' });
+    }
+  });
+
+  app.post('/api/support/tickets/:id/messages', authenticateToken, async (req: any, res) => {
+    try {
+      const ticketId = parseInt(req.params.id);
+      const ticket = await storage.getSupportTicketById(ticketId);
+      
+      if (!ticket) {
+        return res.status(404).json({ message: 'Ticket not found' });
+      }
+
+      // Users can only message their own tickets, admins can message all
+      if (!req.user.isAdmin && ticket.userId !== req.user.id) {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      const messageData = insertSupportTicketMessageSchema.parse({
+        ...req.body,
+        ticketId,
+        userId: req.user.id,
+        isAdmin: req.user.isAdmin
+      });
+      
+      const message = await storage.createSupportTicketMessage(messageData);
+
+      // Update ticket status based on who sent the message
+      if (req.user.isAdmin && ticket.status === 'waiting_user') {
+        await storage.updateSupportTicketStatus(ticketId, 'in_progress');
+      } else if (!req.user.isAdmin && ticket.status === 'in_progress') {
+        await storage.updateSupportTicketStatus(ticketId, 'waiting_user');
+      }
+
+      res.json(message);
+    } catch (error) {
+      console.error('Add message error:', error);
+      res.status(500).json({ message: 'Failed to add message to ticket' });
+    }
+  });
+
+  // Admin routes - Manage all tickets
+  app.get('/api/admin/support/tickets', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const tickets = await storage.getSupportTickets();
+      res.json(tickets);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch all support tickets' });
+    }
+  });
+
+  app.patch('/api/admin/support/tickets/:id/status', authenticateToken, requireAdmin, async (req: any, res) => {
+    try {
+      const ticketId = parseInt(req.params.id);
+      const { status, adminNotes, assignedAdminId } = req.body;
+      
+      if (!status) {
+        return res.status(400).json({ message: 'Status is required' });
+      }
+
+      await storage.updateSupportTicketStatus(ticketId, status, adminNotes, assignedAdminId);
+      res.json({ message: 'Ticket status updated successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to update ticket status' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
