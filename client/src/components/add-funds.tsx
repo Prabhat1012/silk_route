@@ -323,16 +323,16 @@ export default function AddFunds() {
               ) : (
                 <div className="space-y-4">
                   {(userFundRequests as any[]).map((request: any) => (
-                    <div key={transaction.id} className="border border-gray-200 rounded-lg p-4">
+                    <div key={request.id} className="border border-gray-200 rounded-lg p-4">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-3">
                           <span className="text-lg font-semibold text-gray-900">
-                            {formatCurrency(transaction.amount)}
+                            {formatCurrency(request.amount)}
                           </span>
-                          {getStatusBadge(transaction.status)}
+                          {getStatusBadge(request.status)}
                         </div>
                         <span className="text-sm text-gray-500">
-                          {new Date(transaction.createdAt).toLocaleDateString('en-IN', {
+                          {new Date(request.createdAt).toLocaleDateString('en-IN', {
                             year: 'numeric',
                             month: 'short',
                             day: 'numeric',
@@ -347,12 +347,12 @@ export default function AddFunds() {
                           <span className="text-gray-600">Reference Number:</span>
                           <div className="flex items-center gap-2">
                             <code className="text-gray-800 bg-gray-100 px-2 py-1 rounded">
-                              {transaction.referenceNumber}
+                              {request.referenceNumber}
                             </code>
                             <Button
                               size="sm"
                               variant="ghost"
-                              onClick={() => copyToClipboard(transaction.referenceNumber)}
+                              onClick={() => copyToClipboard(request.referenceNumber)}
                               className="p-1 h-auto"
                             >
                               <Copy className="w-3 h-3" />
@@ -361,24 +361,24 @@ export default function AddFunds() {
                         </div>
                         
                         <div>
-                          <span className="text-gray-600">Type:</span>
+                          <span className="text-gray-600">Status:</span>
                           <span className="ml-2 capitalize text-gray-800">
-                            {transaction.type || 'Fund Request'}
+                            {request.status || 'Pending'}
                           </span>
                         </div>
                       </div>
 
-                      {transaction.description && (
+                      {request.description && (
                         <div className="mt-3 p-3 bg-gray-50 rounded-lg">
                           <span className="text-sm text-gray-600">Description:</span>
-                          <p className="text-sm text-gray-800 mt-1">{transaction.description}</p>
+                          <p className="text-sm text-gray-800 mt-1">{request.description}</p>
                         </div>
                       )}
 
-                      {transaction.adminNotes && (
+                      {request.adminNotes && (
                         <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
                           <span className="text-sm text-blue-700 font-medium">Admin Notes:</span>
-                          <p className="text-sm text-blue-800 mt-1">{transaction.adminNotes}</p>
+                          <p className="text-sm text-blue-800 mt-1">{request.adminNotes}</p>
                         </div>
                       )}
                     </div>
