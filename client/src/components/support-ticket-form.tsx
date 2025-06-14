@@ -18,7 +18,7 @@ const supportTicketSchema = z.object({
   category: z.string().min(1, "Please select a category"),
   subject: z.string().min(5, "Subject must be at least 5 characters"),
   description: z.string().min(20, "Description must be at least 20 characters"),
-  orderId: z.string().optional().transform((val) => val ? parseInt(val) : undefined),
+  orderId: z.string().optional(),
   screenshots: z.array(z.string()).optional(),
 });
 
@@ -100,10 +100,17 @@ export default function SupportTicketForm() {
   };
 
   const onSubmit = async (data: SupportTicketFormData) => {
-    const ticketData = {
-      ...data,
+    const ticketData: any = {
+      category: data.category,
+      subject: data.subject,
+      description: data.description,
       screenshots: uploadedFiles,
     };
+    
+    if (data.orderId) {
+      ticketData.orderId = parseInt(data.orderId);
+    }
+    
     createTicketMutation.mutate(ticketData);
   };
 
