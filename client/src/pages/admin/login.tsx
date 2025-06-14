@@ -10,6 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { CompassIcon } from '@/components/ui/icons';
+import logoImage from '@assets/Screenshot_2025-06-11_131135-removebg-preview_1749874874344.png';
 
 const adminLoginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -56,9 +57,11 @@ export default function AdminLogin() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex items-center justify-center space-x-3 mb-4">
-            <div className="w-10 h-10 bg-gradient-to-br from-yellow-600 to-yellow-800 rounded-full flex items-center justify-center">
-              <CompassIcon className="text-white text-lg" />
-            </div>
+            <img 
+              src={logoImage} 
+              alt="Silk Route Logo" 
+              className="w-12 h-12 object-contain"
+            />
             <div className="flex flex-col">
               <span className="text-lg font-bold text-gray-800 tracking-wide">SILK ROUTE</span>
               <span className="text-xs text-gray-500 -mt-1">Admin Panel</span>

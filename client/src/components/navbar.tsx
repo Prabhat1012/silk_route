@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { formatCurrency } from '@/lib/utils';
 import { CompassIcon, WalletIcon } from '@/components/ui/icons';
+import logoImage from '@assets/Screenshot_2025-06-11_131135-removebg-preview_1749874874344.png';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -12,9 +13,11 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-yellow-600 to-yellow-800 rounded-full flex items-center justify-center">
-              <CompassIcon className="text-white text-lg" />
-            </div>
+            <img 
+              src={logoImage} 
+              alt="Silk Route Logo" 
+              className="w-12 h-12 object-contain"
+            />
             <div className="flex flex-col">
               <span className="text-lg font-bold text-gray-800 tracking-wide">SILK ROUTE</span>
               <span className="text-xs text-gray-500 -mt-1">Social Media Services</span>
