@@ -3,7 +3,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -115,40 +114,71 @@ export default function EnhancedDashboard() {
   // Payment settings mutation
   const updatePaymentMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest('PUT', '/api/admin/payment-settings', data);
+      const response = await apiRequest('/api/payment-settings', {
+        method: 'PUT',
+        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json' }
+      });
+      return response.json();
     },
     onSuccess: () => {
-      toast({ title: "Payment settings updated successfully!" });
+      toast({
+        title: "Success",
+        description: "Payment settings updated successfully"
+      });
       queryClient.invalidateQueries({ queryKey: ['/api/payment-settings'] });
     },
-    onError: () => {
-      toast({ title: "Failed to update payment settings", variant: "destructive" });
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update payment settings",
+        variant: "destructive"
+      });
     }
   });
 
   // Category creation mutation
   const createCategoryMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest('POST', '/api/service-categories', data);
+      const response = await apiRequest('/api/service-categories', {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json' }
+      });
+      return response.json();
     },
     onSuccess: () => {
-      toast({ title: "Category created successfully!" });
-      queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
+      toast({
+        title: "Success",
+        description: "Category created successfully"
+      });
       setCategoryFormData({ platformId: '', name: '', description: '' });
+      queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
     },
-    onError: () => {
-      toast({ title: "Failed to create category", variant: "destructive" });
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create category",
+        variant: "destructive"
+      });
     }
   });
 
   // Service creation mutation
   const createServiceMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest('POST', '/api/services', data);
+      const response = await apiRequest('/api/services', {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json' }
+      });
+      return response.json();
     },
     onSuccess: () => {
-      toast({ title: "Service created successfully!" });
-      queryClient.invalidateQueries({ queryKey: ['/api/services'] });
+      toast({
+        title: "Success",
+        description: "Service created successfully"
+      });
       setServiceFormData({
         categoryId: '',
         name: '',
@@ -158,12 +188,18 @@ export default function EnhancedDashboard() {
         maxQuantity: '',
         isInstantStart: false
       });
+      queryClient.invalidateQueries({ queryKey: ['/api/services'] });
     },
-    onError: () => {
-      toast({ title: "Failed to create service", variant: "destructive" });
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create service",
+        variant: "destructive"
+      });
     }
   });
 
+  // Form submit handlers
   const handlePaymentSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     updatePaymentMutation.mutate(paymentFormData);
@@ -172,43 +208,67 @@ export default function EnhancedDashboard() {
   const handleCategorySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!categoryFormData.platformId || !categoryFormData.name) {
-      toast({ title: "Please fill all required fields", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields",
+        variant: "destructive"
+      });
       return;
     }
     createCategoryMutation.mutate({
-      ...categoryFormData,
-      platformId: parseInt(categoryFormData.platformId)
+      platformId: parseInt(categoryFormData.platformId),
+      name: categoryFormData.name,
+      description: categoryFormData.description
     });
   };
 
   const handleServiceSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!serviceFormData.categoryId || !serviceFormData.name || !serviceFormData.pricePerThousand) {
-      toast({ title: "Please fill all required fields", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields",
+        variant: "destructive"
+      });
       return;
     }
     createServiceMutation.mutate({
-      ...serviceFormData,
       categoryId: parseInt(serviceFormData.categoryId),
+      name: serviceFormData.name,
+      description: serviceFormData.description,
       pricePerThousand: serviceFormData.pricePerThousand,
-      minQuantity: parseInt(serviceFormData.minQuantity) || 100,
-      maxQuantity: parseInt(serviceFormData.maxQuantity) || 10000
+      minQuantity: parseInt(serviceFormData.minQuantity) || 1,
+      maxQuantity: parseInt(serviceFormData.maxQuantity) || 10000,
+      isInstantStart: serviceFormData.isInstantStart
     });
   };
 
+  if (!user?.isAdmin) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Card className="w-full max-w-md">
+          <CardContent className="p-6 text-center">
+            <h2 className="text-2xl font-bold mb-2">Access Denied</h2>
+            <p className="text-muted-foreground">You don't have permission to access the admin dashboard.</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
-      {/* Administration Panel Header */}
-      <Card className="bg-gradient-to-r from-purple-600 to-blue-600 border-purple-500">
-        <CardHeader>
-          <CardTitle className="text-white text-2xl font-bold flex items-center gap-3">
-            <Settings className="w-8 h-8" />
-            Administration Panel
-          </CardTitle>
-        </CardHeader>
-      </Card>
+      {/* Header */}
+      <div className="border-b pb-6">
+        <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          Administration Panel
+        </h1>
+        <p className="text-muted-foreground mt-2">
+          Manage your platform settings and monitor operations
+        </p>
+      </div>
 
-      {/* Stats Grid */}
+      {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card className="bg-gradient-to-br from-blue-600 to-blue-700 border-blue-500 text-white">
           <CardContent className="p-6">
@@ -267,41 +327,63 @@ export default function EnhancedDashboard() {
         </Card>
       </div>
 
-      {/* Management Tabs */}
-      <Tabs defaultValue="payment" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-7">
-          <TabsTrigger value="payment" className="flex items-center gap-2">
-            <CreditCard className="w-4 h-4" />
-            Payment Settings
-          </TabsTrigger>
-          <TabsTrigger value="fund-requests" className="flex items-center gap-2">
-            <DollarSign className="w-4 h-4" />
-            Fund Requests
-          </TabsTrigger>
-          <TabsTrigger value="categories" className="flex items-center gap-2">
-            <Plus className="w-4 h-4" />
-            Categories
-          </TabsTrigger>
-          <TabsTrigger value="services" className="flex items-center gap-2">
-            <Settings className="w-4 h-4" />
-            Services
-          </TabsTrigger>
-          <TabsTrigger value="users" className="flex items-center gap-2">
-            <Users className="w-4 h-4" />
-            User Management
-          </TabsTrigger>
-          <TabsTrigger value="orders" className="flex items-center gap-2">
-            <ShoppingCart className="w-4 h-4" />
-            Order Management
-          </TabsTrigger>
-          <TabsTrigger value="admins" className="flex items-center gap-2">
-            <Activity className="w-4 h-4" />
-            Admin Management
-          </TabsTrigger>
-        </TabsList>
+      {/* Management Navigation */}
+      <div className="space-y-6">
+        {/* Mobile: Dropdown Selector */}
+        {isMobile ? (
+          <div className="w-full">
+            <Select value={activeTab} onValueChange={setActiveTab}>
+              <SelectTrigger className="w-full">
+                <SelectValue>
+                  {(() => {
+                    const currentTab = tabConfig.find(tab => tab.id === activeTab);
+                    const IconComponent = currentTab?.icon;
+                    return (
+                      <div className="flex items-center gap-2">
+                        {IconComponent && <IconComponent className="w-4 h-4" />}
+                        {currentTab?.label}
+                      </div>
+                    );
+                  })()}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {tabConfig.map((tab) => {
+                  const IconComponent = tab.icon;
+                  return (
+                    <SelectItem key={tab.id} value={tab.id}>
+                      <div className="flex items-center gap-2">
+                        <IconComponent className="w-4 h-4" />
+                        {tab.label}
+                      </div>
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : (
+          /* Desktop: Responsive Button Grid */
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-2">
+            {tabConfig.map((tab) => {
+              const IconComponent = tab.icon;
+              return (
+                <Button
+                  key={tab.id}
+                  variant={activeTab === tab.id ? "default" : "outline"}
+                  onClick={() => setActiveTab(tab.id)}
+                  className="flex items-center gap-2 text-xs lg:text-sm px-2 lg:px-3 h-auto py-2"
+                >
+                  <IconComponent className="w-3 h-3 lg:w-4 lg:h-4" />
+                  <span className="hidden sm:inline">{tab.label}</span>
+                </Button>
+              );
+            })}
+          </div>
+        )}
 
-        {/* Payment Management Tab */}
-        <TabsContent value="payment">
+        {/* Tab Content */}
+        {activeTab === 'payment' && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -352,15 +434,13 @@ export default function EnhancedDashboard() {
               </form>
             </CardContent>
           </Card>
-        </TabsContent>
+        )}
 
-        {/* Fund Requests Management Tab */}
-        <TabsContent value="fund-requests">
+        {activeTab === 'fund-requests' && (
           <FundRequestsManagement />
-        </TabsContent>
+        )}
 
-        {/* Category Management Tab */}
-        <TabsContent value="categories">
+        {activeTab === 'categories' && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -392,7 +472,7 @@ export default function EnhancedDashboard() {
                   <Label htmlFor="categoryName">Category Name *</Label>
                   <Input
                     id="categoryName"
-                    placeholder="e.g., Instagram Likes"
+                    placeholder="e.g., Likes & Followers"
                     value={categoryFormData.name}
                     onChange={(e) => setCategoryFormData(prev => ({ ...prev, name: e.target.value }))}
                   />
@@ -401,7 +481,7 @@ export default function EnhancedDashboard() {
                   <Label htmlFor="categoryDescription">Description</Label>
                   <Textarea
                     id="categoryDescription"
-                    placeholder="Enter category description..."
+                    placeholder="Brief description of this category..."
                     value={categoryFormData.description}
                     onChange={(e) => setCategoryFormData(prev => ({ ...prev, description: e.target.value }))}
                   />
@@ -417,10 +497,9 @@ export default function EnhancedDashboard() {
               </form>
             </CardContent>
           </Card>
-        </TabsContent>
+        )}
 
-        {/* Service Management Tab */}
-        <TabsContent value="services">
+        {activeTab === 'services' && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -463,14 +542,14 @@ export default function EnhancedDashboard() {
                   <Label htmlFor="serviceDescription">Description</Label>
                   <Textarea
                     id="serviceDescription"
-                    placeholder="Enter service description..."
+                    placeholder="Detailed description of the service..."
                     value={serviceFormData.description}
                     onChange={(e) => setServiceFormData(prev => ({ ...prev, description: e.target.value }))}
                   />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="pricePerThousand">Price per 1000 *</Label>
+                    <Label htmlFor="pricePerThousand">Price per 1000 (₹) *</Label>
                     <Input
                       id="pricePerThousand"
                       type="number"
@@ -512,23 +591,20 @@ export default function EnhancedDashboard() {
               </form>
             </CardContent>
           </Card>
-        </TabsContent>
+        )}
 
-        {/* User Management Tab */}
-        <TabsContent value="users">
+        {activeTab === 'users' && (
           <EnhancedUserManagement />
-        </TabsContent>
+        )}
 
-        {/* Order Management Tab */}
-        <TabsContent value="orders">
+        {activeTab === 'orders' && (
           <OrderManagement />
-        </TabsContent>
+        )}
 
-        {/* Admin Management Tab */}
-        <TabsContent value="admins">
+        {activeTab === 'admins' && (
           <AdminManagement />
-        </TabsContent>
-      </Tabs>
+        )}
+      </div>
     </div>
   );
 }
