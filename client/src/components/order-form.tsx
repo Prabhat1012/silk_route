@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { formatCurrency, calculateOrderTotal } from '@/lib/utils';
 import { BoltIcon } from '@/components/ui/icons';
+import { useAuth } from '@/hooks/useAuth';
 
 const orderSchema = z.object({
   serviceId: z.number().min(1, 'Please select a service'),
@@ -27,6 +28,7 @@ export default function OrderForm() {
   const [totalCharge, setTotalCharge] = useState<number>(0);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const form = useForm<OrderFormData>({
     resolver: zodResolver(orderSchema),
@@ -142,6 +144,26 @@ export default function OrderForm() {
       toast({
         title: "Please select a service",
         description: "You must select a service before placing an order.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Check user balance before proceeding
+    if (!user) {
+      toast({
+        title: "Authentication required",
+        description: "Please log in to place an order.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const userBalance = parseFloat(user.balance || "0");
+    if (userBalance <= 0 || totalCharge > userBalance) {
+      toast({
+        title: "Insufficient balance",
+        description: `You need ${formatCurrency(totalCharge)} but only have ${formatCurrency(userBalance)}. Please add funds to your account first.`,
         variant: "destructive",
       });
       return;
@@ -360,7 +382,32 @@ export default function OrderForm() {
                   )}
                 />
 
-
+                {/* Balance Warning */}
+                {user && totalCharge > 0 && (
+                  <div className="bg-gradient-to-r from-blue-50 to-green-50 rounded-lg p-4 border border-blue-200">
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <div className="text-sm font-medium text-gray-700">Your Balance</div>
+                        <div className="text-lg font-bold text-green-600">
+                          {formatCurrency(parseFloat(user.balance || "0"))}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm font-medium text-gray-700">Order Total</div>
+                        <div className="text-lg font-bold text-blue-600">
+                          {formatCurrency(totalCharge)}
+                        </div>
+                      </div>
+                    </div>
+                    {totalCharge > parseFloat(user.balance || "0") && (
+                      <div className="mt-3 p-3 bg-red-100 border border-red-200 rounded-lg">
+                        <div className="text-red-700 text-sm font-medium">
+                          ⚠️ Insufficient balance! You need {formatCurrency(totalCharge - parseFloat(user.balance || "0"))} more to place this order.
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Submit Button */}
                 <Button
