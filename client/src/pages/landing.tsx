@@ -141,52 +141,52 @@ export default function Landing() {
               <br />
               <span className="text-4xl md:text-5xl">Growth Today!</span>
             </h1>
-            <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-4xl mx-auto leading-relaxed">
+            <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-4xl mx-auto leading-relaxed animate-fade-in" style={{ animationDelay: '0.3s' }}>
               Get real likes, followers, views, and engagement from India's most trusted social media marketplace. 
               <span className="font-semibold text-silk-blue"> Fast delivery, competitive prices, and 24/7 support.</span>
             </p>
             
             {/* Trust indicators */}
-            <div className="flex flex-wrap justify-center items-center gap-6 mb-10 text-sm text-gray-600">
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-5 h-5 text-green-500" />
+            <div className="flex flex-wrap justify-center items-center gap-6 mb-10 text-sm text-gray-600 animate-slide-up" style={{ animationDelay: '0.5s' }}>
+              <div className="flex items-center gap-2 hover:scale-105 transition-transform duration-200">
+                <CheckCircle className="w-5 h-5 text-green-500 animate-bounce-gentle" />
                 <span>100% Safe & Secure</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Zap className="w-5 h-5 text-yellow-500" />
+              <div className="flex items-center gap-2 hover:scale-105 transition-transform duration-200">
+                <Zap className="w-5 h-5 text-yellow-500 animate-bounce-gentle" style={{ animationDelay: '0.5s' }} />
                 <span>Instant Start</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-blue-500" />
+              <div className="flex items-center gap-2 hover:scale-105 transition-transform duration-200">
+                <Shield className="w-5 h-5 text-blue-500 animate-bounce-gentle" style={{ animationDelay: '1s' }} />
                 <span>Money Back Guarantee</span>
               </div>
             </div>
             
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12 animate-scale-in" style={{ animationDelay: '0.7s' }}>
               <Link href="/register">
-                <Button size="lg" className="bg-gradient-to-r from-silk-red to-pink-600 hover:from-silk-red/90 hover:to-pink-600/90 text-white text-lg px-10 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                <Button size="lg" className="bg-gradient-to-r from-silk-red to-pink-600 hover:from-silk-red/90 hover:to-pink-600/90 text-white text-lg px-10 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 animate-pulse-subtle">
                   Start Boosting Now
-                  <ArrowRight className="ml-2 w-5 h-5" />
+                  <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
                 </Button>
               </Link>
-              <Button size="lg" variant="outline" className="text-lg px-10 py-4 rounded-full border-2 hover:bg-gray-50 transition-all duration-300">
-                <Play className="mr-2 w-5 h-5" />
+              <Button size="lg" variant="outline" className="text-lg px-10 py-4 rounded-full border-2 hover:bg-gray-50 transition-all duration-300 hover:scale-105">
+                <Play className="mr-2 w-5 h-5 transition-transform group-hover:scale-110" />
                 View Demo
               </Button>
             </div>
             
             {/* Live Stats */}
-            <div className="grid grid-cols-3 gap-8 max-w-2xl mx-auto">
-              <div className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-silk-blue mb-2">{statsCounter.orders.toLocaleString()}+</div>
+            <div className="grid grid-cols-3 gap-8 max-w-2xl mx-auto animate-slide-up" style={{ animationDelay: '0.9s' }}>
+              <div className="text-center group">
+                <div className="text-3xl md:text-4xl font-bold text-silk-blue mb-2 transition-all duration-300 group-hover:scale-110">{statsCounter.orders.toLocaleString()}+</div>
                 <div className="text-sm text-gray-600 uppercase tracking-wide">Orders Completed</div>
               </div>
-              <div className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-silk-purple mb-2">{statsCounter.customers.toLocaleString()}+</div>
+              <div className="text-center group">
+                <div className="text-3xl md:text-4xl font-bold text-silk-purple mb-2 transition-all duration-300 group-hover:scale-110">{statsCounter.customers.toLocaleString()}+</div>
                 <div className="text-sm text-gray-600 uppercase tracking-wide">Happy Customers</div>
               </div>
-              <div className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-silk-red mb-2">{statsCounter.platforms}+</div>
+              <div className="text-center group">
+                <div className="text-3xl md:text-4xl font-bold text-silk-red mb-2 transition-all duration-300 group-hover:scale-110">{statsCounter.platforms}+</div>
                 <div className="text-sm text-gray-600 uppercase tracking-wide">Platforms Supported</div>
               </div>
             </div>
@@ -372,7 +372,7 @@ export default function Landing() {
               </Button>
             </Link>
             <Link href="/login">
-              <Button size="lg" variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-silk-blue text-xl px-12 py-6 rounded-full transition-all duration-300 font-semibold">
+              <Button size="lg" variant="outline" className="inline-flex items-center justify-center gap-2 whitespace-nowrap ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 h-11 border-2 border-white text-white hover:bg-white hover:text-silk-blue text-xl px-12 py-6 rounded-full transition-all duration-300 font-semibold bg-[#3c83f6]">
                 Login to Account
               </Button>
             </Link>
