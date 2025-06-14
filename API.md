@@ -18,23 +18,16 @@ Authorization: Bearer <your-jwt-token>
 
 ## Response Format
 
-All API responses follow this format:
-
-**Success Response:**
-```json
-{
-  "data": {...},
-  "status": "success"
-}
-```
+Most API responses return JSON data directly. Error responses follow this format:
 
 **Error Response:**
 ```json
 {
-  "message": "Error description",
-  "status": "error"
+  "message": "Error description"
 }
 ```
+
+**Success responses vary by endpoint and typically return the requested data directly.**
 
 ## Endpoints
 
@@ -263,16 +256,16 @@ Get user's orders (requires authentication).
 ]
 ```
 
-### Fund Requests
+### Fund Management
 
-#### POST /fund-requests
-Create a new fund request (requires authentication).
+#### POST /funds/add
+Add funds to user account (requires authentication).
 
 **Request Body:**
 ```json
 {
-  "amount": 100.00,
-  "paymentMethod": "Bank Transfer",
+  "amount": "100.00",
+  "paymentMethod": "UPI",
   "transactionId": "TXN123456789"
 }
 ```
@@ -283,14 +276,26 @@ Create a new fund request (requires authentication).
   "id": 1,
   "userId": 1,
   "amount": "100.00",
-  "paymentMethod": "Bank Transfer",
-  "transactionId": "TXN123456789",
-  "status": "pending",
+  "type": "credit",
+  "description": "Funds added via UPI",
   "createdAt": "2023-12-13T10:30:00Z"
 }
 ```
 
-#### GET /fund-requests
+#### POST /funds/request
+Create a fund request for manual approval (requires authentication).
+
+**Request Body:**
+```json
+{
+  "amount": "100.00",
+  "paymentMethod": "Bank Transfer",
+  "transactionId": "TXN123456789",
+  "notes": "Payment screenshot attached"
+}
+```
+
+#### GET /funds/requests
 Get user's fund requests (requires authentication).
 
 **Response:**
@@ -303,8 +308,23 @@ Get user's fund requests (requires authentication).
     "transactionId": "TXN123456789",
     "status": "approved",
     "adminNotes": "Payment verified",
-    "createdAt": "2023-12-13T10:30:00Z",
-    "updatedAt": "2023-12-13T11:00:00Z"
+    "createdAt": "2023-12-13T10:30:00Z"
+  }
+]
+```
+
+#### GET /funds/transactions
+Get user's fund transaction history (requires authentication).
+
+**Response:**
+```json
+[
+  {
+    "id": 1,
+    "amount": "100.00",
+    "type": "credit",
+    "description": "Funds added via UPI",
+    "createdAt": "2023-12-13T10:30:00Z"
   }
 ]
 ```
@@ -327,16 +347,51 @@ Get payment configuration for the platform.
 
 All admin endpoints require authentication with admin privileges (`isAdmin: true`).
 
+### Admin Dashboard
+
+#### GET /admin/stats
+Get comprehensive dashboard statistics (admin only).
+
+**Response:**
+```json
+{
+  "totalOrders": 1250,
+  "activeUsers": 150,
+  "revenue": "15750.00",
+  "activeServices": 45
+}
+```
+
+#### GET /admin/analytics/revenue
+Get revenue analytics for specified period (admin only).
+
+**Query Parameters:**
+- `days` (optional): Number of days (default: 30)
+
+**Response:**
+```json
+[
+  {
+    "date": "2023-12-13",
+    "revenue": "250.00",
+    "orders": 15
+  }
+]
+```
+
+#### GET /admin/analytics/orders  
+Get order analytics (admin only).
+
+**Query Parameters:**
+- `days` (optional): Number of days (default: 30)
+
+#### GET /admin/analytics/services
+Get service performance analytics (admin only).
+
 ### Admin Orders
 
 #### GET /admin/orders
-Get all orders (admin only).
-
-**Query Parameters:**
-- `status` (optional): Filter by status
-- `userId` (optional): Filter by user ID
-- `limit` (optional): Number of orders to return (default: 50)
-- `offset` (optional): Number of orders to skip (default: 0)
+Get all orders with detailed information (admin only).
 
 **Response:**
 ```json
@@ -357,14 +412,20 @@ Get all orders (admin only).
     },
     "service": {
       "id": 1,
-      "name": "Instagram Post Likes"
+      "name": "Instagram Post Likes",
+      "category": {
+        "name": "❤️ Likes",
+        "platform": {
+          "name": "Instagram"
+        }
+      }
     }
   }
 ]
 ```
 
-#### PUT /admin/orders/:id/status
-Update order status (admin only).
+#### PATCH /admin/orders/:id/status
+Update order status and progress (admin only).
 
 **Request Body:**
 ```json
@@ -374,25 +435,32 @@ Update order status (admin only).
 }
 ```
 
-**Response:**
+#### POST /admin/orders/bulk-update
+Update multiple orders at once (admin only).
+
+**Request Body:**
 ```json
 {
-  "id": 1,
-  "status": "processing",
-  "progress": 50,
-  "updatedAt": "2023-12-13T12:00:00Z"
+  "orderIds": [1, 2, 3],
+  "status": "completed"
 }
 ```
 
-### Admin Fund Requests
+#### POST /admin/orders/:id/refund
+Refund an order (admin only).
+
+**Request Body:**
+```json
+{
+  "userId": 1,
+  "amount": "5.00"
+}
+```
+
+### Admin Fund Management
 
 #### GET /admin/fund-requests
 Get all fund requests (admin only).
-
-**Query Parameters:**
-- `status` (optional): Filter by status
-- `limit` (optional): Number of requests to return (default: 50)
-- `offset` (optional): Number of requests to skip (default: 0)
 
 **Response:**
 ```json
@@ -414,43 +482,76 @@ Get all fund requests (admin only).
 ]
 ```
 
-#### PUT /admin/fund-requests/:id/approve
-Approve or reject a fund request (admin only).
+#### PUT /admin/fund-requests/:id
+Update fund request status (admin only).
 
 **Request Body:**
 ```json
 {
-  "approved": true,
+  "status": "approved",
   "adminNotes": "Payment verified successfully"
 }
 ```
 
-**Response:**
-```json
-{
-  "id": 1,
-  "status": "approved",
-  "adminNotes": "Payment verified successfully",
-  "updatedAt": "2023-12-13T12:00:00Z"
-}
-```
+### Admin User Management
 
-#### GET /admin/stats
-Get platform statistics (admin only).
+#### GET /admin/users
+Get all users (admin only).
 
 **Response:**
 ```json
+[
+  {
+    "id": 1,
+    "email": "user@example.com",
+    "firstName": "John",
+    "lastName": "Doe",
+    "balance": "150.00",
+    "isAdmin": false,
+    "createdAt": "2023-12-13T10:30:00Z"
+  }
+]
+```
+
+#### POST /admin/users
+Create new admin user (admin only).
+
+**Request Body:**
+```json
 {
-  "totalUsers": 150,
-  "totalOrders": 1250,
-  "totalRevenue": "15750.00",
-  "pendingOrders": 25,
-  "completedOrders": 1180,
-  "pendingFundRequests": 8,
-  "recentOrders": [...],
-  "recentFundRequests": [...]
+  "email": "newadmin@example.com",
+  "password": "securepassword",
+  "firstName": "Admin",
+  "lastName": "User",
+  "isAdmin": true
 }
 ```
+
+#### PATCH /admin/users/:id/admin-status
+Update user admin status (admin only).
+
+**Request Body:**
+```json
+{
+  "isAdmin": true
+}
+```
+
+#### PUT /admin/users/:id/password
+Update user password (admin only).
+
+**Request Body:**
+```json
+{
+  "password": "newpassword"
+}
+```
+
+#### DELETE /admin/users/:id
+Delete user account (admin only).
+
+#### GET /admin/user-transactions/:id
+Get user's transaction history (admin only).
 
 ## Error Codes
 
