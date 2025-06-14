@@ -28,6 +28,7 @@ export default function OrderForm() {
   const [selectedServiceId, setSelectedServiceId] = useState<number | null>(null);
   const [totalCharge, setTotalCharge] = useState<number>(0);
   const [showAddFunds, setShowAddFunds] = useState<boolean>(false);
+  const [formKey, setFormKey] = useState<number>(0); // Force form re-render
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -37,7 +38,7 @@ export default function OrderForm() {
     defaultValues: {
       serviceId: 0,
       url: '',
-      quantity: undefined,
+      quantity: 0,
     },
     mode: 'onChange',
   });
@@ -101,21 +102,29 @@ export default function OrderForm() {
         description: "Your order has been submitted and will be processed shortly.",
       });
       
-      // Complete form reset
-      form.reset({
-        serviceId: 0,
-        url: '',
-        quantity: undefined,
-      });
+      // Complete form reset - clear all state first
       setSelectedCategoryId(null);
       setSelectedServiceId(null);
       setTotalCharge(0);
       
-      // Force re-render by clearing form state
+      // Force form re-render with a new key
+      setFormKey(prev => prev + 1);
+      
+      // Reset form with fresh default values
+      form.reset({
+        serviceId: 0,
+        url: '',
+        quantity: 0,
+      });
+      
+      // Force clear all form fields individually
+      form.setValue('serviceId', 0);
+      form.setValue('url', '');
+      form.setValue('quantity', 0);
+      
+      // Clear any form errors and validation state
       form.clearErrors();
-      form.resetField('serviceId');
-      form.resetField('url');
-      form.resetField('quantity');
+      form.trigger(); // Re-trigger validation to clear any stale state
     },
     onError: (error: any) => {
       toast({
@@ -245,7 +254,7 @@ export default function OrderForm() {
             <h3 className="text-2xl font-bold text-gray-900 mb-8">Enter New Order Details</h3>
             
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form key={formKey} onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 {/* Category Selection */}
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-gray-600">Category</label>
@@ -357,14 +366,14 @@ export default function OrderForm() {
                               field.onChange(value);
                             }}
                           />
-                          {selectedService && totalCharge > 0 && (
+                          {(selectedService as any) && totalCharge > 0 && (
                             <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-blue-600">
                               {formatCurrency(totalCharge)}
                             </div>
                           )}
                         </div>
                       </FormControl>
-                      {selectedService && (
+                      {(selectedService as any) && (
                         <div className="bg-gray-50 rounded-lg p-4 border border-gray-200 space-y-3">
                           <div className="flex justify-between items-center text-sm">
                             <div className="flex items-center space-x-4">
