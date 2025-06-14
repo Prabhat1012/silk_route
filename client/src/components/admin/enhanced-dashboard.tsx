@@ -116,11 +116,16 @@ export default function EnhancedDashboard() {
   // Payment settings mutation
   const updatePaymentMutation = useMutation({
     mutationFn: async (data: any) => {
-      console.log('Updating payment settings with data:', data);
-      const response = await apiRequest('PUT', '/api/payment-settings', data);
-      const result = await response.json();
-      console.log('Payment settings update response:', result);
-      return result;
+      try {
+        console.log('Updating payment settings with data:', data);
+        const response = await apiRequest('PUT', '/api/payment-settings', data);
+        const result = await response.json();
+        console.log('Payment settings update response:', result);
+        return result;
+      } catch (error) {
+        console.error('API request failed:', error);
+        throw error;
+      }
     },
     onSuccess: (data) => {
       console.log('Payment settings update successful:', data);
@@ -128,7 +133,10 @@ export default function EnhancedDashboard() {
         title: "Success",
         description: "Payment settings updated successfully"
       });
+      // Invalidate both admin and customer-facing payment settings queries
       queryClient.invalidateQueries({ queryKey: ['/api/payment-settings'] });
+      // Force refetch to ensure immediate UI update
+      queryClient.refetchQueries({ queryKey: ['/api/payment-settings'] });
     },
     onError: (error: any) => {
       console.error('Payment settings update error:', error);
@@ -197,6 +205,7 @@ export default function EnhancedDashboard() {
   // Form submit handlers
   const handlePaymentSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('Submitting payment form with data:', paymentFormData);
     updatePaymentMutation.mutate(paymentFormData);
   };
 

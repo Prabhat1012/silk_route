@@ -433,12 +433,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put('/api/payment-settings', authenticateToken, requireAdmin, async (req, res) => {
     try {
+      console.log('Received payment settings update request:', req.body);
       const settingsData = insertPaymentSettingsSchema.parse(req.body);
+      console.log('Parsed settings data:', settingsData);
       const settings = await storage.updatePaymentSettings(settingsData);
+      console.log('Updated settings result:', settings);
       res.json(settings);
     } catch (error) {
       console.error('Payment settings PUT error:', error);
-      res.status(400).json({ message: 'Invalid payment settings data' });
+      res.status(400).json({ 
+        message: 'Invalid payment settings data',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 
