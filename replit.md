@@ -128,6 +128,7 @@ This is a full-stack social media services marketplace application built with mo
 - June 14, 2025: Redesigned admin dashboard navigation with mobile-responsive interface - dropdown selector for mobile devices, responsive button grid for desktop/tablet, maintaining all existing functionality
 - June 14, 2025: Enhanced add funds section with comprehensive user experience improvements - added balance checking with visual indicators, fund request status tracking, improved UPI payment interface with copy-to-clipboard functionality, integrated fund request history with admin notes display, and seamless connection to existing admin approval system
 - June 14, 2025: Fixed order form quantity field persistence issue - quantity now properly resets to empty after order submission, enhanced form reset mechanism with forced re-rendering using React keys, improved form state management for better user experience
+- June 14, 2025: Fixed critical runtime error causing unhandled promise rejections - corrected apiRequest parameter order across all components (support-ticket-form, support-ticket-detail, admin support-ticket-management), resolved fetch method validation errors, improved error handling in order submission process
 
 ## User Preferences
 
