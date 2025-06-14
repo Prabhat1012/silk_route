@@ -101,23 +101,29 @@ export default function EnhancedDashboard() {
 
   // Load payment settings into form when data is available
   useEffect(() => {
-    if (paymentSettings && !isFormInitialized) {
+    if (paymentSettings) {
       setPaymentFormData({
         qrCodeImage: (paymentSettings as any).qrCodeImage || '',
         paymentInstructions: (paymentSettings as any).paymentInstructions || '',
         upiId: (paymentSettings as any).upiId || ''
       });
-      setIsFormInitialized(true);
+      if (!isFormInitialized) {
+        setIsFormInitialized(true);
+      }
     }
-  }, [paymentSettings, isFormInitialized]);
+  }, [paymentSettings]);
 
   // Payment settings mutation
   const updatePaymentMutation = useMutation({
     mutationFn: async (data: any) => {
+      console.log('Updating payment settings with data:', data);
       const response = await apiRequest('PUT', '/api/payment-settings', data);
-      return response.json();
+      const result = await response.json();
+      console.log('Payment settings update response:', result);
+      return result;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('Payment settings update successful:', data);
       toast({
         title: "Success",
         description: "Payment settings updated successfully"
@@ -125,6 +131,7 @@ export default function EnhancedDashboard() {
       queryClient.invalidateQueries({ queryKey: ['/api/payment-settings'] });
     },
     onError: (error: any) => {
+      console.error('Payment settings update error:', error);
       toast({
         title: "Error",
         description: error.message || "Failed to update payment settings",
