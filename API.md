@@ -553,6 +553,150 @@ Delete user account (admin only).
 #### GET /admin/user-transactions/:id
 Get user's transaction history (admin only).
 
+### Admin Platform Management
+
+#### GET /admin/platforms
+Get all platforms (admin only).
+
+#### POST /admin/platforms
+Create new platform (admin only).
+
+**Request Body:**
+```json
+{
+  "name": "TikTok",
+  "icon": "fab fa-tiktok",
+  "color": "#000000",
+  "isActive": true
+}
+```
+
+#### PATCH /admin/platforms/:id
+Update platform (admin only).
+
+#### DELETE /admin/platforms/:id
+Delete platform (admin only).
+
+### Admin Service Categories
+
+#### GET /admin/service-categories
+Get all service categories (admin only).
+
+#### POST /admin/service-categories
+Create new service category (admin only).
+
+**Request Body:**
+```json
+{
+  "name": "❤️ Likes",
+  "platformId": 1,
+  "description": "Likes for posts",
+  "isActive": true
+}
+```
+
+#### PATCH /admin/service-categories/:id
+Update service category (admin only).
+
+#### DELETE /admin/service-categories/:id
+Delete service category (admin only).
+
+### Admin Services
+
+#### GET /admin/services
+Get all services (admin only).
+
+#### POST /admin/services
+Create new service (admin only).
+
+**Request Body:**
+```json
+{
+  "name": "Instagram Post Likes",
+  "description": "High quality likes for Instagram posts",
+  "categoryId": 1,
+  "pricePerThousand": "5.00",
+  "minQuantity": 100,
+  "maxQuantity": 10000,
+  "isInstantStart": true,
+  "isActive": true
+}
+```
+
+#### PATCH /admin/services/:id
+Update service (admin only).
+
+#### DELETE /admin/services/:id
+Delete service (admin only).
+
+### Admin Payment Settings
+
+#### GET /admin/payment-settings
+Get payment settings (admin only).
+
+#### PUT /admin/payment-settings
+Update payment settings (admin only).
+
+**Request Body:**
+```json
+{
+  "qrCodeImage": "data:image/png;base64,...",
+  "paymentInstructions": "Send payment to QR code and include transaction ID"
+}
+```
+
+### Support Tickets
+
+#### POST /support-tickets
+Create new support ticket (requires authentication).
+
+**Request Body:**
+```json
+{
+  "category": "Order Issue",
+  "subject": "Order not completed",
+  "description": "My order has been stuck for 2 days",
+  "orderId": 123,
+  "priority": "medium"
+}
+```
+
+#### GET /support-tickets
+Get user's support tickets (requires authentication).
+
+#### GET /support-tickets/:id
+Get specific support ticket details (requires authentication).
+
+#### POST /support-tickets/:id/messages
+Add message to support ticket (requires authentication).
+
+**Request Body:**
+```json
+{
+  "message": "I have attached the screenshot"
+}
+```
+
+#### GET /support-tickets/:id/messages
+Get support ticket messages (requires authentication).
+
+### Admin Support Tickets
+
+#### GET /admin/support-tickets
+Get all support tickets (admin only).
+
+#### PATCH /admin/support-tickets/:id/status
+Update support ticket status (admin only).
+
+**Request Body:**
+```json
+{
+  "status": "resolved",
+  "adminNotes": "Issue resolved by refunding the order",
+  "assignedAdminId": 1
+}
+```
+
 ## Error Codes
 
 | Status Code | Description |

@@ -8,14 +8,18 @@ This guide covers setup for the Silk Route Social Media Services Platform across
 ### Instant Setup
 1. Fork this Replit project
 2. Click "Run" - everything is configured automatically
-3. Access your app at the provided Replit URL
-4. Admin panel: `/admin/login` (admin@silkroute.com / admin123)
+3. Database will be provisioned and schema pushed automatically
+4. Default admin user is created: admin@silkroute.com / admin123
+5. Access your app at the provided Replit URL
+6. Admin panel: Navigate to `/admin/login` for administration
 
 The Replit environment automatically handles:
-- PostgreSQL database provisioning
-- Environment variable configuration
-- Database schema migration
-- Default admin user creation
+- PostgreSQL database provisioning and configuration
+- Environment variable setup (DATABASE_URL, JWT_SECRET, etc.)
+- Database schema migration via Drizzle
+- Default data initialization (admin user, sample platforms)
+- Hot reloading for development
+- Port configuration and SSL certificates
 
 ## 💻 Local Development Setup
 
@@ -96,9 +100,12 @@ npm run dev
 ```
 
 The application will:
-- Initialize database tables automatically
+- Initialize database tables automatically using Drizzle ORM
 - Create default admin user (admin@silkroute.com / admin123)
+- Set up default payment settings
+- Initialize sample platforms (Instagram, Facebook, TikTok, YouTube, Twitter)
 - Start frontend and backend servers on port 5000
+- Enable hot reloading for development
 
 ## 🛠️ Development Workflow
 
@@ -155,22 +162,34 @@ The application uses Drizzle ORM with PostgreSQL:
 
 ### 1. Application Health Check
 - Visit `http://localhost:5000`
-- Verify landing page loads
+- Verify landing page loads with platform grid
 - Check browser console for errors
+- Confirm Vite hot reloading is working
 
 ### 2. Authentication Test
-- Register new user account
+- Register new user account from homepage
 - Login with created credentials
-- Verify JWT token storage
+- Verify JWT token storage in browser
+- Check user dashboard loads properly
 
 ### 3. Admin Panel Test
 - Navigate to `/admin/login`
-- Login with default admin credentials
-- Verify admin dashboard access
+- Login with default admin credentials (admin@silkroute.com / admin123)
+- Verify admin dashboard shows statistics
+- Test platform management features
+- Check service configuration options
 
 ### 4. Database Connectivity
-- Check application logs for database connection
-- Verify tables created in PostgreSQL
+- Check application logs for successful database connection
+- Verify all tables created in PostgreSQL
+- Confirm default data is populated (platforms, admin user)
+- Test CRUD operations through admin panel
+
+### 5. Feature Testing
+- Test order creation flow
+- Check fund request system
+- Verify support ticket functionality
+- Test real-time order status updates
 
 ## 🐛 Troubleshooting
 

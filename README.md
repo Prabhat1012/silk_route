@@ -71,13 +71,36 @@ Password: admin123
 
 **Important**: Change these credentials immediately after first login!
 
+## 🌟 Key Features Overview
+
+### Customer Features
+- **Multi-platform Support**: Instagram, Facebook, TikTok, YouTube, Twitter
+- **Service Variety**: Likes, followers, views, comments, shares
+- **Wallet System**: Add funds via multiple payment methods
+- **Real-time Tracking**: Live order progress updates
+- **Support System**: Built-in ticket system for customer support
+- **Mobile Responsive**: Works perfectly on all devices
+
+### Admin Features
+- **Comprehensive Dashboard**: Revenue analytics, user statistics, order metrics
+- **Order Management**: Bulk status updates, progress tracking, refund system
+- **User Management**: Create admins, manage balances, view transaction history
+- **Platform Management**: Add/edit social media platforms and their services
+- **Service Configuration**: Flexible pricing, quantity limits, instant start options
+- **Payment Integration**: QR code payments, manual fund approval system
+- **Support Management**: Ticket system with priority levels and assignment
+- **Analytics**: Revenue trends, service performance, user activity tracking
+
 ## 🛠️ Tech Stack
 
-- **Frontend**: React 18, TailwindCSS, shadcn/ui, TanStack Query
+- **Frontend**: React 18, TailwindCSS, shadcn/ui, TanStack Query, Wouter Router
 - **Backend**: Node.js, Express, TypeScript
 - **Database**: PostgreSQL with Drizzle ORM
-- **Authentication**: JWT tokens
-- **Deployment**: Railway, Render, Vercel compatible
+- **Authentication**: JWT tokens with bcrypt password hashing
+- **Real-time Updates**: WebSocket support for order status notifications
+- **Forms**: React Hook Form with Zod validation
+- **UI Components**: Radix UI primitives with custom styling
+- **Deployment**: Railway, Render, Replit, Vercel compatible
 
 ## 📱 Screenshots
 
@@ -103,13 +126,16 @@ PORT=5000
 
 ## 📊 Database Schema
 
-- **Users**: Customer and admin accounts
-- **Platforms**: Social media platforms (Instagram, Facebook, etc.)
-- **Service Categories**: Platform-specific categories
-- **Services**: Individual services with pricing
-- **Orders**: Customer orders with tracking
-- **Fund Requests**: Customer funding requests
-- **Payment Settings**: Admin payment configuration
+- **Users**: Customer and admin accounts with balance tracking
+- **Platforms**: Social media platforms with branding (Instagram, Facebook, etc.)
+- **Service Categories**: Platform-specific categories with emoji icons
+- **Services**: Individual services with flexible pricing and quantity limits
+- **Orders**: Customer orders with real-time status and progress tracking
+- **Fund Requests**: Customer funding requests with admin approval workflow
+- **Fund Transactions**: Complete transaction history for all users
+- **Support Tickets**: Customer support system with messaging
+- **Support Ticket Messages**: Threaded conversations for support tickets
+- **Payment Settings**: Admin payment QR codes and instructions
 
 ## 🚀 Production Deployment
 

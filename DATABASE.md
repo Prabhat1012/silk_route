@@ -167,6 +167,29 @@ CREATE TABLE orders (
 - `completed`: Order successfully completed
 - `cancelled`: Order cancelled by admin
 
+### Fund Transactions Table
+
+Records all fund-related transactions for users.
+
+```sql
+CREATE TABLE fund_transactions (
+  id SERIAL PRIMARY KEY,
+  "userId" INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  amount DECIMAL(10,2) NOT NULL,
+  type VARCHAR(20) NOT NULL,
+  description TEXT,
+  "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+**Fields:**
+- `id`: Primary key
+- `userId`: Foreign key to users table
+- `amount`: Transaction amount (positive for credits, negative for debits)
+- `type`: Transaction type ('credit', 'debit', 'refund')
+- `description`: Description of the transaction
+
 ### Fund Requests Table
 
 Manages user requests to add funds to their account.
@@ -178,6 +201,7 @@ CREATE TABLE fund_requests (
   amount DECIMAL(10,2) NOT NULL,
   "paymentMethod" VARCHAR(100) NOT NULL,
   "transactionId" VARCHAR(255),
+  notes TEXT,
   status VARCHAR(20) DEFAULT 'pending',
   "adminNotes" TEXT,
   "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -191,8 +215,64 @@ CREATE TABLE fund_requests (
 - `amount`: Requested amount to add
 - `paymentMethod`: Payment method used
 - `transactionId`: Payment reference/transaction ID
+- `notes`: User notes with the request
 - `status`: Request status ('pending', 'approved', 'rejected')
 - `adminNotes`: Admin comments on the request
+
+### Support Tickets Table
+
+Manages customer support tickets.
+
+```sql
+CREATE TABLE support_tickets (
+  id SERIAL PRIMARY KEY,
+  "userId" INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  category VARCHAR(100) NOT NULL,
+  subject VARCHAR(200) NOT NULL,
+  description TEXT NOT NULL,
+  "orderId" INTEGER REFERENCES orders(id) ON DELETE SET NULL,
+  priority VARCHAR(20) DEFAULT 'medium',
+  status VARCHAR(20) DEFAULT 'open',
+  "adminNotes" TEXT,
+  "assignedAdminId" INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+**Fields:**
+- `id`: Primary key
+- `userId`: Foreign key to users table
+- `category`: Support category (e.g., "Order Issue", "Payment Issue")
+- `subject`: Brief description of the issue
+- `description`: Detailed description
+- `orderId`: Optional reference to related order
+- `priority`: Priority level ('low', 'medium', 'high', 'urgent')
+- `status`: Ticket status ('open', 'in_progress', 'resolved', 'closed')
+- `adminNotes`: Internal admin notes
+- `assignedAdminId`: Admin assigned to handle the ticket
+
+### Support Ticket Messages Table
+
+Stores messages within support tickets.
+
+```sql
+CREATE TABLE support_ticket_messages (
+  id SERIAL PRIMARY KEY,
+  "ticketId" INTEGER REFERENCES support_tickets(id) ON DELETE CASCADE,
+  "userId" INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  message TEXT NOT NULL,
+  "isFromAdmin" BOOLEAN DEFAULT false,
+  "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+**Fields:**
+- `id`: Primary key
+- `ticketId`: Foreign key to support_tickets table
+- `userId`: User who sent the message
+- `message`: Message content
+- `isFromAdmin`: Whether message is from admin or customer
 
 ### Payment Settings Table
 
@@ -218,9 +298,15 @@ CREATE TABLE payment_settings (
 ```
 users (1) -----> (*) orders
 users (1) -----> (*) fund_requests
+users (1) -----> (*) fund_transactions
+users (1) -----> (*) support_tickets
+users (1) -----> (*) support_ticket_messages
 platforms (1) -----> (*) service_categories
 service_categories (1) -----> (*) services
 services (1) -----> (*) orders
+support_tickets (1) -----> (*) support_ticket_messages
+orders (1) -----> (*) support_tickets (optional)
+users (admin) (1) -----> (*) support_tickets (assignedAdminId)
 ```
 
 ## Indexes
