@@ -1,4 +1,5 @@
 import { execSync } from 'child_process';
+import { readdirSync } from 'fs';
 
 // Validate required environment variables
 const requiredEnvVars = ['DATABASE_URL'];
@@ -42,7 +43,6 @@ console.log('Skipping database migration in production startup...');
 console.log('Starting production server...');
 console.log('Current working directory:', process.cwd());
 
-import { readdirSync } from 'fs';
 try {
   console.log('Available files:', readdirSync('./dist').join(', '));
 } catch (error) {
