@@ -1,6 +1,9 @@
-[phases.build]
+[phases.setup]
 nixPkgs = ["nodejs-18_x", "npm-9_x"]
-cmds = ["npm ci", "node build.js"]
+cmds = ["npm ci"]
+
+[phases.build]
+cmds = ["node build.js"]
 
 [phases.start]
 cmd = "npm run start"

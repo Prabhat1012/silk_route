@@ -9,7 +9,7 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   firstName: text("first_name"),
   lastName: text("last_name"),
-  balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00"),
+  balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00").notNull(),
   isAdmin: boolean("is_admin").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

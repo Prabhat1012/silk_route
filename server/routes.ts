@@ -178,7 +178,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(category);
     } catch (error) {
       console.error('Category creation error:', error);
-      res.status(400).json({ message: 'Invalid category data', error: error.message });
+      res.status(400).json({ message: 'Invalid category data', error: error instanceof Error ? error.message : 'Unknown error' });
     }
   });
 
@@ -195,7 +195,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(category);
     } catch (error) {
       console.error('Category update error:', error);
-      res.status(400).json({ message: 'Invalid category data', error: error.message });
+      res.status(400).json({ message: 'Invalid category data', error: error instanceof Error ? error.message : 'Unknown error' });
     }
   });
 
@@ -256,7 +256,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(service);
     } catch (error) {
       console.error('Service creation error:', error);
-      res.status(400).json({ message: 'Invalid service data', error: error.message });
+      res.status(400).json({ message: 'Invalid service data', error: error instanceof Error ? error.message : 'Unknown error' });
     }
   });
 
@@ -649,7 +649,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await storage.updateUserBalance(userId, amount);
           break;
         case 'subtract':
-          const currentBalance = parseFloat(user.balance);
+          const currentBalance = parseFloat(user.balance || '0');
           if (currentBalance < amountNum) {
             return res.status(400).json({ message: 'Insufficient balance' });
           }
@@ -657,7 +657,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           finalAmount = `-${amount}`;
           break;
         case 'set':
-          const newBalance = amountNum - parseFloat(user.balance);
+          const newBalance = amountNum - parseFloat(user.balance || '0');
           await storage.updateUserBalance(userId, newBalance.toString());
           finalAmount = newBalance.toString();
           transactionType = newBalance >= 0 ? 'add' : 'subtract';
