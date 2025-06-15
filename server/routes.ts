@@ -44,14 +44,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Simple health check endpoint for Railway (no database dependency)
   app.get('/api/health', (req, res) => {
-    res.status(200).json({ 
-      status: 'healthy', 
-      timestamp: new Date().toISOString(),
-      uptime: process.uptime(),
-      environment: process.env.NODE_ENV || 'development',
-      version: '1.0.0',
-      port: process.env.PORT || '5000'
-    });
+    try {
+      res.status(200).json({ 
+        status: 'healthy', 
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime(),
+        environment: process.env.NODE_ENV || 'development',
+        version: '1.0.0',
+        port: process.env.PORT || process.env.RAILWAY_PORT || '5000',
+        service: 'silk-route-api'
+      });
+    } catch (error) {
+      console.error('Health check error:', error);
+      res.status(500).json({ 
+        status: 'unhealthy', 
+        error: 'Health check failed',
+        timestamp: new Date().toISOString()
+      });
+    }
+  });
+
+  // Root health check for Railway
+  app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
+  });
+
+  // Basic ping endpoint
+  app.get('/ping', (req, res) => {
+    res.status(200).send('pong');
   });
 
   // Detailed health check with database (separate endpoint)

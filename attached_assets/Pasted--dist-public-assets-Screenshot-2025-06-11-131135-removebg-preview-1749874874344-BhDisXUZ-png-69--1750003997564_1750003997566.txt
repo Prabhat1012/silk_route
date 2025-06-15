@@ -1,0 +1,104 @@
+../dist/public/assets/Screenshot_2025-06-11_131135-removebg-preview_1749874874344-BhDisXUZ.png   69.49 kB
+
+../dist/public/assets/index-BB5gJnkK.css                                                         83.74 kB │ gzip:  14.16 kB
+
+../dist/public/assets/index-Ch-OcnlY.js                                                         612.97 kB │ gzip: 175.49 kB
+
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+✓ built in 4.13s
+
+
+  dist/index.js  57.6kb
+
+⚡ Done in 6ms
+
+[6/7] RUN npm run build  ✔ 4s
+
+[7/7] RUN npm prune --omit=dev
+
+
+up to date, audited 410 packages in 1s
+
+
+
+55 packages are looking for funding
+
+  run `npm fund` for details
+
+
+1 low severity vulnerability
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+
+[7/7] RUN npm prune --omit=dev  ✔ 1s
+
+exporting to docker image format
+
+exporting to image
+
+importing to docker
+
+[auth] sharing credentials for production-europe-west4-drams3a.railway-registry.com
+
+[auth] sharing credentials for production-europe-west4-drams3a.railway-registry.com  ✔ 0ms
+
+importing to docker  ✔ 6s
+
+Build time: 47.05 seconds
+
+ 
+
+====================
+
+Starting Healthcheck
+
+====================
+
+
+Path: /api/health
+
+Retry window: 5m0s
+
+ 
+
+Attempt #1 failed with service unavailable. Continuing to retry for 4m59s
+
+Attempt #2 failed with service unavailable. Continuing to retry for 4m55s
+
+Attempt #3 failed with service unavailable. Continuing to retry for 4m52s
+
+Attempt #4 failed with service unavailable. Continuing to retry for 4m48s
+
+Attempt #5 failed with service unavailable. Continuing to retry for 4m39s
+
+Attempt #6 failed with service unavailable. Continuing to retry for 4m23s
+
+Attempt #7 failed with service unavailable. Continuing to retry for 3m52s
+
+Attempt #8 failed with service unavailable. Continuing to retry for 3m22s
+
+Attempt #9 failed with service unavailable. Continuing to retry for 2m51s
+
+Attempt #10 failed with service unavailable. Continuing to retry for 2m21s
+
+Attempt #11 failed with service unavailable. Continuing to retry for 1m51s
+
+Attempt #12 failed with service unavailable. Continuing to retry for 1m20s
+
+Attempt #13 failed with service unavailable. Continuing to retry for 50s
+
+Attempt #14 failed with service unavailable. Continuing to retry for 19s
+
+ 
+
+1/1 replicas never became healthy!
+
+Healthcheck failed!
