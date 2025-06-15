@@ -1,109 +1,151 @@
 # Silk Route - Social Media Service Marketplace
 
-A comprehensive social media marketing (SMM) panel built with modern web technologies. Purchase social media services like likes, followers, views, and comments across multiple platforms with integrated payment processing and admin management.
+A comprehensive social media service marketplace platform with PostgreSQL database integration, secure payment processing, and robust admin management capabilities.
 
-## Quick Start
+## Quick Start (Windows)
 
-### Instant Deployment
+### Option 1: Fully Automated Setup
+Double-click `quick-start.bat` - this will:
+- Auto-detect PostgreSQL installation
+- Prompt for database password
+- Install all dependencies
+- Create database and tables
+- Launch the application
+
+### Option 2: Step-by-Step Setup
+1. **Initial Setup**: Double-click `setup.bat`
+2. **Configure Database**: Edit `.env` file with your PostgreSQL credentials
+3. **Launch App**: Double-click `start.bat`
+
+## Quick Start (Linux/Mac)
+
+### Option 1: Automated Setup
 ```bash
-# One-click Railway deployment
-curl -sSL https://raw.githubusercontent.com/railwayapp/cli/master/install.sh | sh
-./documentation/scripts/deploy-railway.sh
-
-# Or use our automated setup
-./documentation/scripts/auto-deploy.sh
+chmod +x setup.sh start.sh
+./setup.sh
+./start.sh
 ```
 
-### Local Development
+### Option 2: Manual Setup
 ```bash
-# Complete local setup
-git clone <repository-url>
-cd silk-route
 npm install
+npm install --save-dev cross-env
+cp .env.example .env
+# Edit .env with your database credentials
 npm run db:push
 npm run dev
 ```
 
-## Key Features
+## Prerequisites
 
-### User Experience
-- Multi-platform support (Instagram, Facebook, TikTok, YouTube, Twitter)
-- Real-time order tracking with progress updates
-- Integrated wallet system with UPI payments
-- Mobile-responsive interface
-- Comprehensive support ticket system
+- **Node.js 18+** - [Download here](https://nodejs.org/)
+- **PostgreSQL** - [Download here](https://www.postgresql.org/download/)
 
-### Admin Dashboard
-- Revenue analytics and user statistics  
-- Bulk order management and status updates
-- Platform and service configuration
-- Payment settings with QR code integration
-- User management and admin controls
+## Database Setup
 
-## Tech Stack
-- **Frontend**: React 18, TypeScript, TailwindCSS, shadcn/ui
-- **Backend**: Node.js, Express, PostgreSQL, Drizzle ORM
-- **Authentication**: JWT with bcrypt password hashing
-- **Deployment**: Railway, Render, Vercel, Replit compatible
+### Windows (using psql)
+```cmd
+# Open SQL Shell (psql)
+# Press Enter for defaults, enter your password
+CREATE DATABASE silkroute;
+\q
+```
 
-## Default Admin Access
-- **URL**: `your-app-url/admin/login`
-- **Email**: admin@example.com  
-- **Password**: admin123
-- **Important**: Change credentials immediately after first login
-
-## Complete Documentation
-
-All documentation is organized in the `documentation/` folder:
-
-### Quick Access
-- **[Get Started](./documentation/GET_STARTED.md)** - 5-minute setup options
-- **[Quick Deploy](./documentation/QUICK_DEPLOY.md)** - Fast deployment guide
-- **[Complete Index](./documentation/FINAL_INDEX.md)** - All documentation files
-
-### User Guides
-- **[User Guide](./documentation/USER_GUIDE.md)** - End-user documentation
-- **[Admin Guide](./documentation/ADMIN_GUIDE.md)** - Administrator manual
-
-### Technical Documentation  
-- **[API Reference](./documentation/API.md)** - Complete API documentation
-- **[Database Schema](./documentation/DATABASE.md)** - Database structure
-- **[Developer Guide](./documentation/DEVELOPER_GUIDE.md)** - Development workflow
-
-### Deployment Options
-- **[Deployment Guide](./documentation/DEPLOYMENT_GUIDE.md)** - Production deployment
-- **[Deploy Anywhere](./documentation/DEPLOY_ANYWHERE.md)** - Universal deployment
-- **[Hindi Guide](./documentation/HINDI_DEPLOYMENT_GUIDE.md)** - Deployment guide in Hindi
-
-### Operations
-- **[Security Guide](./documentation/SECURITY.md)** - Security best practices
-- **[Troubleshooting](./documentation/TROUBLESHOOTING.md)** - Common issues
-- **[Maintenance](./documentation/MAINTENANCE.md)** - System maintenance
+### Linux/Mac
+```bash
+createdb silkroute
+# or
+psql -U postgres -c "CREATE DATABASE silkroute;"
+```
 
 ## Environment Configuration
 
+The application uses a `.env` file for configuration:
+
 ```env
-DATABASE_URL=postgresql://username:password@host:port/database
-JWT_SECRET=32-character-random-string
-NODE_ENV=production
+# Required
+DATABASE_URL=postgresql://postgres:password@localhost:5432/silkroute
+
+# Optional (with defaults)
 PORT=5000
+HOST=localhost
+NODE_ENV=development
+ADMIN_EMAIL=admin@silkroute.com
+ADMIN_PASSWORD=admin123
 ```
 
-## Production Deployment
+## Default Admin Access
 
-```bash
-# Build and start
-npm run build
-npm start
+- **URL**: http://localhost:5000
+- **Email**: admin@silkroute.com
+- **Password**: admin123
 
-# Initialize database
-npm run db:push
+## Available Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run db:push` - Push database schema changes
+- `npm run check` - Type checking
+
+## Project Structure
+
+```
+├── client/                 # Frontend React application
+├── server/                 # Backend Express application
+├── shared/                 # Shared types and schemas
+├── setup.bat              # Windows setup script
+├── start.bat              # Windows launcher
+├── setup.sh               # Linux/Mac setup script
+├── start.sh               # Linux/Mac launcher
+└── quick-start.bat        # Fully automated Windows setup
 ```
 
-## Support
+## Features
 
-- Check documentation in `documentation/` folder
-- Use platform support ticket system for user issues
-- Review troubleshooting guide for common problems
+- **Service Marketplace**: Browse and order social media services
+- **Admin Dashboard**: Manage services, orders, and users
+- **Payment Integration**: Secure payment processing
+- **Order Management**: Track order status and progress
+- **Support System**: Built-in ticket support system
+- **Multi-platform**: Support for various social media platforms
 
-Built with modern web technologies for SMM panel operators worldwide.
+## Troubleshooting
+
+### Common Issues
+
+**Database Connection Failed**
+- Ensure PostgreSQL is running
+- Check credentials in `.env` file
+- Verify database exists: `psql -U postgres -l`
+
+**Port Already in Use**
+- Change PORT in `.env` file
+- Kill existing process: `taskkill /f /im node.exe` (Windows)
+
+**Dependencies Issues**
+- Delete `node_modules` and `package-lock.json`
+- Run `npm install` again
+
+**Windows Networking Error (ENOTSUP)**
+- This is handled automatically by using `localhost` instead of `0.0.0.0`
+
+### Getting Help
+
+1. Check the logs in the terminal
+2. Verify PostgreSQL service is running
+3. Ensure `.env` file is properly configured
+4. Try the automated setup scripts
+
+## Development
+
+Built with:
+- **Frontend**: React, TypeScript, Tailwind CSS, shadcn/ui
+- **Backend**: Node.js, Express, TypeScript
+- **Database**: PostgreSQL with Drizzle ORM
+- **Authentication**: JWT with bcrypt
+- **Real-time**: WebSocket support
+
+## License
+
+MIT License
