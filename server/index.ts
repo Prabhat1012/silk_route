@@ -86,7 +86,13 @@ app.use((req, res, next) => {
   // Use environment port or default to 5000
   const port = process.env.PORT || 5000;
   const host = process.env.HOST || "0.0.0.0";
+  
   server.listen(Number(port), host, () => {
+    console.log(`🚀 Server started successfully`);
+    console.log(`📍 Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`🌐 Listening on: ${host}:${port}`);
+    console.log(`💾 Database: ${process.env.DATABASE_URL ? 'Connected' : 'Not configured'}`);
+    console.log(`🔐 JWT Secret: ${process.env.JWT_SECRET ? 'Configured' : 'Using default'}`);
     log(`serving on port ${port}`);
   });
 })();

@@ -1,9 +1,17 @@
 [phases.setup]
 nixPkgs = ["nodejs-18_x", "npm-9_x", "python3"]
-cmds = ["npm ci", "npm rebuild bcrypt --build-from-source"]
+cmds = [
+  "npm ci",
+  "npm rebuild bcrypt --build-from-source"
+]
 
 [phases.build] 
-cmds = ["npm run build"]
+cmds = [
+  "echo 'Starting build process...'",
+  "npx vite build --mode production",
+  "npx esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist --minify",
+  "echo 'Build completed successfully'"
+]
 
 [phases.start]
 cmd = "node start-production.js"
