@@ -3,19 +3,39 @@ import { execSync } from 'child_process';
 
 async function buildProject() {
   try {
+    console.log('Starting build process...');
+    console.log('Node version:', process.version);
+    console.log('Environment:', process.env.NODE_ENV);
+    
+    // Verify vite is available
+    try {
+      execSync('npx vite --version', { stdio: 'pipe' });
+      console.log('Vite dependency verified');
+    } catch (error) {
+      console.error('Vite not found in dependencies');
+      throw error;
+    }
+
     // Build frontend with optimizations
-    console.log('Building frontend...');
-    execSync('vite build --mode production', { 
+    console.log('Building frontend with Vite...');
+    execSync('npx vite build --mode production', { 
       stdio: 'inherit',
       env: { 
         ...process.env, 
         NODE_ENV: 'production',
-        VITE_API_URL: process.env.RAILWAY_STATIC_URL || ''
+        VITE_API_URL: process.env.RAILWAY_STATIC_URL || process.env.RAILWAY_PUBLIC_DOMAIN || ''
       }
     });
+    console.log('Frontend build completed');
+
+    // Verify frontend build output
+    const fs = await import('fs');
+    if (!fs.existsSync('dist/client')) {
+      throw new Error('Frontend build output not found');
+    }
 
     // Build backend
-    console.log('Building backend...');
+    console.log('Building backend with ESBuild...');
     await build({
       entryPoints: ['server/index.ts'],
       bundle: true,
@@ -28,7 +48,9 @@ async function buildProject() {
         'lightningcss',
         'bufferutil',
         'utf-8-validate',
-        'fsevents'
+        'fsevents',
+        '@replit/vite-plugin-cartographer',
+        '@replit/vite-plugin-runtime-error-modal'
       ],
       packages: 'external',
       banner: {
@@ -36,12 +58,26 @@ async function buildProject() {
       },
       minify: true,
       sourcemap: false,
-      treeShaking: true
+      treeShaking: true,
+      logLevel: 'info'
     });
+    console.log('Backend build completed');
+
+    // Verify backend build output
+    if (!fs.existsSync('dist/index.js')) {
+      throw new Error('Backend build output not found');
+    }
 
     console.log('Build completed successfully!');
+    console.log('Output files:');
+    console.log('- Frontend: dist/client/');
+    console.log('- Backend: dist/index.js');
+    
   } catch (error) {
-    console.error('Build failed:', error);
+    console.error('Build failed with error:', error.message);
+    if (error.stack) {
+      console.error('Stack trace:', error.stack);
+    }
     process.exit(1);
   }
 }

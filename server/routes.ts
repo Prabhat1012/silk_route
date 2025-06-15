@@ -42,14 +42,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Initialize default data
   await initializeDefaultData();
 
-  // Health check endpoint
-  app.get('/api/health', (req, res) => {
-    res.status(200).json({ 
-      status: 'healthy', 
-      timestamp: new Date().toISOString(),
-      uptime: process.uptime(),
-      environment: process.env.NODE_ENV || 'development'
-    });
+  // Health check endpoint for Railway
+  app.get('/api/health', async (req, res) => {
+    try {
+      // Test database connection
+      await storage.getPaymentSettings();
+      
+      res.status(200).json({ 
+        status: 'healthy', 
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime(),
+        environment: process.env.NODE_ENV || 'development',
+        database: 'connected',
+        version: '1.0.0'
+      });
+    } catch (error) {
+      console.error('Health check failed:', error);
+      res.status(503).json({ 
+        status: 'unhealthy', 
+        timestamp: new Date().toISOString(),
+        error: 'Database connection failed'
+      });
+    }
   });
 
   // Auth routes

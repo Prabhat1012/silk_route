@@ -6,9 +6,19 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Enhanced logging middleware for Railway
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
+  const method = req.method;
+  const userAgent = req.headers['user-agent'] || 'unknown';
+  const ip = req.ip || req.connection.remoteAddress || 'unknown';
+  
+  // Log incoming requests
+  if (path.startsWith('/api')) {
+    console.log(`[${new Date().toISOString()}] ${method} ${path} - ${ip} - ${userAgent}`);
+  }
+
   let capturedJsonResponse: Record<string, any> | undefined = undefined;
 
   const originalResJson = res.json;
@@ -20,13 +30,17 @@ app.use((req, res, next) => {
   res.on("finish", () => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
+      let logLine = `[${new Date().toISOString()}] ${method} ${path} ${res.statusCode} in ${duration}ms`;
+      
+      // Add response data for errors or important endpoints
+      if (res.statusCode >= 400 || path === '/api/health') {
+        if (capturedJsonResponse) {
+          logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
+        }
       }
 
-      if (logLine.length > 80) {
-        logLine = logLine.slice(0, 79) + "…";
+      if (logLine.length > 200) {
+        logLine = logLine.slice(0, 199) + "…";
       }
 
       log(logLine);
@@ -39,12 +53,25 @@ app.use((req, res, next) => {
 (async () => {
   const server = await registerRoutes(app);
 
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+  app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
 
-    res.status(status).json({ message });
-    throw err;
+    // Log error details for Railway logs
+    console.error(`Error ${status} on ${req.method} ${req.path}:`, {
+      message: err.message,
+      stack: err.stack,
+      body: req.body,
+      query: req.query,
+      headers: req.headers['user-agent']
+    });
+
+    res.status(status).json({ 
+      message,
+      path: req.path,
+      method: req.method,
+      timestamp: new Date().toISOString()
+    });
   });
 
   // importantly only setup vite in development and after
