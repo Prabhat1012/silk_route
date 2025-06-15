@@ -15,6 +15,12 @@ if (!process.env.JWT_SECRET) {
   process.env.JWT_SECRET = 'railway-default-secret-' + Math.random().toString(36).substring(2, 15);
 }
 
+// Force Railway environment detection
+if (process.env.RAILWAY_ENVIRONMENT_NAME || process.env.RAILWAY_PROJECT_ID) {
+  process.env.RAILWAY_ENVIRONMENT = 'true';
+  console.log('Railway environment detected and configured');
+}
+
 console.log('Environment validation passed');
 console.log('Node Environment:', process.env.NODE_ENV);
 console.log('Database URL configured:', process.env.DATABASE_URL ? 'Yes' : 'No');
