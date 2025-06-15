@@ -19,14 +19,29 @@ console.log('Environment validation passed');
 console.log('Node Environment:', process.env.NODE_ENV);
 console.log('Database URL configured:', process.env.DATABASE_URL ? 'Yes' : 'No');
 
+// Set production environment
+process.env.NODE_ENV = 'production';
+
+// Railway-specific configuration
+if (process.env.RAILWAY_ENVIRONMENT) {
+  console.log('Railway environment detected');
+  console.log('Railway Port:', process.env.RAILWAY_PORT || 'not set');
+  console.log('Port:', process.env.PORT || 'not set');
+}
+
 // Skip database migration on Railway (causes issues with build environment)
 console.log('Skipping database migration in production startup...');
 
 // Start the production server
 console.log('Starting production server...');
+console.log('Current working directory:', process.cwd());
+console.log('Available files:', require('fs').readdirSync('./dist').join(', '));
+
 try {
   await import('./dist/index.js');
+  console.log('Production server started successfully');
 } catch (error) {
   console.error('Failed to start production server:', error);
+  console.error('Error stack:', error.stack);
   process.exit(1);
 }

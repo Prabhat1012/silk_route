@@ -39,8 +39,29 @@ const requireAdmin = (req: any, res: any, next: any) => {
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Initialize default data
-  await initializeDefaultData();
+  // For Railway: Start server first, then initialize data in background
+  let isInitialized = false;
+  
+  // Background initialization for Railway deployment
+  const initializeInBackground = async () => {
+    try {
+      await initializeDefaultData();
+      isInitialized = true;
+      console.log('Default data initialization completed');
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.warn('Default data initialization failed:', errorMessage);
+      // Retry in 30 seconds for Railway
+      setTimeout(initializeInBackground, 30000);
+    }
+  };
+
+  // Start initialization in background for Railway
+  if (process.env.NODE_ENV === 'production' || process.env.RAILWAY_ENVIRONMENT) {
+    setTimeout(initializeInBackground, 1000);
+  } else {
+    await initializeInBackground();
+  }
 
   // Simple health check endpoint for Railway (no database dependency)
   app.get('/api/health', (req, res) => {
@@ -52,13 +73,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         environment: process.env.NODE_ENV || 'development',
         version: '1.0.0',
         port: process.env.PORT || process.env.RAILWAY_PORT || '5000',
-        service: 'silk-route-api'
+        service: 'silk-route-api',
+        initialized: isInitialized,
+        database: process.env.DATABASE_URL ? 'configured' : 'not configured'
       });
     } catch (error) {
       console.error('Health check error:', error);
       res.status(500).json({ 
         status: 'unhealthy', 
-        error: 'Health check failed',
+        error: error instanceof Error ? error.message : 'Health check failed',
         timestamp: new Date().toISOString()
       });
     }
