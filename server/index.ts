@@ -83,7 +83,8 @@ app.use((req, res, next) => {
     try {
       serveStatic(app);
     } catch (error) {
-      console.warn('Static file serving failed, continuing without frontend:', error.message);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.warn('Static file serving failed, continuing without frontend:', errorMessage);
       // Add a fallback route for when static files aren't available
       app.get('*', (req, res) => {
         if (req.path.startsWith('/api/')) {
