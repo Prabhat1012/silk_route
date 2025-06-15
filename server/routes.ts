@@ -42,12 +42,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Initialize default data
   await initializeDefaultData();
 
-  // Health check endpoint for Railway
-  app.get('/api/health', async (req, res) => {
+  // Simple health check endpoint for Railway (no database dependency)
+  app.get('/api/health', (req, res) => {
+    res.status(200).json({ 
+      status: 'healthy', 
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+      environment: process.env.NODE_ENV || 'development',
+      version: '1.0.0',
+      port: process.env.PORT || '5000'
+    });
+  });
+
+  // Detailed health check with database (separate endpoint)
+  app.get('/api/health/detailed', async (req, res) => {
     try {
-      // Test database connection
       await storage.getPaymentSettings();
-      
       res.status(200).json({ 
         status: 'healthy', 
         timestamp: new Date().toISOString(),
@@ -57,7 +67,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         version: '1.0.0'
       });
     } catch (error) {
-      console.error('Health check failed:', error);
+      console.error('Detailed health check failed:', error);
       res.status(503).json({ 
         status: 'unhealthy', 
         timestamp: new Date().toISOString(),

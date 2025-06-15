@@ -19,15 +19,8 @@ console.log('Environment validation passed');
 console.log('Node Environment:', process.env.NODE_ENV);
 console.log('Database URL configured:', process.env.DATABASE_URL ? 'Yes' : 'No');
 
-// Run database migration if needed
-try {
-  console.log('Running database migration...');
-  execSync('npm run db:push', { stdio: 'inherit' });
-  console.log('Database migration completed successfully!');
-} catch (error) {
-  console.error('Database migration failed:', error);
-  console.log('Continuing startup - database may already be configured');
-}
+// Skip database migration on Railway (causes issues with build environment)
+console.log('Skipping database migration in production startup...');
 
 // Start the production server
 console.log('Starting production server...');

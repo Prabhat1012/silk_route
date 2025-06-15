@@ -28,10 +28,20 @@ async function buildProject() {
     });
     console.log('Frontend build completed');
 
-    // Verify frontend build output
+    // Verify and copy frontend build output to expected location
     const fs = await import('fs');
-    if (!fs.existsSync('dist/client')) {
-      throw new Error('Frontend build output not found');
+    const path = await import('path');
+    
+    if (fs.existsSync('dist/public')) {
+      // Copy from dist/public to server/public for Railway compatibility
+      execSync('mkdir -p server/public && cp -r dist/public/* server/public/', { stdio: 'inherit' });
+      console.log('Frontend build copied to server/public for Railway compatibility');
+    } else if (fs.existsSync('dist/client')) {
+      // Copy from dist/client to server/public
+      execSync('mkdir -p server/public && cp -r dist/client/* server/public/', { stdio: 'inherit' });
+      console.log('Frontend build copied from dist/client to server/public');
+    } else {
+      throw new Error('Frontend build output not found in dist/public or dist/client');
     }
 
     // Build backend

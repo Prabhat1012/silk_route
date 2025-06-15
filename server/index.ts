@@ -80,12 +80,26 @@ app.use((req, res, next) => {
   if (app.get("env") === "development") {
     await setupVite(app, server);
   } else {
-    serveStatic(app);
+    try {
+      serveStatic(app);
+    } catch (error) {
+      console.warn('Static file serving failed, continuing without frontend:', error.message);
+      // Add a fallback route for when static files aren't available
+      app.get('*', (req, res) => {
+        if (req.path.startsWith('/api/')) {
+          return res.status(404).json({ error: 'API endpoint not found' });
+        }
+        res.status(503).json({ 
+          error: 'Frontend not available', 
+          message: 'Server is running but frontend build is missing' 
+        });
+      });
+    }
   }
 
-  // Use environment port or default to 5000
-  const port = process.env.PORT || 5000;
-  const host = process.env.HOST || "0.0.0.0";
+  // Use Railway's PORT environment variable or default to 5000
+  const port = process.env.PORT || process.env.RAILWAY_PORT || 5000;
+  const host = "0.0.0.0"; // Railway requires binding to 0.0.0.0
   
   server.listen(Number(port), host, () => {
     console.log(`🚀 Server started successfully`);
