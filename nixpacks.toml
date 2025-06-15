@@ -1,12 +1,13 @@
 [phases.setup]
-nixPkgs = ["nodejs-18_x", "npm-9_x"]
-cmds = ["npm ci"]
+nixPkgs = ["nodejs-18_x", "npm-9_x", "python3"]
+cmds = ["npm ci", "npm rebuild bcrypt --build-from-source"]
 
-[phases.build]
-cmds = ["node build.js"]
+[phases.build] 
+cmds = ["NODE_ENV=production node build.js"]
 
 [phases.start]
-cmd = "npm run start"
+cmd = "node start-production.js"
 
 [variables]
 NODE_ENV = "production"
+NPM_CONFIG_PRODUCTION = "false"
