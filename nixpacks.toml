@@ -1,0 +1,9 @@
+[phases.build]
+nixPkgs = ["nodejs-18_x", "npm-9_x"]
+cmds = ["npm ci", "node build.js"]
+
+[phases.start]
+cmd = "npm run start"
+
+[variables]
+NODE_ENV = "production"

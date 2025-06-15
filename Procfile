@@ -1,2 +1,1 @@
-web: npm run start
-release: npm run db:push
+web: node build.js && npm run start
