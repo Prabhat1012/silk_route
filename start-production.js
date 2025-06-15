@@ -41,7 +41,13 @@ console.log('Skipping database migration in production startup...');
 // Start the production server
 console.log('Starting production server...');
 console.log('Current working directory:', process.cwd());
-console.log('Available files:', require('fs').readdirSync('./dist').join(', '));
+
+import { readdirSync } from 'fs';
+try {
+  console.log('Available files:', readdirSync('./dist').join(', '));
+} catch (error) {
+  console.log('Could not list dist files:', error.message);
+}
 
 try {
   await import('./dist/index.js');
