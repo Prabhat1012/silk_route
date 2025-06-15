@@ -1,0 +1,105 @@
+You reached the start of the range → Jun 15, 2025 7:11 PM
+
+[internal] load metadata for docker.io/library/node:18-alpine  ✔ 317ms
+
+[internal] load .dockerignore
+
+[internal] load .dockerignore  ✔ 0ms
+
+[internal] load .dockerignore
+
+[internal] load .dockerignore  ✔ 11ms
+
+[6/6] RUN npm run build
+
+[5/6] COPY . .
+
+[4/6] RUN npm ci --only=production
+
+[3/6] COPY package*.json ./
+
+[internal] load build context
+
+[2/6] WORKDIR /app
+
+[1/6] FROM docker.io/library/node:18-alpine@sha256:8d6421d663b4c28fd3ebc498332f249011d118945588d0a35cb9bc4b8ca09d9e
+
+[1/6] FROM docker.io/library/node:18-alpine@sha256:8d6421d663b4c28fd3ebc498332f249011d118945588d0a35cb9bc4b8ca09d9e
+
+[internal] load build context
+
+[internal] load build context  ✔ 0ms
+
+[1/6] FROM docker.io/library/node:18-alpine@sha256:8d6421d663b4c28fd3ebc498332f249011d118945588d0a35cb9bc4b8ca09d9e  ✔ 6ms
+
+[2/6] WORKDIR /app  ✔ 0ms – CACHED
+
+[internal] load build context
+
+[internal] load build context  ✔ 40ms
+
+[3/6] COPY package*.json ./
+
+[3/6] COPY package*.json ./  ✔ 22ms
+
+[4/6] RUN npm ci --only=production
+
+npm warn config only Use `--omit=dev` to omit dev dependencies from the install.
+
+
+added 409 packages, and audited 410 packages in 9s
+
+
+55 packages are looking for funding
+  run `npm fund` for details
+
+
+1 low severity vulnerability
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 11.4.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.4.2
+npm notice To update run: npm install -g npm@11.4.2
+npm notice
+
+[4/6] RUN npm ci --only=production  ✔ 9s
+
+[5/6] COPY . .
+
+[5/6] COPY . .  ✔ 232ms
+
+[6/6] RUN npm run build
+
+
+> rest-express@1.0.0 build
+> vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist
+
+
+sh: vite: not found
+
+✕ [6/6] RUN npm run build 
+process "/bin/sh -c npm run build" did not complete successfully: exit code: 127
+ 
+
+Dockerfile:17
+
+-------------------
+
+15 |
+
+16 |     # Build the application
+
+17 | >>> RUN npm run build
+
+18 |
+
+19 |     # Expose port
+
+-------------------
+
+ERROR: failed to solve: process "/bin/sh -c npm run build" did not complete successfully: exit code: 127
