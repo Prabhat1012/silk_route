@@ -118,7 +118,6 @@ export default function Landing() {
           </div>
         </div>
       </nav>
-
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-blue-50 via-purple-50 to-red-50 py-16 lg:py-24 overflow-hidden">
         {/* Background decorations */}
@@ -130,9 +129,7 @@ export default function Landing() {
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="text-center">
-            <Badge className="mb-6 bg-gradient-to-r from-silk-blue to-silk-purple text-white px-4 py-2 animate-scale-in">
-              🚀 India's #1 SMM Panel
-            </Badge>
+            <Badge className="mb-6 bg-gradient-to-r from-silk-blue to-silk-purple text-white px-4 py-2 animate-scale-in">🚀 India's #1 Grow Panel</Badge>
             <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight animate-slide-up">
               Boost Your 
               <span className="bg-gradient-to-r from-silk-blue to-silk-purple bg-clip-text text-transparent animate-pulse-subtle">
@@ -193,7 +190,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
       {/* Features Section */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -267,7 +263,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
       {/* Testimonials Section */}
       <section className="py-20 bg-gradient-to-br from-gray-50 to-blue-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -309,9 +304,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
-
-
       {/* Platforms Section */}
       <section className="py-20 bg-gradient-to-br from-gray-50 to-purple-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -343,7 +335,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
       {/* CTA Section */}
       <section className="py-24 bg-gradient-to-r from-silk-blue via-silk-purple to-silk-red relative overflow-hidden">
         {/* Background Pattern */}
@@ -395,7 +386,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
       {/* Footer */}
       <footer className="bg-white border-t border-gray-200 py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -456,7 +446,6 @@ export default function Landing() {
           </div>
         </div>
       </footer>
-
       {/* FontAwesome for icons */}
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     </div>
