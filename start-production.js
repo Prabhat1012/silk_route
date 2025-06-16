@@ -50,10 +50,25 @@ try {
 }
 
 try {
-  await import('./dist/index.js');
+  // First build the production version
+  console.log('Building production server...');
+  await import('./build-production.js');
+  
+  // Then start the production server
+  console.log('Starting production server...');
+  await import('./dist/server.js');
   console.log('Production server started successfully');
 } catch (error) {
   console.error('Failed to start production server:', error);
   console.error('Error stack:', error.stack);
-  process.exit(1);
+  
+  // Fallback: try direct production server
+  try {
+    console.log('Attempting direct server startup...');
+    const { execSync } = await import('child_process');
+    execSync('npx tsx server/production.ts', { stdio: 'inherit' });
+  } catch (fallbackError) {
+    console.error('All startup methods failed:', fallbackError);
+    process.exit(1);
+  }
 }

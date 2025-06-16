@@ -1,13 +1,14 @@
 [phases.setup]
-nixPkgs = ['nodejs-20', 'npm-9_x']
+nixPkgs = ['nodejs-18_x', 'npm-9_x']
 
 [phases.install]
-cmds = ['npm ci']
+cmds = [
+  'npm ci'
+]
 
 [phases.build]
 cmds = [
-  'npm run build',
-  'ls -la dist/'
+  'npm run build'
 ]
 
 [start]
@@ -15,3 +16,4 @@ cmd = 'node start-production.js'
 
 [variables]
 NODE_ENV = 'production'
+NPM_CONFIG_PRODUCTION = 'false'
