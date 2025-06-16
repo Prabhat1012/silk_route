@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { createServer } from "net";
 
 const app = express();
 app.use(express.json());
@@ -98,8 +99,29 @@ app.use((req, res, next) => {
     }
   }
 
-  // Use Railway's PORT environment variable or default to 5000
-  const port = process.env.PORT || process.env.RAILWAY_PORT || 5000;
+  // Function to find available port
+  const findAvailablePort = async (startPort: number): Promise<number> => {
+    return new Promise((resolve, reject) => {
+      const testServer = createServer();
+      testServer.listen(startPort, '0.0.0.0', () => {
+        const port = testServer.address()?.port;
+        testServer.close(() => {
+          resolve(port);
+        });
+      });
+      testServer.on('error', (err: any) => {
+        if (err.code === 'EADDRINUSE') {
+          findAvailablePort(startPort + 1).then(resolve).catch(reject);
+        } else {
+          reject(err);
+        }
+      });
+    });
+  };
+
+  // Use Railway's PORT environment variable or find available port starting from 5000
+  const preferredPort = process.env.PORT || process.env.RAILWAY_PORT || 5000;
+  const port = process.env.PORT || process.env.RAILWAY_PORT || await findAvailablePort(5000);
   const host = "0.0.0.0"; // Railway requires binding to 0.0.0.0
   
   server.listen(Number(port), host, () => {
@@ -109,5 +131,13 @@ app.use((req, res, next) => {
     console.log(`💾 Database: ${process.env.DATABASE_URL ? 'Connected' : 'Not configured'}`);
     console.log(`🔐 JWT Secret: ${process.env.JWT_SECRET ? 'Configured' : 'Using default'}`);
     log(`serving on port ${port}`);
+  }).on('error', (err: any) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`Port ${port} is already in use. Please stop other processes or use a different port.`);
+      process.exit(1);
+    } else {
+      console.error('Server failed to start:', err);
+      process.exit(1);
+    }
   });
 })();
