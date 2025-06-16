@@ -1,0 +1,109 @@
+[Region: europe-west4]
+
+=========================
+
+Using Detected Dockerfile
+
+=========================
+
+
+context: 50j1-B5XZ
+
+[internal] load build definition from Dockerfile
+
+[internal] load build definition from Dockerfile  ✔ 0ms
+
+[internal] load build definition from Dockerfile
+
+[internal] load build definition from Dockerfile  ✔ 10ms
+
+[internal] load metadata for docker.io/library/node:18-alpine
+
+[internal] load metadata for docker.io/library/node:18-alpine  ✔ 318ms
+
+[internal] load .dockerignore
+
+[internal] load .dockerignore  ✔ 0ms
+
+[internal] load .dockerignore
+
+[internal] load .dockerignore  ✔ 9ms
+
+[7/7] RUN npm prune --omit=dev
+
+[6/7] RUN npm run build
+
+[5/7] COPY . .
+
+[4/7] RUN npm ci
+
+[3/7] COPY package*.json ./
+
+[internal] load build context
+
+[2/7] WORKDIR /app
+
+[1/7] FROM docker.io/library/node:18-alpine@sha256:8d6421d663b4c28fd3ebc498332f249011d118945588d0a35cb9bc4b8ca09d9e
+
+[1/7] FROM docker.io/library/node:18-alpine@sha256:8d6421d663b4c28fd3ebc498332f249011d118945588d0a35cb9bc4b8ca09d9e
+
+[internal] load build context  ✔ 0ms
+
+[1/7] FROM docker.io/library/node:18-alpine@sha256:8d6421d663b4c28fd3ebc498332f249011d118945588d0a35cb9bc4b8ca09d9e  ✔ 6ms
+
+[internal] load build context
+
+[internal] load build context  ✔ 40ms
+
+[2/7] WORKDIR /app  ✔ 0ms – CACHED
+
+[3/7] COPY package*.json ./  ✔ 0ms – CACHED
+
+[4/7] RUN npm ci  ✔ 0ms – CACHED
+
+[5/7] COPY . .  ✔ 0ms – CACHED
+
+[6/7] RUN npm run build  ✔ 0ms – CACHED
+
+[7/7] RUN npm prune --omit=dev  ✔ 0ms – CACHED
+
+exporting to docker image format
+
+[auth] sharing credentials for production-europe-west4-drams3a.railway-registry.com
+
+[auth] sharing credentials for production-europe-west4-drams3a.railway-registry.com  ✔ 0ms
+
+importing to docker
+
+importing to docker  ✔ 6s
+
+Build time: 8.55 seconds
+
+ 
+
+====================
+
+Starting Healthcheck
+
+====================
+
+
+Path: /api/health
+
+Retry window: 30s
+
+ 
+
+Attempt #1 failed with service unavailable. Continuing to retry for 24s
+
+Attempt #2 failed with service unavailable. Continuing to retry for 23s
+
+Attempt #3 failed with service unavailable. Continuing to retry for 10s
+
+Attempt #4 failed with service unavailable. Continuing to retry for 6s
+
+ 
+
+1/1 replicas never became healthy!
+
+Healthcheck failed!
