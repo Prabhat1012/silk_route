@@ -1,0 +1,111 @@
+npm warn exec The following package was not found and will be installed: tsx@4.20.3
+
+🚀 Server started successfully
+
+📍 Environment: production
+
+🌐 Listening on: 0.0.0.0:8080
+
+💾 Database: Connected
+
+🔐 JWT Secret: Configured
+
+[2025-06-16T09:19:19.721Z] GET /api/health - 100.64.0.2
+
+[2025-06-16T09:19:19.726Z] GET /api/health 200 in 5ms :: {"status":"healthy","timestamp":"2025-06-16T09:19:19.721Z","uptime":0.892943736,"environment":"production","version":"1.0.0","port":"8080","se…
+
+Failed to initialize default data: error: relation "users" does not exist
+
+    at /app/node_modules/pg-pool/index.js:45:11
+
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+    at <anonymous> (/app/node_modules/src/node-postgres/session.ts:104:19)
+
+    at DatabaseStorage.getUserByEmail (/app/server/storage.ts:114:20)
+
+    at initializeDefaultData (/app/server/routes.ts:1061:23)
+
+    at Timeout.initializeInBackground (/app/server/routes.ts:48:7) {
+
+  length: 105,
+
+  severity: 'ERROR',
+
+  code: '42P01',
+
+  detail: undefined,
+
+  hint: undefined,
+
+  position: '117',
+
+  internalPosition: undefined,
+
+  internalQuery: undefined,
+
+  where: undefined,
+
+  schema: undefined,
+
+  table: undefined,
+
+  column: undefined,
+
+  dataType: undefined,
+
+  constraint: undefined,
+
+  file: 'parse_relation.c',
+
+  line: '1449',
+
+  routine: 'parserOpenTable'
+
+}
+
+Default data initialization completed
+
+JWT_SECRET not set, generating a default one (not recommended for production)
+
+Railway environment detected and configured
+
+Environment validation passed
+
+Node Environment: production
+
+Database URL configured: Yes
+
+Railway environment detected
+
+Railway Port: not set
+
+Port: 8080
+
+Skipping database migration in production startup...
+
+Starting production server...
+
+Current working directory: /app
+
+Available files: index.js, public
+
+Building production server...
+
+Failed to start production server: Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'esbuild' imported from /app/build-production.js
+
+    at new NodeError (node:internal/errors:405:5)
+
+    at packageResolve (node:internal/modules/esm/resolve:916:9)
+
+    at moduleResolve (node:internal/modules/esm/resolve:973:20)
+
+    at defaultResolve (node:internal/modules/esm/resolve:1206:11)
+
+    at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:404:12)
+
+    at ModuleLoader.resolve (node:internal/modules/esm/loader:373:25)
+
+    at ModuleLoader.getModuleJob (node:internal/modules/esm/loader:250:38)
+
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/module_job:76:39)
