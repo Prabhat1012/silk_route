@@ -947,10 +947,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Support ticket request:', req.body);
       console.log('User:', req.user);
       
-      // Parse orderId properly
+      // Parse orderId properly and validate if exists
       const requestData = { ...req.body };
       if (requestData.orderId && requestData.orderId !== '') {
-        requestData.orderId = parseInt(requestData.orderId);
+        const orderIdNum = parseInt(requestData.orderId);
+        
+        // Check if order exists and belongs to user
+        const order = await storage.getOrderById(orderIdNum);
+        if (!order || order.userId !== req.user.id) {
+          return res.status(400).json({ 
+            message: 'Invalid order ID. Please enter a valid order ID from your order history.' 
+          });
+        }
+        
+        requestData.orderId = orderIdNum;
       } else {
         delete requestData.orderId; // Remove empty orderId
       }

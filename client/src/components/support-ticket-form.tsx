@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { MessageCircle, Upload, X } from "lucide-react";
+import { MessageCircle, Upload, X, Info } from "lucide-react";
 
 const supportTicketSchema = z.object({
   category: z.string().min(1, "Please select a category"),
@@ -36,6 +36,11 @@ export default function SupportTicketForm() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
+
+  // Fetch user's recent orders to help with Order ID selection
+  const { data: orders = [] } = useQuery({
+    queryKey: ['/api/orders'],
+  });
 
   const form = useForm<SupportTicketFormData>({
     resolver: zodResolver(supportTicketSchema),
@@ -168,6 +173,21 @@ export default function SupportTicketForm() {
                       {...field} 
                     />
                   </FormControl>
+                  {(orders as any[]).length > 0 && (
+                    <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-md">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Info className="h-4 w-4 text-blue-500" />
+                        <span className="text-sm font-medium text-blue-700">Your Recent Orders:</span>
+                      </div>
+                      <div className="space-y-1">
+                        {(orders as any[]).slice(0, 5).map((order: any) => (
+                          <div key={order.id} className="text-xs text-blue-600">
+                            Order #{order.id} - {order.service?.name || 'Service'} - {order.status}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
