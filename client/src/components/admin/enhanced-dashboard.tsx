@@ -169,6 +169,7 @@ export default function EnhancedDashboard() {
       });
       setCategoryFormData({ platformId: '', name: '', description: '' });
       queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
+      queryClient.refetchQueries({ queryKey: ['/api/service-categories'] });
     },
     onError: (error: any) => {
       toast({
@@ -200,6 +201,7 @@ export default function EnhancedDashboard() {
         isInstantStart: false
       });
       queryClient.invalidateQueries({ queryKey: ['/api/services'] });
+      queryClient.refetchQueries({ queryKey: ['/api/services'] });
     },
     onError: (error: any) => {
       toast({
@@ -525,7 +527,7 @@ export default function EnhancedDashboard() {
                         <h4 className="font-medium">{category.name}</h4>
                         <p className="text-sm text-muted-foreground">{category.description}</p>
                         <p className="text-xs text-muted-foreground">
-                          Platform: {platforms.find((p: any) => p.id === category.platformId)?.name}
+                          Platform: {(platforms as any[]).find((p: any) => p.id === category.platformId)?.name}
                         </p>
                       </div>
                       <div className="flex gap-2">
@@ -713,7 +715,9 @@ export default function EnhancedDashboard() {
                           onClick={() => {
                             if (confirm('Are you sure you want to delete this service?')) {
                               apiRequest('DELETE', `/api/admin/services/${service.id}`).then(() => {
+                                // Force immediate refresh of services data
                                 queryClient.invalidateQueries({ queryKey: ['/api/services'] });
+                                queryClient.refetchQueries({ queryKey: ['/api/services'] });
                                 toast({ title: "Service deleted successfully" });
                               }).catch((error) => {
                                 toast({
