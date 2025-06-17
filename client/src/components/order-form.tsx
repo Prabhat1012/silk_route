@@ -412,7 +412,7 @@ export default function OrderForm() {
                                 </div>
                                 <div className="text-right">
                                   <div className="text-xs text-gray-500">
-                                    {(form.watch('quantity') || 0).toLocaleString()} × {formatCurrency(parseFloat((selectedService as any).pricePerThousand || "0"))} per 1000
+                                    {(form.watch('quantity') || 0).toLocaleString()} × {formatCurrency(parseFloat(serviceWithDefaults?.pricePerThousand || "0"))} per 1000
                                   </div>
                                   <div className="text-sm font-medium text-gray-700">
                                     Total: {formatCurrency(totalCharge)}
