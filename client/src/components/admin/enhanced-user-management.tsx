@@ -42,12 +42,25 @@ export default function EnhancedUserManagement() {
   const [description, setDescription] = useState('');
   const [showTransactionDialog, setShowTransactionDialog] = useState(false);
 
-  const { data: users = [], isLoading } = useQuery({
+  const { data: users = [], isLoading } = useQuery<User[]>({
     queryKey: ['/api/admin/users'],
   });
 
-  const { data: userTransactions = [] } = useQuery({
+  const { data: userTransactions = [] } = useQuery<Transaction[]>({
     queryKey: ['/api/admin/user-transactions', selectedUser?.id],
+    queryFn: async () => {
+      if (!selectedUser?.id) return [];
+      const response = await fetch(`/api/admin/user-transactions/${selectedUser.id}`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
+        },
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        throw new Error('Failed to fetch user transactions');
+      }
+      return response.json();
+    },
     enabled: !!selectedUser?.id,
   });
 
@@ -70,8 +83,8 @@ export default function EnhancedUserManagement() {
         description: "User balance has been updated.",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/user-transactions', selectedUser?.id] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/user-transactions'] });
-      setShowTransactionDialog(false);
       setAmount('');
       setDescription('');
     },
