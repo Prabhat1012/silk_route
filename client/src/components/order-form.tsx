@@ -13,7 +13,7 @@ import { apiRequest } from '@/lib/queryClient';
 import { formatCurrency, calculateOrderTotal } from '@/lib/utils';
 import { BoltIcon } from '@/components/ui/icons';
 import { useAuth } from '@/hooks/useAuth';
-import AddFunds from '@/components/add-funds';
+import Wallet from '@/components/wallet';
 
 const orderSchema = z.object({
   serviceId: z.number().min(1, 'Please select a service'),

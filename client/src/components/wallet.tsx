@@ -1,0 +1,504 @@
+import React, { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
+import { formatCurrency } from '@/lib/utils';
+import { QRCodeIcon } from '@/components/ui/icons';
+import { CheckCircle, Clock, XCircle, Copy, RefreshCw, History, Plus, Minus, CreditCard } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+
+const addFundsSchema = z.object({
+  amount: z.number().min(10, 'Minimum amount is ₹10').max(100000, 'Maximum amount is ₹1,00,000'),
+  referenceNumber: z.string().min(5, 'Please enter a valid reference number').max(50, 'Reference number too long'),
+});
+
+type AddFundsFormData = z.infer<typeof addFundsSchema>;
+
+interface Transaction {
+  id: number;
+  userId: number;
+  amount: string;
+  type: string;
+  description: string;
+  createdAt: string;
+}
+
+export default function Wallet() {
+  const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  const form = useForm<AddFundsFormData>({
+    resolver: zodResolver(addFundsSchema),
+    defaultValues: {
+      amount: 0,
+      referenceNumber: '',
+    },
+  });
+
+  // Fetch payment settings
+  const { data: paymentSettings } = useQuery({
+    queryKey: ['/api/payment-settings'],
+  });
+
+  // Fetch user's fund requests
+  const { data: userFundRequests = [], refetch: refetchFundRequests } = useQuery({
+    queryKey: ['/api/funds/requests', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      const response = await fetch(`/api/funds/requests`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
+        },
+      });
+      if (!response.ok) throw new Error('Failed to fetch fund requests');
+      return response.json();
+    },
+    enabled: !!user?.id,
+  });
+
+  // Fetch user's transaction history
+  const { data: userTransactions = [], refetch: refetchTransactions } = useQuery<Transaction[]>({
+    queryKey: ['/api/funds/transactions', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      const response = await fetch(`/api/funds/transactions`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
+        },
+      });
+      if (!response.ok) throw new Error('Failed to fetch transactions');
+      return response.json();
+    },
+    enabled: !!user?.id,
+  });
+
+  // Fund request mutation
+  const fundRequestMutation = useMutation({
+    mutationFn: async (data: AddFundsFormData) => {
+      await apiRequest('POST', '/api/funds/request', {
+        amount: data.amount.toString(),
+        referenceNumber: data.referenceNumber
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/funds/requests'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      refetchFundRequests();
+      toast({
+        title: "Fund request submitted!",
+        description: "Your request is under review. You will be notified once it's approved.",
+      });
+      form.reset();
+      setSelectedAmount(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to submit request",
+        description: error.message || "Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const quickAmounts = [500, 1000, 2000, 5000, 10000, 20000];
+
+  const handleQuickAmountSelect = (amount: number) => {
+    setSelectedAmount(amount);
+    form.setValue('amount', amount);
+  };
+
+  const getTransactionIcon = (type: string) => {
+    switch (type) {
+      case 'add':
+        return <Plus className="w-4 h-4 text-green-600" />;
+      case 'subtract':
+        return <Minus className="w-4 h-4 text-red-600" />;
+      case 'refund':
+        return <RefreshCw className="w-4 h-4 text-blue-600" />;
+      default:
+        return <CreditCard className="w-4 h-4 text-gray-600" />;
+    }
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copied to clipboard",
+      description: `${text} has been copied to your clipboard`,
+    });
+  };
+
+  const getStatusBadge = (status: string) => {
+    const statusConfig = {
+      pending: { color: 'bg-yellow-100 text-yellow-800', icon: Clock, text: 'Pending' },
+      approved: { color: 'bg-green-100 text-green-800', icon: CheckCircle, text: 'Approved' },
+      rejected: { color: 'bg-red-100 text-red-800', icon: XCircle, text: 'Rejected' },
+    };
+    const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending;
+    const Icon = config.icon;
+    return (
+      <Badge className={`flex items-center gap-1 ${config.color}`}>
+        <Icon className="w-3 h-3" />
+        {config.text}
+      </Badge>
+    );
+  };
+
+  const onSubmit = async (data: AddFundsFormData) => {
+    await fundRequestMutation.mutateAsync(data);
+  };
+
+  return (
+    <section id="wallet" className="py-16 bg-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-gray-900 mb-4">Wallet</h2>
+          <p className="text-gray-600 text-lg">Manage your funds and view transaction history</p>
+          {user && (
+            <div className="mt-4 flex justify-center items-center gap-4">
+              <div className="bg-gradient-to-r from-green-100 to-blue-100 px-6 py-3 rounded-lg">
+                <span className="text-sm text-gray-600">Current Balance: </span>
+                <span className="font-bold text-green-600 text-xl">{formatCurrency(parseFloat(user.balance || "0"))}</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <Tabs defaultValue="add-funds" className="w-full">
+          <TabsList className="grid w-full grid-cols-3 mb-8">
+            <TabsTrigger value="add-funds" className="flex items-center gap-2">
+              <Plus className="w-4 h-4" />
+              Add Funds
+            </TabsTrigger>
+            <TabsTrigger value="transactions" className="flex items-center gap-2">
+              <History className="w-4 h-4" />
+              Transaction History
+            </TabsTrigger>
+            <TabsTrigger value="requests" className="flex items-center gap-2">
+              <RefreshCw className="w-4 h-4" />
+              Fund Requests
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Add Funds Tab */}
+          <TabsContent value="add-funds">
+            <div className="grid md:grid-cols-2 gap-8">
+              {/* QR Code Payment */}
+              <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border border-gray-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <QRCodeIcon className="w-5 h-5" />
+                    UPI Payment
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="bg-white rounded-xl p-6 text-center shadow-sm">
+                    <div className="w-48 h-48 bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl mx-auto mb-4 flex items-center justify-center overflow-hidden">
+                      {(paymentSettings as any)?.qrCodeImage ? (
+                        <img
+                          src={(paymentSettings as any).qrCodeImage}
+                          alt="Payment QR Code"
+                          className="w-full h-full object-cover rounded-xl"
+                        />
+                      ) : (
+                        <QRCodeIcon className="w-16 h-16 text-gray-400" />
+                      )}
+                    </div>
+                    <div className="space-y-3">
+                      <p className="text-sm text-gray-600">Scan QR code to pay instantly</p>
+                      <div className="flex items-center justify-center gap-2 bg-gray-50 rounded-lg p-2">
+                        <span className="text-xs text-gray-500">UPI ID:</span>
+                        <code className="text-sm font-mono text-gray-800">
+                          {(paymentSettings as any)?.upiId || 'silk.route@paytm'}
+                        </code>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => copyToClipboard((paymentSettings as any)?.upiId || 'silk.route@paytm')}
+                          className="p-1 h-auto"
+                        >
+                          <Copy className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                  {(paymentSettings as any)?.paymentInstructions && (
+                    <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                      <p className="text-xs text-blue-700">
+                        <strong>Payment Instructions:</strong><br />
+                        {(paymentSettings as any).paymentInstructions}
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Manual Entry */}
+              <Card className="bg-gradient-to-br from-red-50 to-orange-50 border border-gray-200">
+                <CardHeader>
+                  <CardTitle>Add Amount</CardTitle>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                      <FormField
+                        control={form.control}
+                        name="amount"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Amount (₹)</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                placeholder="500"
+                                min="10"
+                                max="100000"
+                                className="bg-white border border-gray-300 rounded-lg px-4 py-3"
+                                {...field}
+                                onChange={(e) => {
+                                  const value = parseInt(e.target.value) || 0;
+                                  field.onChange(value);
+                                  setSelectedAmount(value);
+                                }}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      {/* Quick Amount Buttons */}
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600">Quick Select</label>
+                        <div className="grid grid-cols-3 gap-2">
+                          {quickAmounts.map((amount) => (
+                            <Button
+                              key={amount}
+                              type="button"
+                              variant={selectedAmount === amount ? "default" : "outline"}
+                              className={`py-2 text-sm font-medium transition-colors ${
+                                selectedAmount === amount
+                                  ? "bg-blue-600 text-white"
+                                  : "bg-white hover:bg-gray-50 border-gray-300"
+                              }`}
+                              onClick={() => handleQuickAmountSelect(amount)}
+                            >
+                              {formatCurrency(amount)}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Reference Number Input */}
+                      <FormField
+                        control={form.control}
+                        name="referenceNumber"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Payment Reference/UTR Number</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="text"
+                                placeholder="Enter UTR or transaction reference number"
+                                className="bg-white border border-gray-300 rounded-lg px-4 py-3"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                            <div className="text-xs text-gray-500">
+                              Enter the UTR or reference number from your payment transaction
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <Button
+                        type="submit"
+                        className="w-full bg-red-600 hover:bg-red-700 py-3 font-semibold"
+                        disabled={fundRequestMutation.isPending || !form.watch('amount') || form.watch('amount') < 10}
+                      >
+                        {fundRequestMutation.isPending ? "Processing..." : "Submit Request"}
+                      </Button>
+                    </form>
+                  </Form>
+
+                  {/* Processing notice */}
+                  <div className="mt-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <p className="text-xs text-yellow-700">
+                      <strong>Processing Time:</strong> Fund requests are typically processed within 24 hours during business days.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Transaction History Tab */}
+          <TabsContent value="transactions">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span className="flex items-center gap-2">
+                    <History className="w-5 h-5" />
+                    Transaction History
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => refetchTransactions()}
+                    className="flex items-center gap-2"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    Refresh
+                  </Button>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {userTransactions.length === 0 ? (
+                  <div className="text-center py-12 text-gray-500">
+                    <History className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                    <p className="text-lg font-medium">No transactions found</p>
+                    <p className="text-sm mt-2">Your transaction history will appear here once you have activity.</p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Type</TableHead>
+                          <TableHead>Amount</TableHead>
+                          <TableHead>Description</TableHead>
+                          <TableHead>Date</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {userTransactions.map((transaction: Transaction) => (
+                          <TableRow key={transaction.id}>
+                            <TableCell className="flex items-center gap-2">
+                              {getTransactionIcon(transaction.type)}
+                              <span className="capitalize">{transaction.type}</span>
+                            </TableCell>
+                            <TableCell className={
+                              transaction.type === 'add' ? 'text-green-600 font-medium' : 
+                              transaction.type === 'subtract' ? 'text-red-600 font-medium' : 'font-medium'
+                            }>
+                              {transaction.type === 'subtract' ? '-' : '+'}
+                              {formatCurrency(Math.abs(parseFloat(transaction.amount)))}
+                            </TableCell>
+                            <TableCell className="text-gray-700">{transaction.description}</TableCell>
+                            <TableCell className="text-gray-500 text-sm">
+                              {new Date(transaction.createdAt).toLocaleString('en-IN', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Fund Requests Tab */}
+          <TabsContent value="requests">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span className="flex items-center gap-2">
+                    <RefreshCw className="w-5 h-5" />
+                    My Fund Requests
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => refetchFundRequests()}
+                    className="flex items-center gap-2"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    Refresh
+                  </Button>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {userFundRequests.length === 0 ? (
+                  <div className="text-center py-12 text-gray-500">
+                    <RefreshCw className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                    <p className="text-lg font-medium">No fund requests found</p>
+                    <p className="text-sm mt-2">Submit your first fund request using the "Add Funds" tab.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {(userFundRequests as any[]).map((request: any) => (
+                      <div key={request.id} className="border border-gray-200 rounded-lg p-4">
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-3">
+                            <span className="text-lg font-semibold text-gray-900">
+                              {formatCurrency(request.amount)}
+                            </span>
+                            {getStatusBadge(request.status)}
+                          </div>
+                          <span className="text-sm text-gray-500">
+                            {new Date(request.createdAt).toLocaleDateString('en-IN', {
+                              year: 'numeric',
+                              month: 'short',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                          </span>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                          <div>
+                            <span className="text-gray-600">Reference Number:</span>
+                            <div className="flex items-center gap-2">
+                              <code className="text-gray-800 bg-gray-100 px-2 py-1 rounded">
+                                {request.referenceNumber}
+                              </code>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => copyToClipboard(request.referenceNumber)}
+                                className="p-1 h-auto"
+                              >
+                                <Copy className="w-3 h-3" />
+                              </Button>
+                            </div>
+                          </div>
+                          {request.adminNotes && (
+                            <div>
+                              <span className="text-gray-600">Admin Notes:</span>
+                              <p className="text-gray-800 mt-1">{request.adminNotes}</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </section>
+  );
+}

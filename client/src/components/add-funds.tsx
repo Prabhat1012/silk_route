@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { formatCurrency } from '@/lib/utils';
 import { QRCodeIcon } from '@/components/ui/icons';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, Clock, XCircle, Copy, RefreshCw } from 'lucide-react';
+import { CheckCircle, Clock, XCircle, Copy, RefreshCw, History, Plus, Minus, CreditCard } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 const addFundsSchema = z.object({
@@ -21,6 +23,15 @@ const addFundsSchema = z.object({
 });
 
 type AddFundsFormData = z.infer<typeof addFundsSchema>;
+
+interface Transaction {
+  id: number;
+  userId: number;
+  amount: string;
+  type: string;
+  description: string;
+  createdAt: string;
+}
 
 export default function AddFunds() {
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
@@ -53,6 +64,22 @@ export default function AddFunds() {
         },
       });
       if (!response.ok) throw new Error('Failed to fetch fund requests');
+      return response.json();
+    },
+    enabled: !!user?.id,
+  });
+
+  // Fetch user's transaction history
+  const { data: userTransactions = [], refetch: refetchTransactions } = useQuery<Transaction[]>({
+    queryKey: ['/api/funds/transactions', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      const response = await fetch(`/api/funds/transactions`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
+        },
+      });
+      if (!response.ok) throw new Error('Failed to fetch transactions');
       return response.json();
     },
     enabled: !!user?.id,
@@ -93,6 +120,19 @@ export default function AddFunds() {
     form.setValue('amount', amount);
   };
 
+  const getTransactionIcon = (type: string) => {
+    switch (type) {
+      case 'add':
+        return <Plus className="w-4 h-4 text-green-600" />;
+      case 'subtract':
+        return <Minus className="w-4 h-4 text-red-600" />;
+      case 'refund':
+        return <RefreshCw className="w-4 h-4 text-blue-600" />;
+      default:
+        return <CreditCard className="w-4 h-4 text-gray-600" />;
+    }
+  };
+
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     toast({
@@ -123,30 +163,38 @@ export default function AddFunds() {
 
   return (
     <section id="add-funds" className="py-16 bg-white">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Add Funds</h2>
-          <p className="text-gray-600 text-lg">Quick and secure payment methods</p>
+          <h2 className="text-3xl font-bold text-gray-900 mb-4">Wallet</h2>
+          <p className="text-gray-600 text-lg">Manage your funds and view transaction history</p>
           {user && (
             <div className="mt-4 flex justify-center items-center gap-4">
-              <div className="bg-gradient-to-r from-green-100 to-blue-100 px-4 py-2 rounded-lg">
+              <div className="bg-gradient-to-r from-green-100 to-blue-100 px-6 py-3 rounded-lg">
                 <span className="text-sm text-gray-600">Current Balance: </span>
-                <span className="font-bold text-green-600">{formatCurrency(parseFloat(user.balance || "0"))}</span>
+                <span className="font-bold text-green-600 text-xl">{formatCurrency(parseFloat(user.balance || "0"))}</span>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowMyRequests(!showMyRequests)}
-                className="flex items-center gap-2"
-              >
-                <RefreshCw className="w-4 h-4" />
-                {showMyRequests ? 'Hide' : 'Show'} My Requests
-              </Button>
             </div>
           )}
         </div>
-        
-        <div className="grid md:grid-cols-2 gap-8">
+
+        <Tabs defaultValue="add-funds" className="w-full">
+          <TabsList className="grid w-full grid-cols-3 mb-8">
+            <TabsTrigger value="add-funds" className="flex items-center gap-2">
+              <Plus className="w-4 h-4" />
+              Add Funds
+            </TabsTrigger>
+            <TabsTrigger value="transactions" className="flex items-center gap-2">
+              <History className="w-4 h-4" />
+              Transaction History
+            </TabsTrigger>
+            <TabsTrigger value="requests" className="flex items-center gap-2">
+              <RefreshCw className="w-4 h-4" />
+              Fund Requests
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="add-funds">
+            <div className="grid md:grid-cols-2 gap-8">
           {/* QR Code Payment */}
           <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border border-gray-200">
             <CardHeader>
