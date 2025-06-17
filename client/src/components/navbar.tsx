@@ -39,7 +39,7 @@ export default function Navbar() {
             <SupportTicketButton />
             <Button 
               className="bg-silk-red hover:bg-silk-red/90"
-              onClick={() => document.getElementById('add-funds')?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={() => document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' })}
             >
               Add Funds
             </Button>
@@ -94,7 +94,7 @@ export default function Navbar() {
               <Button 
                 className="w-full bg-silk-red hover:bg-silk-red/90 flex items-center justify-center gap-2"
                 onClick={() => {
-                  document.getElementById('add-funds')?.scrollIntoView({ behavior: 'smooth' });
+                  document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' });
                   setIsMobileMenuOpen(false);
                 }}
               >
