@@ -12,6 +12,7 @@ export default function Home() {
   const [showCursor, setShowCursor] = useState(true);
 
   const platforms = [
+    'Social Media',
     'Instagram',
     'Facebook', 
     'TikTok',
@@ -20,7 +21,6 @@ export default function Home() {
     'LinkedIn',
     'Snapchat',
     'Pinterest',
-    'Social Media'
   ];
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white">
       <Navbar />
-      
+
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-blue-50 via-purple-50 to-red-50 py-12 lg:py-20 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -89,7 +89,7 @@ export default function Home() {
               Follow these simple steps to boost your social media presence
             </p>
           </div>
-          
+
           <div className="grid md:grid-cols-4 gap-8">
             <div className="text-center">
               <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -98,7 +98,7 @@ export default function Home() {
               <h3 className="text-xl font-semibold text-gray-900 mb-2">Choose Platform</h3>
               <p className="text-gray-600">Select your social media platform from Instagram, Facebook, TikTok, and more</p>
             </div>
-            
+
             <div className="text-center">
               <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-2xl font-bold text-white">2</span>
@@ -106,7 +106,7 @@ export default function Home() {
               <h3 className="text-xl font-semibold text-gray-900 mb-2">Select Service</h3>
               <p className="text-gray-600">Pick the service you need - followers, likes, views, or engagement</p>
             </div>
-            
+
             <div className="text-center">
               <div className="w-16 h-16 bg-gradient-to-r from-pink-500 to-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-2xl font-bold text-white">3</span>
@@ -114,7 +114,7 @@ export default function Home() {
               <h3 className="text-xl font-semibold text-gray-900 mb-2">Enter Details</h3>
               <p className="text-gray-600">Provide your post URL and choose quantity within service limits</p>
             </div>
-            
+
             <div className="text-center">
               <div className="w-16 h-16 bg-gradient-to-r from-red-500 to-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-2xl font-bold text-white">4</span>
@@ -123,7 +123,7 @@ export default function Home() {
               <p className="text-gray-600">Confirm your order and watch your engagement grow instantly</p>
             </div>
           </div>
-          
+
           <div className="mt-12 bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-8">
             <div className="text-center">
               <h3 className="text-2xl font-bold text-gray-900 mb-4">Important Notes</h3>
@@ -137,7 +137,7 @@ export default function Home() {
                     <p className="text-sm text-gray-600">Most orders begin processing within minutes</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-start space-x-3">
                   <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
                     <i className="fas fa-shield-alt text-white text-xs"></i>
@@ -147,7 +147,7 @@ export default function Home() {
                     <p className="text-sm text-gray-600">Your account stays protected with our methods</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-start space-x-3">
                   <div className="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
                     <i className="fas fa-rupee-sign text-white text-xs"></i>
