@@ -202,6 +202,38 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteServiceCategory(id: number): Promise<void> {
+    // Get all services in this category
+    const categoryServices = await db
+      .select()
+      .from(services)
+      .where(eq(services.categoryId, id));
+
+    // Check if any services have orders with active status
+    for (const service of categoryServices) {
+      const activeOrders = await db
+        .select()
+        .from(orders)
+        .where(
+          and(
+            eq(orders.serviceId, service.id),
+            sql`${orders.status} IN ('pending', 'processing')`
+          )
+        )
+        .limit(1);
+
+      if (activeOrders.length > 0) {
+        throw new Error('Cannot delete category: Some services have active orders. Please complete or cancel all pending/processing orders first.');
+      }
+    }
+
+    // Delete all services in this category first
+    if (categoryServices.length > 0) {
+      for (const service of categoryServices) {
+        await db.delete(services).where(eq(services.id, service.id));
+      }
+    }
+
+    // Then delete the category
     await db.delete(serviceCategories).where(eq(serviceCategories.id, id));
   }
 
@@ -239,6 +271,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteService(id: number): Promise<void> {
+    // First check if there are any orders referencing this service
+    const existingOrders = await db
+      .select()
+      .from(orders)
+      .where(eq(orders.serviceId, id))
+      .limit(1);
+
+    if (existingOrders.length > 0) {
+      throw new Error('Cannot delete service: There are existing orders using this service. Please complete or cancel all orders first.');
+    }
+
     await db.delete(services).where(eq(services.id, id));
   }
 

@@ -266,7 +266,7 @@ export default function OrderManagement() {
                         value={order.status}
                         onValueChange={(status) => handleStatusUpdate(order.id, status)}
                       >
-                        <SelectTrigger className="w-24 h-8 text-xs bg-gray-700 border-gray-600">
+                        <SelectTrigger className="w-24 h-8 text-xs border-gray-600 bg-[#ffffff]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="bg-gray-700 border-gray-600">

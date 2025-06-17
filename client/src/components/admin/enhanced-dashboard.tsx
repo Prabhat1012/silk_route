@@ -591,7 +591,7 @@ export default function EnhancedDashboard() {
                             <AlertDialogHeader>
                               <AlertDialogTitle>Delete Category</AlertDialogTitle>
                               <AlertDialogDescription>
-                                Are you sure you want to delete the category "{category.name}"? This action cannot be undone and will also remove all associated services.
+                                Are you sure you want to delete the category "{category.name}"? This will permanently delete the category and ALL services within it. This action cannot be undone.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>

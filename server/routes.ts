@@ -269,10 +269,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/service-categories/:id', authenticateToken, requireAdmin, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      
+      if (isNaN(id)) {
+        return res.status(400).json({ message: 'Invalid category ID' });
+      }
+
       await storage.deleteServiceCategory(id);
-      res.json({ message: 'Category deleted successfully' });
+      res.json({ message: 'Category and all associated services deleted successfully' });
     } catch (error) {
-      res.status(500).json({ message: 'Failed to delete category' });
+      console.error('Category deletion error:', error);
+      res.status(500).json({ 
+        message: 'Failed to delete category',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 
@@ -341,10 +350,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/services/:id', authenticateToken, requireAdmin, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      
+      if (isNaN(id)) {
+        return res.status(400).json({ message: 'Invalid service ID' });
+      }
+
+      // Check if service exists
+      const service = await storage.getServiceById(id);
+      if (!service) {
+        return res.status(404).json({ message: 'Service not found' });
+      }
+
+      // Check if service has active orders
+      const orders = await storage.getOrders();
+      const hasActiveOrders = orders.some(order => 
+        order.serviceId === id && ['pending', 'processing'].includes(order.status)
+      );
+
+      if (hasActiveOrders) {
+        return res.status(400).json({ 
+          message: 'Cannot delete service with active orders. Please complete or cancel all pending/processing orders first.' 
+        });
+      }
+
       await storage.deleteService(id);
       res.json({ message: 'Service deleted successfully' });
     } catch (error) {
-      res.status(500).json({ message: 'Failed to delete service' });
+      console.error('Service deletion error:', error);
+      res.status(500).json({ 
+        message: 'Failed to delete service',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 
