@@ -141,8 +141,8 @@ export default function OrderForm() {
     if (service) {
       // Update quantity field with service-specific validation
       const currentQuantity = form.getValues('quantity');
-      const minQty = (service as any).minQuantity || 100;
-      const maxQty = (service as any).maxQuantity || 10000;
+      const minQty = (service as any)?.minQuantity || 100;
+      const maxQty = (service as any)?.maxQuantity || 10000;
       
       // If current quantity is outside service limits, adjust it
       if (currentQuantity < minQty) {
@@ -157,7 +157,7 @@ export default function OrderForm() {
   useEffect(() => {
     const quantity = form.watch('quantity');
     const service = currentService || selectedService;
-    if (service && quantity && quantity > 0 && (service as any).pricePerThousand) {
+    if (service && quantity && quantity > 0 && (service as any)?.pricePerThousand) {
       const priceStr = String((service as any).pricePerThousand);
       if (priceStr && !isNaN(parseFloat(priceStr))) {
         const total = calculateOrderTotal(quantity, priceStr);
@@ -209,8 +209,8 @@ export default function OrderForm() {
     };
 
     // Validate quantity is within service limits
-    const minQty = (service as any).minQuantity || 100;
-    const maxQty = (service as any).maxQuantity || 10000;
+    const minQty = (service as any)?.minQuantity || 100;
+    const maxQty = (service as any)?.maxQuantity || 10000;
     
     if (orderData.quantity < minQty) {
       toast({
@@ -356,10 +356,10 @@ export default function OrderForm() {
                         <div className="relative">
                           <Input
                             type="number"
-                            placeholder={(currentService || selectedService) ? `Min: ${(((currentService || selectedService) as any).minQuantity || 100).toLocaleString()}` : "Enter quantity"}
+                            placeholder={(currentService || selectedService) ? `Min: ${(((currentService || selectedService) as any)?.minQuantity || 100).toLocaleString()}` : "Enter quantity"}
                             className="bg-gray-100 border border-gray-300 rounded-lg px-4 py-3 pr-20"
-                            min={(currentService || selectedService) ? (((currentService || selectedService) as any).minQuantity || 100) : 1}
-                            max={(currentService || selectedService) ? (((currentService || selectedService) as any).maxQuantity || 10000) : 10000}
+                            min={(currentService || selectedService) ? (((currentService || selectedService) as any)?.minQuantity || 100) : 1}
+                            max={(currentService || selectedService) ? (((currentService || selectedService) as any)?.maxQuantity || 10000) : 10000}
                             {...field}
                             onChange={(e) => {
                               const value = e.target.value === '' ? undefined : parseInt(e.target.value);
@@ -378,10 +378,10 @@ export default function OrderForm() {
                           <div className="flex justify-between items-center text-sm">
                             <div className="flex items-center space-x-4">
                               <span className="text-green-600 font-medium">
-                                Min: {(((currentService || selectedService) as any).minQuantity || 100).toLocaleString()}
+                                Min: {(((currentService || selectedService) as any)?.minQuantity || 100).toLocaleString()}
                               </span>
                               <span className="text-red-600 font-medium">
-                                Max: {(((currentService || selectedService) as any).maxQuantity || 10000).toLocaleString()}
+                                Max: {(((currentService || selectedService) as any)?.maxQuantity || 10000).toLocaleString()}
                               </span>
                             </div>
                             <div className="text-blue-600 font-medium">
