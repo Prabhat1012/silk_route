@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from '@/components/navbar';
 import PlatformGrid from '@/components/platform-grid';
 import OrderForm from '@/components/order-form';
@@ -6,6 +6,55 @@ import Wallet from '@/components/wallet';
 import OrderHistory from '@/components/order-history';
 
 export default function Home() {
+  const [currentText, setCurrentText] = useState('');
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showCursor, setShowCursor] = useState(true);
+
+  const platforms = [
+    'Instagram',
+    'Facebook', 
+    'TikTok',
+    'YouTube',
+    'Twitter',
+    'LinkedIn',
+    'Snapchat',
+    'Pinterest',
+    'Social Media'
+  ];
+
+  useEffect(() => {
+    const typingSpeed = isDeleting ? 50 : 150;
+    const currentPlatform = platforms[currentIndex];
+
+    const timer = setTimeout(() => {
+      if (!isDeleting) {
+        if (currentText.length < currentPlatform.length) {
+          setCurrentText(currentPlatform.slice(0, currentText.length + 1));
+        } else {
+          setTimeout(() => setIsDeleting(true), 1500);
+        }
+      } else {
+        if (currentText.length > 0) {
+          setCurrentText(currentText.slice(0, -1));
+        } else {
+          setIsDeleting(false);
+          setCurrentIndex((prevIndex) => (prevIndex + 1) % platforms.length);
+        }
+      }
+    }, typingSpeed);
+
+    return () => clearTimeout(timer);
+  }, [currentText, isDeleting, currentIndex, platforms]);
+
+  useEffect(() => {
+    const cursorTimer = setInterval(() => {
+      setShowCursor(prev => !prev);
+    }, 500);
+
+    return () => clearInterval(cursorTimer);
+  }, []);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white">
       <Navbar />
@@ -17,7 +66,8 @@ export default function Home() {
             <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
               Boost Your 
               <span className="bg-gradient-to-r from-silk-blue to-silk-purple bg-clip-text text-transparent">
-                {' '}Social Media
+                {' '}{currentText}
+                <span className={`${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100`}>|</span>
               </span>
             </h1>
             <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
