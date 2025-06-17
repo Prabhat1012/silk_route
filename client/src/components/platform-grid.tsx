@@ -16,7 +16,7 @@ interface PlatformGridProps {
 export default function PlatformGrid({ onPlatformSelect }: PlatformGridProps) {
   const [selectedPlatform, setSelectedPlatform] = useState<number | null>(null);
 
-  const { data: platforms = [], isLoading } = useQuery({
+  const { data: platforms = [], isLoading } = useQuery<Platform[]>({
     queryKey: ['/api/platforms'],
   });
 
@@ -39,8 +39,8 @@ export default function PlatformGrid({ onPlatformSelect }: PlatformGridProps) {
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Select Services</h2>
             <p className="text-gray-600">Choose your preferred social media platform</p>
           </div>
-          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-6">
-            {[...Array(12)].map((_, i) => (
+          <div className="grid grid-cols-5 gap-3 mb-6">
+            {[...Array(10)].map((_, i) => (
               <div key={i} className="bg-gray-200 animate-pulse rounded-lg p-3 h-16"></div>
             ))}
           </div>
@@ -58,8 +58,8 @@ export default function PlatformGrid({ onPlatformSelect }: PlatformGridProps) {
         </div>
         
         {/* Platform Grid */}
-        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-6">
-          {platforms.map((platform: Platform) => (
+        <div className="grid grid-cols-5 gap-3 mb-6">
+          {(platforms as Platform[]).map((platform: Platform) => (
             <div
               key={platform.id}
               onClick={() => handlePlatformClick(platform)}

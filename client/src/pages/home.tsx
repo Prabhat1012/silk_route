@@ -45,7 +45,7 @@ export default function Home() {
     }, typingSpeed);
 
     return () => clearTimeout(timer);
-  }, [currentText, isDeleting, currentIndex, platforms]);
+  }, [currentText, isDeleting, currentIndex]);
 
   useEffect(() => {
     const cursorTimer = setInterval(() => {
