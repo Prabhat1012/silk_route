@@ -548,7 +548,11 @@ export default function EnhancedDashboard() {
                           onClick={() => {
                             if (confirm('Are you sure you want to delete this category?')) {
                               apiRequest('DELETE', `/api/admin/service-categories/${category.id}`).then(() => {
+                                // Invalidate multiple related queries
                                 queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
+                                queryClient.invalidateQueries({ queryKey: ['/api/services'] });
+                                queryClient.refetchQueries({ queryKey: ['/api/service-categories'] });
+                                queryClient.refetchQueries({ queryKey: ['/api/services'] });
                                 toast({ title: "Category deleted successfully" });
                               }).catch((error) => {
                                 toast({
