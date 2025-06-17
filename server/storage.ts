@@ -226,11 +226,12 @@ export class DatabaseStorage implements IStorage {
       }
     }
 
-    // Delete all services in this category first
+    // Soft delete all services in this category first
     if (categoryServices.length > 0) {
-      for (const service of categoryServices) {
-        await db.delete(services).where(eq(services.id, service.id));
-      }
+      await db
+        .update(services)
+        .set({ isActive: false })
+        .where(eq(services.categoryId, id));
     }
 
     // Then delete the category
