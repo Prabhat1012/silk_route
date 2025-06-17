@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
-import { Search, Package, RefreshCw, Eye } from 'lucide-react';
+import { Search, Package, RefreshCw, Eye, Copy } from 'lucide-react';
 import { formatCurrency, getStatusColor, formatDate } from '@/lib/utils';
 
 interface Order {
@@ -124,6 +124,22 @@ export default function OrderManagement() {
   const handleBulkUpdate = (status: string) => {
     if (selectedOrders.length === 0) return;
     bulkUpdateMutation.mutate({ orderIds: selectedOrders, status });
+  };
+
+  const copyToClipboard = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast({
+        title: "URL copied!",
+        description: "Order URL has been copied to clipboard.",
+      });
+    } catch (err) {
+      toast({
+        title: "Copy failed",
+        description: "Failed to copy URL to clipboard.",
+        variant: "destructive",
+      });
+    }
   };
 
   if (isLoading) {
@@ -242,14 +258,26 @@ export default function OrderManagement() {
                   </TableCell>
                   <TableCell className="text-white">{order.service?.name}</TableCell>
                   <TableCell className="text-gray-300">
-                    <a 
-                      href={order.url} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-blue-400 hover:underline truncate block max-w-32"
-                    >
-                      {order.url}
-                    </a>
+                    <div className="flex items-center gap-2 max-w-32">
+                      <a 
+                        href={order.url} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="text-blue-400 hover:underline truncate flex-1"
+                        title={order.url}
+                      >
+                        {order.url}
+                      </a>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 w-6 p-0 text-gray-400 hover:text-white"
+                        onClick={() => copyToClipboard(order.url)}
+                        title="Copy URL"
+                      >
+                        <Copy className="h-3 w-3" />
+                      </Button>
+                    </div>
                   </TableCell>
                   <TableCell className="text-white">{order.quantity.toLocaleString()}</TableCell>
                   <TableCell className="text-white">{formatCurrency(order.totalAmount)}</TableCell>
