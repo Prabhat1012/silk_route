@@ -124,6 +124,7 @@ export default function Wallet() {
       case 'add':
         return <Plus className="w-4 h-4 text-green-600" />;
       case 'subtract':
+      case 'deduct':
         return <Minus className="w-4 h-4 text-red-600" />;
       case 'refund':
         return <RefreshCw className="w-4 h-4 text-blue-600" />;
@@ -392,9 +393,9 @@ export default function Wallet() {
                             </TableCell>
                             <TableCell className={
                               transaction.type === 'add' ? 'text-green-600 font-medium' : 
-                              transaction.type === 'subtract' ? 'text-red-600 font-medium' : 'font-medium'
+                              (transaction.type === 'subtract' || transaction.type === 'deduct') ? 'text-red-600 font-medium' : 'font-medium'
                             }>
-                              {transaction.type === 'subtract' ? '-' : '+'}
+                              {(transaction.type === 'subtract' || transaction.type === 'deduct') ? '-' : '+'}
                               {formatCurrency(Math.abs(parseFloat(transaction.amount)))}
                             </TableCell>
                             <TableCell className="text-gray-700">{transaction.description}</TableCell>
