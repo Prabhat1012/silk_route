@@ -92,14 +92,14 @@ export default function EnhancedDashboard() {
     
     try {
       if (deletionTarget.type === 'category') {
-        await apiRequest('DELETE', `/api/admin/service-categories/${deletionTarget.id}`);
+        await apiRequest('DELETE', `/api/service-categories/${deletionTarget.id}`);
         queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
         queryClient.invalidateQueries({ queryKey: ['/api/services'] });
         queryClient.refetchQueries({ queryKey: ['/api/service-categories'] });
         queryClient.refetchQueries({ queryKey: ['/api/services'] });
         toast({ title: "Category deleted successfully" });
       } else {
-        await apiRequest('DELETE', `/api/admin/services/${deletionTarget.id}`);
+        await apiRequest('DELETE', `/api/services/${deletionTarget.id}`);
         queryClient.invalidateQueries({ queryKey: ['/api/services'] });
         queryClient.refetchQueries({ queryKey: ['/api/services'] });
         toast({ title: "Service deleted successfully" });
