@@ -292,7 +292,7 @@ export default function OrderForm() {
                             <div className="flex justify-between items-center w-full">
                               <span>{service.name}</span>
                               <span className="text-sm text-gray-500 ml-2">
-                                {formatCurrency(parseFloat(service.pricePerThousand))} for 1000
+                                {formatCurrency(parseFloat(service?.pricePerThousand || "0"))} for 1000
                               </span>
                             </div>
                           </SelectItem>
@@ -388,7 +388,7 @@ export default function OrderForm() {
                               {totalCharge > 0 ? (
                                 <>Charges: {formatCurrency(totalCharge)}</>
                               ) : (
-                                <>Rate: {formatCurrency(parseFloat(((currentService || selectedService) as any).pricePerThousand || "0"))} for 1000</>
+                                <>Rate: {formatCurrency(parseFloat(((currentService || selectedService) as any)?.pricePerThousand || "0"))} for 1000</>
                               )}
                             </div>
                           </div>
