@@ -69,7 +69,7 @@ export default function Landing() {
     if (!whyChooseVisible) return;
     
     const targetText = 'Why Choose Silk Route?';
-    const typingSpeed = 100;
+    const typingSpeed = 50;
     
     if (whyChooseText.length < targetText.length) {
       const timer = setTimeout(() => {
