@@ -2,7 +2,7 @@ import React from 'react';
 import Navbar from '@/components/navbar';
 import PlatformGrid from '@/components/platform-grid';
 import OrderForm from '@/components/order-form';
-import AddFunds from '@/components/add-funds';
+import Wallet from '@/components/wallet';
 import OrderHistory from '@/components/order-history';
 
 export default function Home() {
@@ -119,8 +119,8 @@ export default function Home() {
       {/* Order Form */}
       <OrderForm />
 
-      {/* Add Funds */}
-      <AddFunds />
+      {/* Wallet */}
+      <Wallet />
 
       {/* Order History */}
       <OrderHistory />

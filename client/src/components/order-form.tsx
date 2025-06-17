@@ -502,7 +502,7 @@ export default function OrderForm() {
                 </Button>
               </div>
               <div className="p-4">
-                <AddFunds />
+                <Wallet />
               </div>
             </div>
           </div>
