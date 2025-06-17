@@ -10,6 +10,56 @@ import logoImage from '@assets/Screenshot_2025-06-11_131135-removebg-preview_174
 export default function Landing() {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [statsCounter, setStatsCounter] = useState({ orders: 0, customers: 0, platforms: 0 });
+  const [currentText, setCurrentText] = useState('');
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showCursor, setShowCursor] = useState(true);
+
+  const platforms = [
+    'Social Media',
+    'Instagram',
+    'Facebook', 
+    'TikTok',
+    'YouTube',
+    'Twitter',
+    'LinkedIn',
+    'Snapchat',
+    'Pinterest',
+  ];
+
+  // Typing animation
+  useEffect(() => {
+    const typingSpeed = isDeleting ? 50 : 150;
+    const currentPlatform = platforms[currentIndex];
+
+    const timer = setTimeout(() => {
+      if (!isDeleting) {
+        if (currentText.length < currentPlatform.length) {
+          setCurrentText(currentPlatform.slice(0, currentText.length + 1));
+        } else {
+          setTimeout(() => setIsDeleting(true), 1500);
+        }
+      } else {
+        if (currentText.length > 0) {
+          setCurrentText(currentText.slice(0, -1));
+        } else {
+          setIsDeleting(false);
+          setCurrentIndex((prevIndex) => (prevIndex + 1) % platforms.length);
+        }
+      }
+    }, typingSpeed);
+
+    return () => clearTimeout(timer);
+  }, [currentText, isDeleting, currentIndex]);
+
+  // Cursor blinking
+  useEffect(() => {
+    const cursorTimer = setInterval(() => {
+      setShowCursor(prev => !prev);
+    }, 500);
+
+    return () => clearInterval(cursorTimer);
+  }, []);
 
   // Auto-rotate testimonials
   useEffect(() => {
@@ -132,8 +182,9 @@ export default function Landing() {
             <Badge className="mb-6 bg-gradient-to-r from-silk-blue to-silk-purple text-white px-4 py-2 animate-scale-in">🚀 India's #1 Grow Panel</Badge>
             <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight animate-slide-up">
               Boost Your 
-              <span className="bg-gradient-to-r from-silk-blue to-silk-purple bg-clip-text text-transparent animate-pulse-subtle">
-                {' '}Social Media
+              <span className="bg-gradient-to-r from-silk-blue to-silk-purple bg-clip-text text-transparent">
+                {' '}{currentText}
+                <span className={`${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100`}>|</span>
               </span>
               <br />
               <span className="text-4xl md:text-5xl">Growth Today!</span>
