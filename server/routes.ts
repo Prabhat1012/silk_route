@@ -944,16 +944,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User routes - Create and view own tickets
   app.post('/api/support/tickets', authenticateToken, async (req: any, res) => {
     try {
+      console.log('Support ticket request:', req.body);
+      console.log('User:', req.user);
+      
+      // Parse orderId properly
+      const requestData = { ...req.body };
+      if (requestData.orderId && requestData.orderId !== '') {
+        requestData.orderId = parseInt(requestData.orderId);
+      } else {
+        delete requestData.orderId; // Remove empty orderId
+      }
+      
       const ticketData = insertSupportTicketSchema.parse({
-        ...req.body,
+        ...requestData,
         userId: req.user.id
       });
       
+      console.log('Parsed ticket data:', ticketData);
+      
       const ticket = await storage.createSupportTicket(ticketData);
+      console.log('Created ticket:', ticket);
+      
       res.json(ticket);
     } catch (error) {
       console.error('Create ticket error:', error);
-      res.status(500).json({ message: 'Failed to create support ticket' });
+      if (error instanceof Error) {
+        res.status(400).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: 'Failed to create support ticket' });
+      }
     }
   });
 

@@ -448,156 +448,288 @@ export default function EnhancedDashboard() {
         )}
 
         {activeTab === 'categories' && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Plus className="w-5 h-5" />
-                Add New Category
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleCategorySubmit} className="space-y-6">
-                <div className="space-y-2">
-                  <Label htmlFor="platform">Platform *</Label>
-                  <Select
-                    value={categoryFormData.platformId}
-                    onValueChange={(value) => setCategoryFormData(prev => ({ ...prev, platformId: value }))}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a platform" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(platforms as any[]).map((platform: any) => (
-                        <SelectItem key={platform.id} value={platform.id.toString()}>
-                          {platform.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="categoryName">Category Name *</Label>
-                  <Input
-                    id="categoryName"
-                    placeholder="e.g., Likes & Followers"
-                    value={categoryFormData.name}
-                    onChange={(e) => setCategoryFormData(prev => ({ ...prev, name: e.target.value }))}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="categoryDescription">Description</Label>
-                  <Textarea
-                    id="categoryDescription"
-                    placeholder="Brief description of this category..."
-                    value={categoryFormData.description}
-                    onChange={(e) => setCategoryFormData(prev => ({ ...prev, description: e.target.value }))}
-                  />
-                </div>
-                <Button 
-                  type="submit" 
-                  disabled={createCategoryMutation.isPending}
-                  className="flex items-center gap-2"
-                >
-                  <Plus className="w-4 h-4" />
-                  {createCategoryMutation.isPending ? 'Creating...' : 'Create Category'}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        )}
-
-        {activeTab === 'services' && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Settings className="w-5 h-5" />
-                Add New Service
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleServiceSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-6">
+            {/* Add New Category */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Plus className="w-5 h-5" />
+                  Add New Category
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleCategorySubmit} className="space-y-6">
                   <div className="space-y-2">
-                    <Label htmlFor="category">Category *</Label>
+                    <Label htmlFor="platform">Platform *</Label>
                     <Select
-                      value={serviceFormData.categoryId}
-                      onValueChange={(value) => setServiceFormData(prev => ({ ...prev, categoryId: value }))}
+                      value={categoryFormData.platformId}
+                      onValueChange={(value) => setCategoryFormData(prev => ({ ...prev, platformId: value }))}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a category" />
+                        <SelectValue placeholder="Select a platform" />
                       </SelectTrigger>
                       <SelectContent>
-                        {(categories as any[]).map((category: any) => (
-                          <SelectItem key={category.id} value={category.id.toString()}>
-                            {category.name}
+                        {(platforms as any[]).map((platform: any) => (
+                          <SelectItem key={platform.id} value={platform.id.toString()}>
+                            {platform.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="serviceName">Service Name *</Label>
+                    <Label htmlFor="categoryName">Category Name *</Label>
                     <Input
-                      id="serviceName"
-                      placeholder="e.g., Instagram Post Likes"
-                      value={serviceFormData.name}
-                      onChange={(e) => setServiceFormData(prev => ({ ...prev, name: e.target.value }))}
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="serviceDescription">Description</Label>
-                  <Textarea
-                    id="serviceDescription"
-                    placeholder="Detailed description of the service..."
-                    value={serviceFormData.description}
-                    onChange={(e) => setServiceFormData(prev => ({ ...prev, description: e.target.value }))}
-                  />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="pricePerThousand">Price per 1000 (₹) *</Label>
-                    <Input
-                      id="pricePerThousand"
-                      type="number"
-                      step="0.01"
-                      placeholder="10.00"
-                      value={serviceFormData.pricePerThousand}
-                      onChange={(e) => setServiceFormData(prev => ({ ...prev, pricePerThousand: e.target.value }))}
+                      id="categoryName"
+                      placeholder="e.g., Likes & Followers"
+                      value={categoryFormData.name}
+                      onChange={(e) => setCategoryFormData(prev => ({ ...prev, name: e.target.value }))}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="minQuantity">Min Quantity</Label>
-                    <Input
-                      id="minQuantity"
-                      type="number"
-                      placeholder="100"
-                      value={serviceFormData.minQuantity}
-                      onChange={(e) => setServiceFormData(prev => ({ ...prev, minQuantity: e.target.value }))}
+                    <Label htmlFor="categoryDescription">Description</Label>
+                    <Textarea
+                      id="categoryDescription"
+                      placeholder="Brief description of this category..."
+                      value={categoryFormData.description}
+                      onChange={(e) => setCategoryFormData(prev => ({ ...prev, description: e.target.value }))}
                     />
+                  </div>
+                  <Button 
+                    type="submit" 
+                    disabled={createCategoryMutation.isPending}
+                    className="flex items-center gap-2"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {createCategoryMutation.isPending ? 'Creating...' : 'Create Category'}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+
+            {/* Existing Categories */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Existing Categories</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {(categories as any[]).map((category: any) => (
+                    <div key={category.id} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div>
+                        <h4 className="font-medium">{category.name}</h4>
+                        <p className="text-sm text-muted-foreground">{category.description}</p>
+                        <p className="text-xs text-muted-foreground">
+                          Platform: {platforms.find((p: any) => p.id === category.platformId)?.name}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setCategoryFormData({
+                              platformId: category.platformId.toString(),
+                              name: category.name,
+                              description: category.description || ''
+                            });
+                          }}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            if (confirm('Are you sure you want to delete this category?')) {
+                              apiRequest('DELETE', `/api/admin/service-categories/${category.id}`).then(() => {
+                                queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
+                                toast({ title: "Category deleted successfully" });
+                              }).catch((error) => {
+                                toast({
+                                  title: "Error",
+                                  description: error.message || "Failed to delete category",
+                                  variant: "destructive"
+                                });
+                              });
+                            }
+                          }}
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {activeTab === 'services' && (
+          <div className="space-y-6">
+            {/* Add New Service */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Settings className="w-5 h-5" />
+                  Add New Service
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleServiceSubmit} className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label htmlFor="category">Category *</Label>
+                      <Select
+                        value={serviceFormData.categoryId}
+                        onValueChange={(value) => setServiceFormData(prev => ({ ...prev, categoryId: value }))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {(categories as any[]).map((category: any) => (
+                            <SelectItem key={category.id} value={category.id.toString()}>
+                              {category.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="serviceName">Service Name *</Label>
+                      <Input
+                        id="serviceName"
+                        placeholder="e.g., Instagram Post Likes"
+                        value={serviceFormData.name}
+                        onChange={(e) => setServiceFormData(prev => ({ ...prev, name: e.target.value }))}
+                      />
+                    </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="maxQuantity">Max Quantity</Label>
-                    <Input
-                      id="maxQuantity"
-                      type="number"
-                      placeholder="10000"
-                      value={serviceFormData.maxQuantity}
-                      onChange={(e) => setServiceFormData(prev => ({ ...prev, maxQuantity: e.target.value }))}
+                    <Label htmlFor="serviceDescription">Description</Label>
+                    <Textarea
+                      id="serviceDescription"
+                      placeholder="Detailed description of the service..."
+                      value={serviceFormData.description}
+                      onChange={(e) => setServiceFormData(prev => ({ ...prev, description: e.target.value }))}
                     />
                   </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="space-y-2">
+                      <Label htmlFor="pricePerThousand">Price per 1000 (₹) *</Label>
+                      <Input
+                        id="pricePerThousand"
+                        type="number"
+                        step="0.01"
+                        placeholder="10.00"
+                        value={serviceFormData.pricePerThousand}
+                        onChange={(e) => setServiceFormData(prev => ({ ...prev, pricePerThousand: e.target.value }))}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="minQuantity">Min Quantity</Label>
+                      <Input
+                        id="minQuantity"
+                        type="number"
+                        placeholder="100"
+                        value={serviceFormData.minQuantity}
+                        onChange={(e) => setServiceFormData(prev => ({ ...prev, minQuantity: e.target.value }))}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="maxQuantity">Max Quantity</Label>
+                      <Input
+                        id="maxQuantity"
+                        type="number"
+                        placeholder="10000"
+                        value={serviceFormData.maxQuantity}
+                        onChange={(e) => setServiceFormData(prev => ({ ...prev, maxQuantity: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                  <Button 
+                    type="submit" 
+                    disabled={createServiceMutation.isPending}
+                    className="flex items-center gap-2"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {createServiceMutation.isPending ? 'Creating...' : 'Create Service'}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+
+            {/* Existing Services */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Existing Services</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {(() => {
+                    const { data: services = [] } = useQuery({
+                      queryKey: ['/api/services'],
+                    });
+                    return (services as any[]).map((service: any) => (
+                      <div key={service.id} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div>
+                          <h4 className="font-medium">{service.name}</h4>
+                          <p className="text-sm text-muted-foreground">{service.description}</p>
+                          <div className="flex gap-4 text-xs text-muted-foreground mt-1">
+                            <span>Price: ₹{service.pricePerThousand}/1000</span>
+                            <span>Min: {service.minQuantity}</span>
+                            <span>Max: {service.maxQuantity}</span>
+                            <span>Category: {categories.find((c: any) => c.id === service.categoryId)?.name}</span>
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setServiceFormData({
+                                categoryId: service.categoryId.toString(),
+                                name: service.name,
+                                description: service.description || '',
+                                pricePerThousand: service.pricePerThousand,
+                                minQuantity: service.minQuantity.toString(),
+                                maxQuantity: service.maxQuantity.toString(),
+                                isInstantStart: service.isInstantStart
+                              });
+                            }}
+                          >
+                            Edit
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              if (confirm('Are you sure you want to delete this service?')) {
+                                apiRequest('DELETE', `/api/admin/services/${service.id}`).then(() => {
+                                  queryClient.invalidateQueries({ queryKey: ['/api/services'] });
+                                  toast({ title: "Service deleted successfully" });
+                                }).catch((error) => {
+                                  toast({
+                                    title: "Error",
+                                    description: error.message || "Failed to delete service",
+                                    variant: "destructive"
+                                  });
+                                });
+                              }
+                            }}
+                          >
+                            Delete
+                          </Button>
+                        </div>
+                      </div>
+                    ));
+                  })()}
                 </div>
-                <Button 
-                  type="submit" 
-                  disabled={createServiceMutation.isPending}
-                  className="flex items-center gap-2"
-                >
-                  <Plus className="w-4 h-4" />
-                  {createServiceMutation.isPending ? 'Creating...' : 'Create Service'}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         )}
 
         {activeTab === 'users' && (
