@@ -234,8 +234,11 @@ export class DatabaseStorage implements IStorage {
         .where(eq(services.categoryId, id));
     }
 
-    // Then delete the category
-    await db.delete(serviceCategories).where(eq(serviceCategories.id, id));
+    // Soft delete the category
+    await db
+      .update(serviceCategories)
+      .set({ isActive: false })
+      .where(eq(serviceCategories.id, id));
   }
 
   // Service operations
