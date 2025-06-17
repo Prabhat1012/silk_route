@@ -78,6 +78,17 @@ export default function OrderForm() {
     ? (services as any[]).find(s => s.id === selectedServiceId)
     : null;
 
+  // Ensure service has all required properties with defaults
+  const safeService = currentService || selectedService;
+  const serviceWithDefaults = safeService ? {
+    ...safeService,
+    minQuantity: safeService.minQuantity || 100,
+    maxQuantity: safeService.maxQuantity || 10000,
+    pricePerThousand: safeService.pricePerThousand || "0",
+    description: safeService.description || "",
+    isInstantStart: safeService.isInstantStart || false
+  } : null;
+
   // Create order mutation
   const createOrderMutation = useMutation({
     mutationFn: async (orderData: OrderFormData) => {
@@ -137,12 +148,11 @@ export default function OrderForm() {
 
   // Update quantity validation and calculate total charge when service changes
   useEffect(() => {
-    const service = currentService || selectedService;
-    if (service) {
+    if (serviceWithDefaults) {
       // Update quantity field with service-specific validation
       const currentQuantity = form.getValues('quantity');
-      const minQty = (service as any)?.minQuantity || 100;
-      const maxQty = (service as any)?.maxQuantity || 10000;
+      const minQty = serviceWithDefaults.minQuantity;
+      const maxQty = serviceWithDefaults.maxQuantity;
       
       // If current quantity is outside service limits, adjust it
       if (currentQuantity < minQty) {
@@ -151,14 +161,13 @@ export default function OrderForm() {
         form.setValue('quantity', maxQty);
       }
     }
-  }, [currentService, selectedService, form]);
+  }, [serviceWithDefaults, form]);
 
   // Calculate total charge when quantity or service changes
   useEffect(() => {
     const quantity = form.watch('quantity');
-    const service = currentService || selectedService;
-    if (service && quantity && quantity > 0 && (service as any)?.pricePerThousand) {
-      const priceStr = String((service as any).pricePerThousand);
+    if (serviceWithDefaults && quantity && quantity > 0 && serviceWithDefaults.pricePerThousand) {
+      const priceStr = String(serviceWithDefaults.pricePerThousand);
       if (priceStr && !isNaN(parseFloat(priceStr))) {
         const total = calculateOrderTotal(quantity, priceStr);
         setTotalCharge(total);
@@ -168,11 +177,10 @@ export default function OrderForm() {
     } else {
       setTotalCharge(0);
     }
-  }, [form.watch('quantity'), currentService, selectedService]);
+  }, [form.watch('quantity'), serviceWithDefaults]);
 
   const onSubmit = async (data: OrderFormData) => {
-    const service = currentService || selectedService;
-    if (!service) {
+    if (!serviceWithDefaults) {
       toast({
         title: "Please select a service",
         description: "You must select a service before placing an order.",
@@ -209,8 +217,8 @@ export default function OrderForm() {
     };
 
     // Validate quantity is within service limits
-    const minQty = (service as any)?.minQuantity || 100;
-    const maxQty = (service as any)?.maxQuantity || 10000;
+    const minQty = serviceWithDefaults.minQuantity;
+    const maxQty = serviceWithDefaults.maxQuantity;
     
     if (orderData.quantity < minQty) {
       toast({
@@ -303,12 +311,12 @@ export default function OrderForm() {
                 )}
 
                 {/* Service Description */}
-                {(currentService || selectedService) && ((currentService || selectedService) as any).description && (
+                {serviceWithDefaults && serviceWithDefaults.description && (
                   <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200">
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between mb-3">
                         <h4 className="text-lg font-semibold text-gray-900">Service Description</h4>
-                        {((currentService || selectedService) as any).isInstantStart && (
+                        {serviceWithDefaults.isInstantStart && (
                           <div className="flex items-center text-sm text-green-600 bg-green-100 px-3 py-1 rounded-full">
                             <BoltIcon className="w-4 h-4 mr-1" />
                             <span className="font-medium">Instant Start</span>
@@ -318,7 +326,7 @@ export default function OrderForm() {
                       
                       <div className="bg-white rounded-lg p-4 border border-gray-200">
                         <p className="text-gray-700">
-                          {((currentService || selectedService) as any).description}
+                          {serviceWithDefaults.description}
                         </p>
                       </div>
                     </CardContent>
@@ -356,39 +364,39 @@ export default function OrderForm() {
                         <div className="relative">
                           <Input
                             type="number"
-                            placeholder={(currentService || selectedService) ? `Min: ${(((currentService || selectedService) as any)?.minQuantity || 100).toLocaleString()}` : "Enter quantity"}
+                            placeholder={serviceWithDefaults ? `Min: ${serviceWithDefaults.minQuantity.toLocaleString()}` : "Enter quantity"}
                             className="bg-gray-100 border border-gray-300 rounded-lg px-4 py-3 pr-20"
-                            min={(currentService || selectedService) ? (((currentService || selectedService) as any)?.minQuantity || 100) : 1}
-                            max={(currentService || selectedService) ? (((currentService || selectedService) as any)?.maxQuantity || 10000) : 10000}
+                            min={serviceWithDefaults ? serviceWithDefaults.minQuantity : 1}
+                            max={serviceWithDefaults ? serviceWithDefaults.maxQuantity : 10000}
                             {...field}
                             onChange={(e) => {
                               const value = e.target.value === '' ? undefined : parseInt(e.target.value);
                               field.onChange(value);
                             }}
                           />
-                          {(currentService || selectedService) && totalCharge > 0 && (
+                          {serviceWithDefaults && totalCharge > 0 && (
                             <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-blue-600">
                               {formatCurrency(totalCharge)}
                             </div>
                           )}
                         </div>
                       </FormControl>
-                      {(currentService || selectedService) && (
+                      {serviceWithDefaults && (
                         <div className="bg-gray-50 rounded-lg p-4 border border-gray-200 space-y-3">
                           <div className="flex justify-between items-center text-sm">
                             <div className="flex items-center space-x-4">
                               <span className="text-green-600 font-medium">
-                                Min: {(((currentService || selectedService) as any)?.minQuantity || 100).toLocaleString()}
+                                Min: {serviceWithDefaults.minQuantity.toLocaleString()}
                               </span>
                               <span className="text-red-600 font-medium">
-                                Max: {(((currentService || selectedService) as any)?.maxQuantity || 10000).toLocaleString()}
+                                Max: {serviceWithDefaults.maxQuantity.toLocaleString()}
                               </span>
                             </div>
                             <div className="text-blue-600 font-medium">
                               {totalCharge > 0 ? (
                                 <>Charges: {formatCurrency(totalCharge)}</>
                               ) : (
-                                <>Rate: {formatCurrency(parseFloat(((currentService || selectedService) as any)?.pricePerThousand || "0"))} for 1000</>
+                                <>Rate: {formatCurrency(parseFloat(serviceWithDefaults.pricePerThousand))} for 1000</>
                               )}
                             </div>
                           </div>
