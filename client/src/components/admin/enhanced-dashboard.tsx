@@ -97,6 +97,11 @@ export default function EnhancedDashboard() {
     queryKey: ['/api/service-categories'],
   });
 
+  // Fetch services
+  const { data: services = [] } = useQuery({
+    queryKey: ['/api/services'],
+  });
+
   // Fetch payment settings
   const { data: paymentSettings } = useQuery({
     queryKey: ['/api/payment-settings'],
@@ -668,64 +673,59 @@ export default function EnhancedDashboard() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {(() => {
-                    const { data: services = [] } = useQuery({
-                      queryKey: ['/api/services'],
-                    });
-                    return (services as any[]).map((service: any) => (
-                      <div key={service.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div>
-                          <h4 className="font-medium">{service.name}</h4>
-                          <p className="text-sm text-muted-foreground">{service.description}</p>
-                          <div className="flex gap-4 text-xs text-muted-foreground mt-1">
-                            <span>Price: ₹{service.pricePerThousand}/1000</span>
-                            <span>Min: {service.minQuantity}</span>
-                            <span>Max: {service.maxQuantity}</span>
-                            <span>Category: {categories.find((c: any) => c.id === service.categoryId)?.name}</span>
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setServiceFormData({
-                                categoryId: service.categoryId.toString(),
-                                name: service.name,
-                                description: service.description || '',
-                                pricePerThousand: service.pricePerThousand,
-                                minQuantity: service.minQuantity.toString(),
-                                maxQuantity: service.maxQuantity.toString(),
-                                isInstantStart: service.isInstantStart
-                              });
-                            }}
-                          >
-                            Edit
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              if (confirm('Are you sure you want to delete this service?')) {
-                                apiRequest('DELETE', `/api/admin/services/${service.id}`).then(() => {
-                                  queryClient.invalidateQueries({ queryKey: ['/api/services'] });
-                                  toast({ title: "Service deleted successfully" });
-                                }).catch((error) => {
-                                  toast({
-                                    title: "Error",
-                                    description: error.message || "Failed to delete service",
-                                    variant: "destructive"
-                                  });
-                                });
-                              }
-                            }}
-                          >
-                            Delete
-                          </Button>
+                  {(services as any[]).map((service: any) => (
+                    <div key={service.id} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div>
+                        <h4 className="font-medium">{service.name}</h4>
+                        <p className="text-sm text-muted-foreground">{service.description}</p>
+                        <div className="flex gap-4 text-xs text-muted-foreground mt-1">
+                          <span>Price: ₹{service.pricePerThousand}/1000</span>
+                          <span>Min: {service.minQuantity}</span>
+                          <span>Max: {service.maxQuantity}</span>
+                          <span>Category: {(categories as any[]).find((c: any) => c.id === service.categoryId)?.name}</span>
                         </div>
                       </div>
-                    ));
-                  })()}
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setServiceFormData({
+                              categoryId: service.categoryId.toString(),
+                              name: service.name,
+                              description: service.description || '',
+                              pricePerThousand: service.pricePerThousand,
+                              minQuantity: service.minQuantity.toString(),
+                              maxQuantity: service.maxQuantity.toString(),
+                              isInstantStart: service.isInstantStart
+                            });
+                          }}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            if (confirm('Are you sure you want to delete this service?')) {
+                              apiRequest('DELETE', `/api/admin/services/${service.id}`).then(() => {
+                                queryClient.invalidateQueries({ queryKey: ['/api/services'] });
+                                toast({ title: "Service deleted successfully" });
+                              }).catch((error) => {
+                                toast({
+                                  title: "Error",
+                                  description: error.message || "Failed to delete service",
+                                  variant: "destructive"
+                                });
+                              });
+                            }
+                          }}
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
