@@ -33,15 +33,15 @@ export default function PlatformGrid({ onPlatformSelect }: PlatformGridProps) {
 
   if (isLoading) {
     return (
-      <section className="py-16 bg-white">
+      <section className="py-8 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Select Services</h2>
-            <p className="text-gray-600 text-lg">Choose your preferred social media platform</p>
+          <div className="text-center mb-8">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Select Services</h2>
+            <p className="text-gray-600">Choose your preferred social media platform</p>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {[...Array(10)].map((_, i) => (
-              <div key={i} className="bg-gray-200 animate-pulse rounded-xl p-4 h-20"></div>
+          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-6">
+            {[...Array(12)].map((_, i) => (
+              <div key={i} className="bg-gray-200 animate-pulse rounded-lg p-3 h-16"></div>
             ))}
           </div>
         </div>
@@ -50,15 +50,15 @@ export default function PlatformGrid({ onPlatformSelect }: PlatformGridProps) {
   }
 
   return (
-    <section className="py-16 bg-white">
+    <section className="py-8 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Select Services</h2>
-          <p className="text-gray-600 text-lg">Choose your preferred social media platform</p>
+        <div className="text-center mb-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Select Services</h2>
+          <p className="text-gray-600">Choose your preferred social media platform</p>
         </div>
         
         {/* Platform Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-12">
+        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-6">
           {platforms.map((platform: Platform) => (
             <div
               key={platform.id}
@@ -67,13 +67,13 @@ export default function PlatformGrid({ onPlatformSelect }: PlatformGridProps) {
                 selectedPlatform === platform.id
                   ? 'border-silk-red shadow-lg'
                   : 'border-gray-200 hover:border-silk-blue'
-              } rounded-xl p-4`}
+              } rounded-lg p-3`}
             >
-              <div className="flex flex-col items-center space-y-3">
-                <div className={`w-12 h-12 ${platform.color} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                  <i className={`${platform.icon} text-white text-xl`}></i>
+              <div className="flex flex-col items-center space-y-2">
+                <div className={`w-10 h-10 ${platform.color} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                  <i className={`${platform.icon} text-white text-lg`}></i>
                 </div>
-                <span className="font-medium text-gray-700">{platform.name}</span>
+                <span className="font-medium text-gray-700 text-sm">{platform.name}</span>
               </div>
             </div>
           ))}
