@@ -124,8 +124,9 @@ export default function Wallet() {
       case 'add':
         return <Plus className="w-4 h-4 text-green-600" />;
       case 'subtract':
-      case 'deduct':
         return <Minus className="w-4 h-4 text-red-600" />;
+      case 'deduct':
+        return <CreditCard className="w-4 h-4 text-red-600" />;
       case 'refund':
         return <RefreshCw className="w-4 h-4 text-blue-600" />;
       default:
