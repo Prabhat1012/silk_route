@@ -32,7 +32,7 @@ import {
   type InsertSupportTicketMessage,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, sql } from "drizzle-orm";
+import { eq, desc, and, sql, not, ne } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -277,8 +277,8 @@ export class DatabaseStorage implements IStorage {
       .from(orders)
       .where(and(
         eq(orders.serviceId, id),
-        not(eq(orders.status, 'completed')),
-        not(eq(orders.status, 'cancelled'))
+        ne(orders.status, 'completed'),
+        ne(orders.status, 'cancelled')
       ))
       .limit(1);
 
