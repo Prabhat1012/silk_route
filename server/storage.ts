@@ -271,7 +271,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteService(id: number): Promise<void> {
-    // First check if there are any active orders referencing this service
+    // Check if there are any active orders referencing this service
     const activeOrders = await db
       .select()
       .from(orders)
@@ -286,7 +286,11 @@ export class DatabaseStorage implements IStorage {
       throw new Error('Cannot delete service: There are active orders using this service. Please complete or cancel all active orders first.');
     }
 
-    await db.delete(services).where(eq(services.id, id));
+    // Soft delete: Mark service as inactive instead of deleting
+    await db
+      .update(services)
+      .set({ isActive: false })
+      .where(eq(services.id, id));
   }
 
   // Order operations
