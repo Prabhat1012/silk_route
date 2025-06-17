@@ -14,6 +14,9 @@ export default function Landing() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showCursor, setShowCursor] = useState(true);
+  const [whyChooseText, setWhyChooseText] = useState('');
+  const [whyChooseVisible, setWhyChooseVisible] = useState(false);
+  const [whyChooseCursor, setWhyChooseCursor] = useState(true);
 
   const platforms = [
     'Social Media',
@@ -60,6 +63,57 @@ export default function Landing() {
 
     return () => clearInterval(cursorTimer);
   }, []);
+
+  // Why Choose section typing effect
+  useEffect(() => {
+    if (!whyChooseVisible) return;
+    
+    const targetText = 'Why Choose Silk Route?';
+    const typingSpeed = 100;
+    
+    if (whyChooseText.length < targetText.length) {
+      const timer = setTimeout(() => {
+        setWhyChooseText(targetText.slice(0, whyChooseText.length + 1));
+      }, typingSpeed);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [whyChooseText, whyChooseVisible]);
+
+  // Why Choose cursor blinking
+  useEffect(() => {
+    const cursorTimer = setInterval(() => {
+      setWhyChooseCursor(prev => !prev);
+    }, 500);
+
+    return () => clearInterval(cursorTimer);
+  }, []);
+
+  // Intersection Observer for Why Choose section
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !whyChooseVisible) {
+            setWhyChooseVisible(true);
+            setWhyChooseText('');
+          }
+        });
+      },
+      { threshold: 0.5 }
+    );
+
+    const whyChooseElement = document.getElementById('why-choose-heading');
+    if (whyChooseElement) {
+      observer.observe(whyChooseElement);
+    }
+
+    return () => {
+      if (whyChooseElement) {
+        observer.unobserve(whyChooseElement);
+      }
+    };
+  }, [whyChooseVisible]);
 
   // Auto-rotate testimonials
   useEffect(() => {
@@ -245,7 +299,10 @@ export default function Landing() {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Why Choose Silk Route?</h2>
+            <h2 id="why-choose-heading" className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+              {whyChooseText}
+              <span className={`${whyChooseCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100`}>|</span>
+            </h2>
             <p className="text-gray-600 text-xl max-w-3xl mx-auto">Trusted by thousands of content creators and businesses across India</p>
           </div>
           
