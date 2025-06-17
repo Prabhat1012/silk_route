@@ -15,8 +15,11 @@ export default function Navbar() {
     <nav className="bg-white/90 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <div className="flex items-center space-x-2 sm:space-x-3">
+          {/* Logo - Click to scroll to top */}
+          <div 
+            className="flex items-center space-x-2 sm:space-x-3 cursor-pointer"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          >
             <img 
               src={logoImage} 
               alt="Silk Route Logo" 
@@ -30,7 +33,10 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-4">
-            <div className="flex items-center space-x-2 bg-gray-100 px-3 py-2 rounded-full">
+            <div 
+              className="flex items-center space-x-2 bg-gray-100 px-3 py-2 rounded-full cursor-pointer hover:bg-gray-200 transition-colors"
+              onClick={() => document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' })}
+            >
               <WalletIcon className="h-4 w-4 text-gray-600" />
               <span className="font-semibold text-gray-700">
                 {formatCurrency(user?.balance || '0')}
@@ -57,7 +63,10 @@ export default function Navbar() {
 
           {/* Mobile menu button and balance */}
           <div className="md:hidden flex items-center space-x-3">
-            <div className="flex items-center space-x-2 bg-gray-100 px-2 py-1 rounded-full">
+            <div 
+              className="flex items-center space-x-2 bg-gray-100 px-2 py-1 rounded-full cursor-pointer hover:bg-gray-200 transition-colors"
+              onClick={() => document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' })}
+            >
               <WalletIcon className="h-3 w-3 text-gray-600" />
               <span className="text-sm font-semibold text-gray-700">
                 {formatCurrency(user?.balance || '0')}

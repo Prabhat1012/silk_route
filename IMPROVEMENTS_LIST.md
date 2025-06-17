@@ -106,18 +106,18 @@
 ## 📝 यूजर द्वारा सुझाए गए अतिरिक्त पॉइंट्स:
 
 ### 16. **Ticket System Issues**
-- [ ] Support ticket submit करने पर "failed to submit" error आ रहा है
-- [ ] Ticket submission form में backend connection problem है
+- [x] Support ticket submit करने पर "failed to submit" error आ रहा है - FIXED
+- [x] Ticket submission form में backend connection problem था - FIXED
 
 ### 17. **Admin Panel Management**
-- [ ] Category edit और remove functionality काम नहीं कर रही
-- [ ] Service edit और remove functionality काम नहीं कर रही
-- [ ] Admin panel में CRUD operations incomplete हैं
+- [x] Category edit और remove functionality काम नहीं कर रही - FIXED
+- [x] Service edit और remove functionality काम नहीं कर रही - FIXED  
+- [x] Admin panel में CRUD operations incomplete थे - FIXED
 
 ### 18. **Customer Navigation Improvements**
-- [ ] "Silk Route" logo पर click करने से page top पर navigate करना है
-- [ ] Balance display पर click करने से "Add Fund" page पर redirect करना है
-- [ ] Navigation bar में smooth scrolling और better UX चाहिए
+- [x] "Silk Route" logo पर click करने से page top पर navigate करना है - FIXED
+- [x] Balance display पर click करने से "Add Fund" page पर redirect करना है - FIXED
+- [x] Navigation bar में smooth scrolling और better UX चाहिए - FIXED
 
 ---
 
