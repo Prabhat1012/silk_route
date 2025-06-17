@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency, formatCurrencyLarge } from '@/lib/utils';
@@ -81,6 +82,38 @@ export default function EnhancedDashboard() {
     maxQuantity: '',
     isInstantStart: false
   });
+
+  // Deletion confirmation states
+  const [deletionTarget, setDeletionTarget] = useState<{type: 'category' | 'service', id: number, name: string} | null>(null);
+
+  // Handle deletion function
+  const handleDelete = async () => {
+    if (!deletionTarget) return;
+    
+    try {
+      if (deletionTarget.type === 'category') {
+        await apiRequest('DELETE', `/api/admin/service-categories/${deletionTarget.id}`);
+        queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/services'] });
+        queryClient.refetchQueries({ queryKey: ['/api/service-categories'] });
+        queryClient.refetchQueries({ queryKey: ['/api/services'] });
+        toast({ title: "Category deleted successfully" });
+      } else {
+        await apiRequest('DELETE', `/api/admin/services/${deletionTarget.id}`);
+        queryClient.invalidateQueries({ queryKey: ['/api/services'] });
+        queryClient.refetchQueries({ queryKey: ['/api/services'] });
+        toast({ title: "Service deleted successfully" });
+      }
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete item",
+        variant: "destructive"
+      });
+    } finally {
+      setDeletionTarget(null);
+    }
+  };
 
   // Fetch admin stats
   const { data: stats } = useQuery({
@@ -544,30 +577,29 @@ export default function EnhancedDashboard() {
                         >
                           Edit
                         </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            if (confirm('Are you sure you want to delete this category?')) {
-                              apiRequest('DELETE', `/api/admin/service-categories/${category.id}`).then(() => {
-                                // Invalidate multiple related queries
-                                queryClient.invalidateQueries({ queryKey: ['/api/service-categories'] });
-                                queryClient.invalidateQueries({ queryKey: ['/api/services'] });
-                                queryClient.refetchQueries({ queryKey: ['/api/service-categories'] });
-                                queryClient.refetchQueries({ queryKey: ['/api/services'] });
-                                toast({ title: "Category deleted successfully" });
-                              }).catch((error) => {
-                                toast({
-                                  title: "Error",
-                                  description: error.message || "Failed to delete category",
-                                  variant: "destructive"
-                                });
-                              });
-                            }
-                          }}
-                        >
-                          Delete
-                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setDeletionTarget({type: 'category', id: category.id, name: category.name})}
+                            >
+                              Delete
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Delete Category</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Are you sure you want to delete the category "{category.name}"? This action cannot be undone and will also remove all associated services.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </div>
                     </div>
                   ))}
@@ -709,28 +741,29 @@ export default function EnhancedDashboard() {
                         >
                           Edit
                         </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            if (confirm('Are you sure you want to delete this service?')) {
-                              apiRequest('DELETE', `/api/admin/services/${service.id}`).then(() => {
-                                // Force immediate refresh of services data
-                                queryClient.invalidateQueries({ queryKey: ['/api/services'] });
-                                queryClient.refetchQueries({ queryKey: ['/api/services'] });
-                                toast({ title: "Service deleted successfully" });
-                              }).catch((error) => {
-                                toast({
-                                  title: "Error",
-                                  description: error.message || "Failed to delete service",
-                                  variant: "destructive"
-                                });
-                              });
-                            }
-                          }}
-                        >
-                          Delete
-                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setDeletionTarget({type: 'service', id: service.id, name: service.name})}
+                            >
+                              Delete
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Delete Service</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Are you sure you want to delete the service "{service.name}"? This action cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </div>
                     </div>
                   ))}
