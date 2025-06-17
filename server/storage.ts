@@ -271,15 +271,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteService(id: number): Promise<void> {
-    // First check if there are any orders referencing this service
-    const existingOrders = await db
+    // First check if there are any active orders referencing this service
+    const activeOrders = await db
       .select()
       .from(orders)
-      .where(eq(orders.serviceId, id))
+      .where(and(
+        eq(orders.serviceId, id),
+        not(eq(orders.status, 'completed')),
+        not(eq(orders.status, 'cancelled'))
+      ))
       .limit(1);
 
-    if (existingOrders.length > 0) {
-      throw new Error('Cannot delete service: There are existing orders using this service. Please complete or cancel all orders first.');
+    if (activeOrders.length > 0) {
+      throw new Error('Cannot delete service: There are active orders using this service. Please complete or cancel all active orders first.');
     }
 
     await db.delete(services).where(eq(services.id, id));
