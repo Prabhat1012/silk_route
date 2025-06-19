@@ -56,7 +56,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white">
+    <div className="min-h-screen bg-white">
       <Navbar />
 
       {/* Hero Section + How to Order Guide Combined */}
