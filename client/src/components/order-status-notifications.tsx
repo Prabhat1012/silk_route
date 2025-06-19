@@ -42,11 +42,17 @@ export default function OrderStatusNotifications() {
       setIsConnected(true);
       setSocket(ws);
       
-      // Send admin identification
-      ws.send(JSON.stringify({
-        type: 'admin_connect',
-        userId: (user as any)?.id
-      }));
+      // Get token from localStorage and authenticate
+      const token = localStorage.getItem('token');
+      if (token) {
+        ws.send(JSON.stringify({
+          type: 'auth',
+          token: token
+        }));
+      } else {
+        console.error('No authentication token found');
+        setIsConnected(false);
+      }
     };
 
     ws.onmessage = (event) => {

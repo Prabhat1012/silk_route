@@ -1204,6 +1204,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
   
+  // Test notification endpoint for debugging
+  app.post('/api/admin/test-notification', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      broadcastToAdmins({
+        type: 'new_order',
+        message: 'Test notification - New order received',
+        data: {
+          orderId: 999,
+          serviceName: 'Test Service',
+          amount: '10.00',
+          quantity: 1000,
+          userEmail: 'test@example.com',
+          timestamp: new Date().toISOString()
+        }
+      });
+      
+      res.json({ message: 'Test notification sent successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to send test notification' });
+    }
+  });
+
   return httpServer;
 }
 
