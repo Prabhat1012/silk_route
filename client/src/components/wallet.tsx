@@ -33,6 +33,55 @@ interface Transaction {
   createdAt: string;
 }
 
+// Animated Counter Component
+const AnimatedBalance = ({ value, duration = 1000 }: { value: string; duration?: number }) => {
+  const [displayValue, setDisplayValue] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const animationRef = useRef<number>();
+
+  const numericValue = parseFloat(value) || 0;
+
+  useEffect(() => {
+    setIsAnimating(true);
+    const startTime = Date.now();
+    const startValue = displayValue;
+    const endValue = numericValue;
+    const change = endValue - startValue;
+
+    const animate = () => {
+      const now = Date.now();
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+
+      // Easing function for smooth animation
+      const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+      const currentValue = startValue + (change * easeOutQuart);
+
+      setDisplayValue(currentValue);
+
+      if (progress < 1) {
+        animationRef.current = requestAnimationFrame(animate);
+      } else {
+        setIsAnimating(false);
+      }
+    };
+
+    animationRef.current = requestAnimationFrame(animate);
+
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+      }
+    };
+  }, [numericValue, duration]);
+
+  return (
+    <span className={`transition-all duration-300 ${isAnimating ? 'text-green-600' : ''}`}>
+      {formatCurrency(displayValue.toFixed(2))}
+    </span>
+  );
+};
+
 export default function Wallet() {
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
   const { toast } = useToast();
@@ -170,9 +219,11 @@ export default function Wallet() {
           <p className="text-gray-600 text-lg">Manage your funds and view transaction history</p>
           {user && (
             <div className="mt-4 flex justify-center items-center gap-4">
-              <div className="bg-gradient-to-r from-green-100 to-blue-100 px-6 py-3 rounded-lg">
+              <div className="bg-gradient-to-r from-green-100 to-blue-100 px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 border border-green-200">
                 <span className="text-sm text-gray-600">Current Balance: </span>
-                <span className="font-bold text-green-600 text-xl">{formatCurrency(parseFloat(user.balance || "0"))}</span>
+                <span className="font-bold text-xl">
+                  <AnimatedBalance value={user.balance || "0"} duration={1500} />
+                </span>
               </div>
             </div>
           )}

@@ -63,7 +63,8 @@ export function useAuth() {
   const logout = () => {
     localStorage.removeItem("auth_token");
     queryClient.clear();
-    window.location.href = "/";
+    // Force a page refresh to ensure clean state and redirect to landing
+    window.location.reload();
   };
 
   return {
