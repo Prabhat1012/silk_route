@@ -423,10 +423,7 @@ export default function Landing() {
               </CarouselNext>
             </Carousel>
             
-            {/* Touch Instructions */}
-            <div className="text-center mt-8">
-              <p className="text-gray-500 text-sm">👆 Swipe left or right to see more testimonials</p>
-            </div>
+            
           </div>
         </div>
       </section>
