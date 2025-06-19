@@ -341,33 +341,33 @@ export default function Landing() {
 
           {/* Additional Features Grid */}
           <div className="grid md:grid-cols-4 gap-6">
-            <div className="text-center p-6">
-              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-6 h-6 text-green-600" />
+            <div className="text-center p-6 group hover:bg-gradient-to-br hover:from-green-50 hover:to-white rounded-2xl transition-all duration-500 hover:scale-105 hover:shadow-xl animate-slide-up" style={{ animationDelay: '0.1s' }}>
+              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-green-200 transition-all duration-300 group-hover:shadow-lg">
+                <CheckCircle className="w-6 h-6 text-green-600 group-hover:animate-bounce" />
               </div>
-              <h4 className="font-semibold text-gray-900 mb-2">Money Back Guarantee</h4>
-              <p className="text-sm text-gray-600">100% refund if not satisfied</p>
+              <h4 className="font-semibold text-gray-900 mb-2 group-hover:text-green-700 transition-colors duration-300">Money Back Guarantee</h4>
+              <p className="text-sm text-gray-600 group-hover:text-green-600 transition-colors duration-300">100% refund if not satisfied</p>
             </div>
-            <div className="text-center p-6">
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Users className="w-6 h-6 text-blue-600" />
+            <div className="text-center p-6 group hover:bg-gradient-to-br hover:from-blue-50 hover:to-white rounded-2xl transition-all duration-500 hover:scale-105 hover:shadow-xl animate-slide-up" style={{ animationDelay: '0.2s' }}>
+              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-blue-200 transition-all duration-300 group-hover:shadow-lg">
+                <Users className="w-6 h-6 text-blue-600 group-hover:animate-pulse" />
               </div>
-              <h4 className="font-semibold text-gray-900 mb-2">Real Users</h4>
-              <p className="text-sm text-gray-600">Genuine followers and engagement</p>
+              <h4 className="font-semibold text-gray-900 mb-2 group-hover:text-blue-700 transition-colors duration-300">Real Users</h4>
+              <p className="text-sm text-gray-600 group-hover:text-blue-600 transition-colors duration-300">Genuine followers and engagement</p>
             </div>
-            <div className="text-center p-6">
-              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <TrendingUpIcon className="w-6 h-6 text-purple-600" />
+            <div className="text-center p-6 group hover:bg-gradient-to-br hover:from-purple-50 hover:to-white rounded-2xl transition-all duration-500 hover:scale-105 hover:shadow-xl animate-slide-up" style={{ animationDelay: '0.3s' }}>
+              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-purple-200 transition-all duration-300 group-hover:shadow-lg">
+                <TrendingUpIcon className="w-6 h-6 text-purple-600 group-hover:animate-bounce" />
               </div>
-              <h4 className="font-semibold text-gray-900 mb-2">Gradual Delivery</h4>
-              <p className="text-sm text-gray-600">Natural growth patterns</p>
+              <h4 className="font-semibold text-gray-900 mb-2 group-hover:text-purple-700 transition-colors duration-300">Gradual Delivery</h4>
+              <p className="text-sm text-gray-600 group-hover:text-purple-600 transition-colors duration-300">Natural growth patterns</p>
             </div>
-            <div className="text-center p-6">
-              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Star className="w-6 h-6 text-orange-600" />
+            <div className="text-center p-6 group hover:bg-gradient-to-br hover:from-orange-50 hover:to-white rounded-2xl transition-all duration-500 hover:scale-105 hover:shadow-xl animate-slide-up" style={{ animationDelay: '0.4s' }}>
+              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-orange-200 transition-all duration-300 group-hover:shadow-lg">
+                <Star className="w-6 h-6 text-orange-600 group-hover:animate-spin" />
               </div>
-              <h4 className="font-semibold text-gray-900 mb-2">Premium Quality</h4>
-              <p className="text-sm text-gray-600">High retention rates</p>
+              <h4 className="font-semibold text-gray-900 mb-2 group-hover:text-orange-700 transition-colors duration-300">Premium Quality</h4>
+              <p className="text-sm text-gray-600 group-hover:text-orange-600 transition-colors duration-300">High retention rates</p>
             </div>
           </div>
         </div>
