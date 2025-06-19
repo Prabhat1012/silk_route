@@ -238,7 +238,18 @@ export default function Landing() {
             <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight animate-slide-up text-center">
               Boost Your
               <br />
-              <span className="bg-gradient-to-r from-silk-blue to-silk-purple bg-clip-text text-transparent">
+              <span className={`
+                ${platforms[currentIndex] === 'Instagram' ? 'bg-gradient-to-r from-pink-500 to-purple-600' : ''}
+                ${platforms[currentIndex] === 'Facebook' ? 'bg-gradient-to-r from-blue-600 to-blue-700' : ''}
+                ${platforms[currentIndex] === 'YouTube' ? 'bg-gradient-to-r from-red-600 to-red-700' : ''}
+                ${platforms[currentIndex] === 'TikTok' ? 'bg-gradient-to-r from-black to-gray-800' : ''}
+                ${platforms[currentIndex] === 'Twitter' ? 'bg-gradient-to-r from-blue-400 to-blue-500' : ''}
+                ${platforms[currentIndex] === 'LinkedIn' ? 'bg-gradient-to-r from-blue-700 to-blue-800' : ''}
+                ${platforms[currentIndex] === 'Snapchat' ? 'bg-gradient-to-r from-yellow-400 to-yellow-500' : ''}
+                ${platforms[currentIndex] === 'Pinterest' ? 'bg-gradient-to-r from-red-500 to-red-600' : ''}
+                ${platforms[currentIndex] === 'Social Media' ? 'bg-gradient-to-r from-blue-600 to-purple-600' : ''}
+                bg-clip-text text-transparent
+              `}>
                 {currentText}
                 <span className={`${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100`}>|</span>
               </span>
