@@ -67,15 +67,17 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow border border-gray-200">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md shadow-xl border border-gray-200 bg-white/95 backdrop-blur-sm rounded-xl">
         <CardHeader className="text-center">
           <div className="flex items-center justify-center space-x-3 mb-4">
-            <img 
-              src={logoImage} 
-              alt="Silk Route Logo" 
-              className="w-10 h-10 object-contain"
-            />
+            <div className="p-2 bg-gray-50 rounded-lg shadow-sm">
+              <img 
+                src={logoImage} 
+                alt="Silk Route Logo" 
+                className="w-8 h-8 object-contain"
+              />
+            </div>
             <div className="flex flex-col">
               <span className="text-lg font-medium text-gray-800">Silk Route</span>
               <span className="text-xs text-gray-500 -mt-1">Social Media Services</span>
@@ -99,7 +101,7 @@ export default function Register() {
                       <FormControl>
                         <Input
                           placeholder="First name"
-                          className="border-gray-300"
+                          className="border-gray-300 shadow-sm focus:shadow-md transition-shadow"
                           {...field}
                         />
                       </FormControl>
@@ -116,7 +118,7 @@ export default function Register() {
                       <FormControl>
                         <Input
                           placeholder="Last name"
-                          className="border-gray-300"
+                          className="border-gray-300 shadow-sm focus:shadow-md transition-shadow"
                           {...field}
                         />
                       </FormControl>
@@ -136,7 +138,7 @@ export default function Register() {
                       <Input
                         type="email"
                         placeholder="Enter your email"
-                        className="border-gray-300"
+                        className="border-gray-300 shadow-sm focus:shadow-md transition-shadow"
                         {...field}
                       />
                     </FormControl>
@@ -155,7 +157,7 @@ export default function Register() {
                       <Input
                         type="password"
                         placeholder="Create a password"
-                        className="border-gray-300"
+                        className="border-gray-300 shadow-sm focus:shadow-md transition-shadow"
                         {...field}
                       />
                     </FormControl>
@@ -174,7 +176,7 @@ export default function Register() {
                       <Input
                         type="password"
                         placeholder="Confirm your password"
-                        className="border-gray-300"
+                        className="border-gray-300 shadow-sm focus:shadow-md transition-shadow"
                         {...field}
                       />
                     </FormControl>
@@ -185,7 +187,7 @@ export default function Register() {
               
               <Button
                 type="submit"
-                className="w-full bg-gray-800 hover:bg-gray-900 text-white"
+                className="w-full bg-gray-800 hover:bg-gray-900 text-white shadow-lg hover:shadow-xl transition-shadow"
                 disabled={isRegisterLoading}
               >
                 {isRegisterLoading ? "Creating account..." : "Create Account"}

@@ -53,19 +53,21 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow border border-gray-200">
-        <div className="absolute top-4 right-4 bg-gray-600 text-white text-xs px-2 py-1 rounded">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md shadow-xl border border-gray-200 bg-white/95 backdrop-blur-sm rounded-xl">
+        <div className="absolute top-4 right-4 bg-gray-700 text-white text-xs px-2 py-1 rounded shadow-sm">
           ADMIN
         </div>
         
         <CardHeader className="text-center pt-12">
           <div className="flex items-center justify-center space-x-3 mb-4">
-            <img 
-              src={logoImage} 
-              alt="Silk Route Logo" 
-              className="w-10 h-10 object-contain"
-            />
+            <div className="p-2 bg-gray-50 rounded-lg shadow-sm">
+              <img 
+                src={logoImage} 
+                alt="Silk Route Logo" 
+                className="w-8 h-8 object-contain"
+              />
+            </div>
             <div className="flex flex-col">
               <span className="text-lg font-medium text-gray-800">Silk Route</span>
               <span className="text-xs text-gray-500 -mt-1">Admin Panel</span>
@@ -89,7 +91,7 @@ export default function AdminLogin() {
                       <Input
                         type="email"
                         placeholder="Enter admin email"
-                        className="border-gray-300"
+                        className="border-gray-300 shadow-sm focus:shadow-md transition-shadow"
                         {...field}
                       />
                     </FormControl>
@@ -108,7 +110,7 @@ export default function AdminLogin() {
                       <Input
                         type="password"
                         placeholder="Enter admin password"
-                        className="border-gray-300"
+                        className="border-gray-300 shadow-sm focus:shadow-md transition-shadow"
                         {...field}
                       />
                     </FormControl>
@@ -119,7 +121,7 @@ export default function AdminLogin() {
               
               <Button
                 type="submit"
-                className="w-full bg-gray-800 hover:bg-gray-900 text-white"
+                className="w-full bg-gray-800 hover:bg-gray-900 text-white shadow-lg hover:shadow-xl transition-shadow"
                 disabled={isLoginLoading}
               >
                 {isLoginLoading ? "Signing in..." : "Admin Sign In"}
@@ -135,7 +137,7 @@ export default function AdminLogin() {
               </Link>
             </p>
 
-            <div className="p-3 bg-gray-100 rounded">
+            <div className="p-3 bg-gray-100 rounded-lg shadow-sm">
               <p className="text-xs text-gray-700">
                 <strong>Default Admin:</strong><br />
                 Email: admin@silkroute.com<br />
