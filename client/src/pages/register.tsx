@@ -67,66 +67,39 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-950 to-pink-950 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Background Effects */}
-      <div className="absolute inset-0 bg-[conic-gradient(at_top,_var(--tw-gradient-stops))] from-indigo-900/20 via-purple-900/10 to-pink-900/20"></div>
-      <div className="absolute top-1/3 left-1/3 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-1/3 right-1/3 w-80 h-80 bg-pink-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-r from-purple-500/5 to-pink-500/5 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
-      
-      <Card className="w-full max-w-md relative bg-white/5 backdrop-blur-2xl border border-white/10 shadow-2xl hover:shadow-purple-500/20 transition-all duration-500 rounded-3xl overflow-hidden group">
-        {/* Glassmorphism border effect */}
-        <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-indigo-500/20 via-purple-500/20 to-pink-500/20 p-[1px]">
-          <div className="absolute inset-[1px] rounded-3xl bg-slate-900/90 backdrop-blur-2xl"></div>
-        </div>
-        
-        {/* Floating Elements */}
-        <div className="absolute top-6 right-6 w-2 h-2 bg-indigo-400 rounded-full animate-bounce opacity-70"></div>
-        <div className="absolute bottom-8 left-8 w-1 h-1 bg-pink-400 rounded-full animate-ping opacity-80"></div>
-        <div className="absolute top-1/2 right-4 w-1 h-1 bg-purple-400 rounded-full animate-pulse"></div>
-        
-        <CardHeader className="text-center relative z-10 pb-6 pt-8">
-          <div className="flex items-center justify-center space-x-4 mb-6 group-hover:scale-105 transition-transform duration-300">
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 rounded-2xl blur-xl opacity-60 group-hover:opacity-80 transition-opacity duration-300"></div>
-              <div className="relative bg-gradient-to-r from-slate-800 to-slate-900 p-3 rounded-2xl border border-white/20">
-                <img 
-                  src={logoImage} 
-                  alt="Silk Route Logo" 
-                  className="w-12 h-12 object-contain drop-shadow-2xl"
-                />
-              </div>
-            </div>
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md shadow border border-gray-200">
+        <CardHeader className="text-center">
+          <div className="flex items-center justify-center space-x-3 mb-4">
+            <img 
+              src={logoImage} 
+              alt="Silk Route Logo" 
+              className="w-10 h-10 object-contain"
+            />
             <div className="flex flex-col">
-              <span className="text-xl font-bold bg-gradient-to-r from-white via-purple-200 to-pink-200 bg-clip-text text-transparent tracking-wide">SILK ROUTE</span>
-              <span className="text-xs text-purple-300 -mt-1">Social Media Services</span>
+              <span className="text-lg font-medium text-gray-800">Silk Route</span>
+              <span className="text-xs text-gray-500 -mt-1">Social Media Services</span>
             </div>
           </div>
           
-          <div className="space-y-3">
-            <CardTitle className="text-2xl font-bold text-white mb-2">Join Our Community</CardTitle>
-            <div className="flex items-center justify-center space-x-2">
-              <div className="w-12 h-0.5 bg-gradient-to-r from-transparent via-purple-400 to-transparent rounded-full"></div>
-              <p className="text-sm text-purple-200 font-medium">Start your social media journey</p>
-              <div className="w-12 h-0.5 bg-gradient-to-r from-transparent via-purple-400 to-transparent rounded-full"></div>
-            </div>
-          </div>
+          <CardTitle className="text-xl text-gray-800 mb-1">Create Account</CardTitle>
+          <p className="text-sm text-gray-600">Join our platform</p>
         </CardHeader>
         
-        <CardContent className="relative z-10 px-8 pb-8">
+        <CardContent className="px-6 pb-6">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-              <div className="grid grid-cols-2 gap-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
                 <FormField
                   control={form.control}
                   name="firstName"
                   render={({ field }) => (
-                    <FormItem className="space-y-2">
-                      <FormLabel className="text-sm font-semibold text-purple-200">First Name</FormLabel>
+                    <FormItem>
+                      <FormLabel className="text-sm text-gray-700">First Name</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="First name"
-                          className="bg-white/5 border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-purple-300 focus:border-purple-400 focus:ring-purple-400/30 transition-all duration-300 hover:bg-white/10 backdrop-blur-sm"
+                          className="border-gray-300"
                           {...field}
                         />
                       </FormControl>
@@ -138,12 +111,12 @@ export default function Register() {
                   control={form.control}
                   name="lastName"
                   render={({ field }) => (
-                    <FormItem className="space-y-2">
-                      <FormLabel className="text-sm font-semibold text-purple-200">Last Name</FormLabel>
+                    <FormItem>
+                      <FormLabel className="text-sm text-gray-700">Last Name</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="Last name"
-                          className="bg-white/5 border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-purple-300 focus:border-purple-400 focus:ring-purple-400/30 transition-all duration-300 hover:bg-white/10 backdrop-blur-sm"
+                          className="border-gray-300"
                           {...field}
                         />
                       </FormControl>
@@ -157,13 +130,13 @@ export default function Register() {
                 control={form.control}
                 name="email"
                 render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel className="text-sm font-semibold text-purple-200">Email Address</FormLabel>
+                  <FormItem>
+                    <FormLabel className="text-sm text-gray-700">Email</FormLabel>
                     <FormControl>
                       <Input
                         type="email"
                         placeholder="Enter your email"
-                        className="bg-white/5 border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-purple-300 focus:border-purple-400 focus:ring-purple-400/30 transition-all duration-300 hover:bg-white/10 backdrop-blur-sm"
+                        className="border-gray-300"
                         {...field}
                       />
                     </FormControl>
@@ -176,13 +149,13 @@ export default function Register() {
                 control={form.control}
                 name="password"
                 render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel className="text-sm font-semibold text-purple-200">Password</FormLabel>
+                  <FormItem>
+                    <FormLabel className="text-sm text-gray-700">Password</FormLabel>
                     <FormControl>
                       <Input
                         type="password"
                         placeholder="Create a password"
-                        className="bg-white/5 border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-purple-300 focus:border-purple-400 focus:ring-purple-400/30 transition-all duration-300 hover:bg-white/10 backdrop-blur-sm"
+                        className="border-gray-300"
                         {...field}
                       />
                     </FormControl>
@@ -195,13 +168,13 @@ export default function Register() {
                 control={form.control}
                 name="confirmPassword"
                 render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel className="text-sm font-semibold text-purple-200">Confirm Password</FormLabel>
+                  <FormItem>
+                    <FormLabel className="text-sm text-gray-700">Confirm Password</FormLabel>
                     <FormControl>
                       <Input
                         type="password"
                         placeholder="Confirm your password"
-                        className="bg-white/5 border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-purple-300 focus:border-purple-400 focus:ring-purple-400/30 transition-all duration-300 hover:bg-white/10 backdrop-blur-sm"
+                        className="border-gray-300"
                         {...field}
                       />
                     </FormControl>
@@ -210,59 +183,23 @@ export default function Register() {
                 )}
               />
               
-              <div className="pt-4">
-                <Button
-                  type="submit"
-                  className="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:via-purple-500 hover:to-pink-500 text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl hover:shadow-purple-500/40 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] relative overflow-hidden group border-0"
-                  disabled={isRegisterLoading}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-pulse"></div>
-                  <span className="relative z-10">
-                    {isRegisterLoading ? (
-                      <div className="flex items-center justify-center space-x-2">
-                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                        <span>Creating account...</span>
-                      </div>
-                    ) : (
-                      "Create Account"
-                    )}
-                  </span>
-                </Button>
-              </div>
+              <Button
+                type="submit"
+                className="w-full bg-gray-800 hover:bg-gray-900 text-white"
+                disabled={isRegisterLoading}
+              >
+                {isRegisterLoading ? "Creating account..." : "Create Account"}
+              </Button>
             </form>
           </Form>
           
-          <div className="mt-6 pt-6 border-t border-white/10 text-center relative">
-            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-8 h-0.5 bg-gradient-to-r from-transparent via-purple-400 to-transparent"></div>
-            
-            <p className="text-sm text-purple-200 font-medium mb-4">
+          <div className="mt-6 pt-4 border-t border-gray-200 text-center">
+            <p className="text-sm text-gray-600">
               Already have an account?{' '}
-              <Link 
-                href="/login" 
-                className="text-pink-400 hover:text-pink-300 font-semibold transition-colors duration-300 relative group"
-              >
-                <span className="relative z-10">Sign in here</span>
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-pink-400 to-purple-400 transition-all duration-300 group-hover:w-full"></span>
+              <Link href="/login" className="text-gray-800 hover:underline">
+                Sign in here
               </Link>
             </p>
-            
-            {/* Trust Indicators */}
-            <div className="mt-4 flex items-center justify-center space-x-4 text-xs text-purple-300">
-              <div className="flex items-center space-x-1">
-                <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                <span>Secure Registration</span>
-              </div>
-              <div className="w-1 h-1 bg-purple-300 rounded-full"></div>
-              <div className="flex items-center space-x-1">
-                <div className="w-2 h-2 bg-indigo-400 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }}></div>
-                <span>Instant Access</span>
-              </div>
-              <div className="w-1 h-1 bg-purple-300 rounded-full"></div>
-              <div className="flex items-center space-x-1">
-                <div className="w-2 h-2 bg-pink-400 rounded-full animate-pulse" style={{ animationDelay: '1s' }}></div>
-                <span>24/7 Support</span>
-              </div>
-            </div>
           </div>
         </CardContent>
       </Card>
