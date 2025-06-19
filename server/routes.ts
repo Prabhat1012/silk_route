@@ -65,16 +65,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       console.warn('Default data initialization failed:', errorMessage);
+      console.warn('Error details:', error);
       // Retry in 30 seconds for Railway
-      setTimeout(initializeInBackground, 30000);
+      setTimeout(() => {
+        initializeInBackground().catch((retryError) => {
+          console.error('Retry initialization failed:', retryError);
+        });
+      }, 30000);
     }
   };
 
   // Start initialization in background for Railway
   if (process.env.NODE_ENV === 'production' || process.env.RAILWAY_ENVIRONMENT) {
-    setTimeout(initializeInBackground, 1000);
+    setTimeout(() => {
+      initializeInBackground().catch((error) => {
+        console.error('Background initialization failed:', error);
+      });
+    }, 5000); // Increased delay for Railway
   } else {
-    await initializeInBackground();
+    // For development, try initialization but don't block server startup
+    initializeInBackground().catch((error) => {
+      console.error('Initial data setup failed, continuing without it:', error);
+    });
   }
 
   // Simple health check endpoint for Railway (no database dependency)
@@ -1231,10 +1243,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 // Initialize default data for the application
 async function initializeDefaultData() {
+  // Test database connection first
+  try {
+    console.log('Testing database connection...');
+    await storage.getAllUsers(); // Simple test query
+    console.log('Database connection successful');
+  } catch (error) {
+    console.error('Database connection failed:', error);
+    throw new Error('Database not ready');
+  }
+
   try {
     // Check if admin user exists
+    console.log('Checking for admin user...');
     const adminUser = await storage.getUserByEmail('admin@silkroute.com');
     if (!adminUser) {
+      console.log('Creating admin user...');
       const hashedPassword = await bcrypt.hash('admin123', 10);
       const adminUserData = insertAdminUserSchema.parse({
         email: 'admin@silkroute.com',
@@ -1243,14 +1267,17 @@ async function initializeDefaultData() {
         lastName: 'User',
         isAdmin: true,
       });
-      const adminUser = await storage.createUser(adminUserData);
-      
+      await storage.createUser(adminUserData);
       console.log('Admin user created successfully');
+    } else {
+      console.log('Admin user already exists');
     }
 
     // Check if platforms exist
+    console.log('Checking for platforms...');
     const platforms = await storage.getPlatforms();
     if (platforms.length === 0) {
+      console.log('Creating default platforms...');
       // Create default platforms
       const defaultPlatforms = [
         { name: 'Facebook', icon: 'fab fa-facebook', color: 'bg-blue-500' },
