@@ -26,10 +26,17 @@
   --ring: hsl(20, 14.3%, 4.1%);
   --radius: 0.5rem;
 
-  /* Silk Route custom colors */
+  /* Silk Route custom colors - Enhanced for 3D theme */
   --silk-red: hsl(345, 82%, 51%);
   --silk-blue: hsl(217, 91%, 60%);
   --silk-purple: hsl(249, 58%, 62%);
+  
+  /* 3D Theme Colors */
+  --purple-primary: hsl(262, 83%, 58%);
+  --purple-secondary: hsl(252, 75%, 65%);
+  --blue-primary: hsl(217, 91%, 60%);
+  --blue-secondary: hsl(207, 90%, 54%);
+  --cyan-accent: hsl(189, 94%, 43%);
   --silk-gray-50: hsl(210, 40%, 98%);
   --silk-gray-100: hsl(210, 40%, 96%);
   --silk-gray-200: hsl(214, 32%, 91%);
@@ -131,6 +138,36 @@
 
   .animate-bounce-gentle {
     animation: bounceGentle 2s infinite;
+  }
+
+  /* Modern 3D Theme Utilities */
+  .card-3d {
+    @apply shadow-2xl border-0 bg-white hover:shadow-purple-500/20 transition-all duration-500 rounded-2xl relative overflow-hidden;
+  }
+
+  .card-3d::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(59, 130, 246, 0.2), rgba(6, 182, 212, 0.2));
+    padding: 1px;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: exclude;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent;
+  }
+
+  .button-3d {
+    @apply bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg hover:shadow-purple-500/30 rounded-xl transition-all duration-300;
+  }
+
+  .input-3d {
+    @apply bg-white border-purple-200 rounded-xl shadow-lg hover:shadow-purple-500/20 transition-all duration-300;
   }
 
   @keyframes fadeIn {

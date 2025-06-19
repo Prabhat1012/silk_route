@@ -28,8 +28,8 @@ function Router() {
   // Show loading spinner while checking authentication
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-white">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-silk-blue"></div>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50/50 to-blue-50/50">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 shadow-lg"></div>
       </div>
     );
   }

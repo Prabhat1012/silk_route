@@ -33,15 +33,15 @@ export default function PlatformGrid({ onPlatformSelect }: PlatformGridProps) {
 
   if (isLoading) {
     return (
-      <section className="py-8 bg-white">
+      <section className="py-8 bg-gradient-to-br from-purple-50/50 to-blue-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Select Services</h2>
-            <p className="text-gray-600">Choose your preferred social media platform</p>
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">Select Services</h2>
+            <p className="text-purple-700">Choose your preferred social media platform</p>
           </div>
           <div className="grid grid-cols-5 gap-3 mb-6">
             {[...Array(10)].map((_, i) => (
-              <div key={i} className="bg-gray-200 animate-pulse rounded-lg p-3 h-16"></div>
+              <div key={i} className="bg-gradient-to-br from-purple-100 to-blue-100 animate-pulse rounded-xl p-3 h-16 shadow-lg"></div>
             ))}
           </div>
         </div>
@@ -50,11 +50,11 @@ export default function PlatformGrid({ onPlatformSelect }: PlatformGridProps) {
   }
 
   return (
-    <section className="py-8 bg-white">
+    <section className="py-8 bg-gradient-to-br from-purple-50/50 to-blue-50/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Select Services</h2>
-          <p className="text-gray-600">Choose your preferred social media platform</p>
+          <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">Select Services</h2>
+          <p className="text-purple-700">Choose your preferred social media platform</p>
         </div>
         
         {/* Platform Grid */}
@@ -63,14 +63,23 @@ export default function PlatformGrid({ onPlatformSelect }: PlatformGridProps) {
             <div
               key={platform.id}
               onClick={() => handlePlatformClick(platform)}
-              className={`bg-white hover:bg-gray-50 border-2 transition-all cursor-pointer group animate-slide-up ${
+              className={`bg-white hover:shadow-lg hover:shadow-purple-500/20 border-0 transition-all duration-300 cursor-pointer group animate-slide-up rounded-xl p-3 shadow-md relative overflow-hidden ${
                 selectedPlatform === platform.id
-                  ? 'border-silk-red shadow-lg'
-                  : 'border-gray-200 hover:border-silk-blue'
-              } rounded-lg p-3`}
+                  ? 'shadow-xl shadow-purple-500/30 scale-105'
+                  : 'hover:scale-102'
+              }`}
             >
-              <div className="flex flex-col items-center space-y-2">
-                <div className={`w-10 h-10 ${platform.color} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform`}>
+              {/* 3D Border Effect */}
+              <div className={`absolute inset-0 rounded-xl bg-gradient-to-r p-[1px] transition-all duration-300 ${
+                selectedPlatform === platform.id
+                  ? 'from-purple-500 via-blue-500 to-cyan-500'
+                  : 'from-purple-200 via-blue-200 to-cyan-200 group-hover:from-purple-400 group-hover:via-blue-400 group-hover:to-cyan-400'
+              }`}>
+                <div className="absolute inset-[1px] rounded-xl bg-white"></div>
+              </div>
+              
+              <div className="relative z-10 flex flex-col items-center space-y-2">
+                <div className={`w-10 h-10 ${platform.color} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg`}>
                   <i className={`${platform.icon} text-white text-lg`}></i>
                 </div>
                 <span className="font-medium text-gray-700 text-sm">{platform.name}</span>

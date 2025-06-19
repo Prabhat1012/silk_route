@@ -14,7 +14,7 @@ export default function SupportTicketButton() {
       <DialogTrigger asChild>
         <Button 
           variant="outline" 
-          className="flex items-center gap-2 bg-white hover:bg-gray-50 border-gray-300"
+          className="flex items-center gap-2 bg-white hover:bg-purple-50 border-purple-200 hover:border-purple-300 rounded-xl shadow-lg hover:shadow-purple-500/20 transition-all duration-300"
         >
           <MessageCircle className="h-4 w-4" />
           Need Help?

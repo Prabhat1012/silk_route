@@ -94,15 +94,15 @@ export default function OrderHistory() {
 
   if (isLoading) {
     return (
-      <section className="py-16 bg-gradient-to-br from-gray-50 to-white">
+      <section className="py-16 bg-gradient-to-br from-purple-50/50 to-blue-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Order History</h2>
-            <p className="text-gray-600">Loading your orders...</p>
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">Order History</h2>
+            <p className="text-purple-700">Loading your orders...</p>
           </div>
           <div className="space-y-4">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="bg-gray-200 animate-pulse rounded-xl p-6 h-24"></div>
+              <div key={i} className="bg-gradient-to-br from-purple-100 to-blue-100 animate-pulse rounded-xl p-6 h-24 shadow-lg"></div>
             ))}
           </div>
         </div>
@@ -111,17 +111,17 @@ export default function OrderHistory() {
   }
 
   return (
-    <section className="py-16 bg-gradient-to-br from-gray-50 to-white">
+    <section className="py-16 bg-gradient-to-br from-purple-50/50 to-blue-50/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
           <div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Order History</h2>
-            <p className="text-gray-600">Track your orders and view delivery status</p>
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">Order History</h2>
+            <p className="text-purple-700">Track your orders and view delivery status</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 mt-4 md:mt-0">
             <button
               onClick={() => refetch()}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors disabled:bg-gray-400"
+              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-4 py-2 rounded-xl font-medium transition-all duration-300 shadow-lg hover:shadow-purple-500/30 disabled:bg-gray-400"
               disabled={isLoading}
             >
               {isLoading ? 'Refreshing...' : 'Refresh'}
@@ -130,10 +130,10 @@ export default function OrderHistory() {
               placeholder="Search orders..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="bg-white border-gray-300 w-48"
+              className="bg-white border-purple-200 w-48 rounded-xl shadow-lg hover:shadow-purple-500/20 transition-all duration-300"
             />
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="bg-white border-gray-300 w-40">
+              <SelectTrigger className="bg-white border-purple-200 w-40 rounded-xl shadow-lg hover:shadow-purple-500/20 transition-all duration-300">
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>
               <SelectContent>
@@ -150,13 +150,16 @@ export default function OrderHistory() {
         {/* Order Cards */}
         <div className="space-y-4">
           {filteredOrders.length === 0 ? (
-            <Card className="border border-gray-200">
-              <CardContent className="py-12 text-center">
-                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-shopping-cart text-2xl text-gray-400"></i>
+            <Card className="shadow-2xl border-0 bg-white hover:shadow-purple-500/20 transition-all duration-500 rounded-2xl relative overflow-hidden">
+              <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/20 via-blue-500/20 to-cyan-500/20 p-[1px]">
+                <div className="absolute inset-[1px] rounded-2xl bg-white"></div>
+              </div>
+              <CardContent className="relative z-10 py-12 text-center">
+                <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                  <i className="fas fa-shopping-cart text-2xl text-purple-500"></i>
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">No orders found</h3>
-                <p className="text-gray-600">
+                <h3 className="text-lg font-semibold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2">No orders found</h3>
+                <p className="text-purple-700">
                   {orders.length === 0
                     ? "You haven't placed any orders yet. Start by selecting a service above!"
                     : "No orders match your current filters. Try adjusting your search criteria."
@@ -166,12 +169,15 @@ export default function OrderHistory() {
             </Card>
           ) : (
             filteredOrders.map((order) => (
-              <Card key={order.id} className="border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-                <CardContent className="p-6">
+              <Card key={order.id} className="shadow-2xl border-0 bg-white hover:shadow-purple-500/20 transition-all duration-500 rounded-2xl relative overflow-hidden">
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/20 via-blue-500/20 to-cyan-500/20 p-[1px]">
+                  <div className="absolute inset-[1px] rounded-2xl bg-white"></div>
+                </div>
+                <CardContent className="relative z-10 p-6">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between">
                     <div className="flex items-start space-x-4">
                       {order.service?.category?.platform && (
-                        <div className={`w-12 h-12 ${order.service.category.platform.color} rounded-lg flex items-center justify-center`}>
+                        <div className={`w-12 h-12 ${order.service.category.platform.color} rounded-xl flex items-center justify-center shadow-lg`}>
                           <i className={`${order.service.category.platform.icon} text-white text-lg`}></i>
                         </div>
                       )}

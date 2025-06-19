@@ -12,7 +12,7 @@ export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <nav className="bg-white/90 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-50">
+    <nav className="bg-white/95 backdrop-blur-sm border-b border-purple-200/50 sticky top-0 z-50 shadow-lg shadow-purple-500/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo - Click to scroll to top */}
@@ -34,28 +34,28 @@ export default function Navbar() {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-4">
             <div 
-              className="flex items-center space-x-2 bg-gray-100 px-3 py-2 rounded-full cursor-pointer hover:bg-gray-200 transition-colors"
+              className="flex items-center space-x-2 bg-gradient-to-r from-purple-50 to-blue-50 px-3 py-2 rounded-xl cursor-pointer hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300 border border-purple-200"
               onClick={() => document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' })}
             >
-              <WalletIcon className="h-4 w-4 text-gray-600" />
-              <span className="font-semibold text-gray-700">
+              <WalletIcon className="h-4 w-4 text-purple-600" />
+              <span className="font-semibold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
                 {formatCurrency(user?.balance || '0')}
               </span>
             </div>
             <SupportTicketButton />
             <Button 
-              className="bg-silk-red hover:bg-silk-red/90"
+              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg hover:shadow-purple-500/30 rounded-xl transition-all duration-300"
               onClick={() => document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' })}
             >
               Add Funds
             </Button>
             <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-silk-blue to-silk-purple rounded-full flex items-center justify-center">
+              <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full flex items-center justify-center shadow-lg">
                 <span className="text-white text-sm font-semibold">
                   {user?.firstName?.charAt(0) || 'U'}
                 </span>
               </div>
-              <Button variant="ghost" size="sm" onClick={logout}>
+              <Button variant="ghost" size="sm" onClick={logout} className="hover:bg-purple-50 hover:text-purple-700 rounded-xl transition-all duration-300">
                 Logout
               </Button>
             </div>
@@ -64,11 +64,11 @@ export default function Navbar() {
           {/* Mobile menu button and balance */}
           <div className="md:hidden flex items-center space-x-3">
             <div 
-              className="flex items-center space-x-2 bg-gray-100 px-2 py-1 rounded-full cursor-pointer hover:bg-gray-200 transition-colors"
+              className="flex items-center space-x-2 bg-gradient-to-r from-purple-50 to-blue-50 px-2 py-1 rounded-xl cursor-pointer hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300 border border-purple-200"
               onClick={() => document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' })}
             >
-              <WalletIcon className="h-3 w-3 text-gray-600" />
-              <span className="text-sm font-semibold text-gray-700">
+              <WalletIcon className="h-3 w-3 text-purple-600" />
+              <span className="text-sm font-semibold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
                 {formatCurrency(user?.balance || '0')}
               </span>
             </div>
@@ -87,7 +87,7 @@ export default function Navbar() {
         {isMobileMenuOpen && (
           <div className="md:hidden border-t border-gray-200 py-4 space-y-3">
             <div className="flex items-center space-x-2 px-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-silk-blue to-silk-purple rounded-full flex items-center justify-center">
+              <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full flex items-center justify-center shadow-lg">
                 <span className="text-white text-sm font-semibold">
                   {user?.firstName?.charAt(0) || 'U'}
                 </span>
@@ -101,7 +101,7 @@ export default function Navbar() {
               <SupportTicketButton />
               
               <Button 
-                className="w-full bg-silk-red hover:bg-silk-red/90 flex items-center justify-center gap-2"
+                className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg hover:shadow-purple-500/30 rounded-xl transition-all duration-300 flex items-center justify-center gap-2"
                 onClick={() => {
                   document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' });
                   setIsMobileMenuOpen(false);
@@ -113,7 +113,7 @@ export default function Navbar() {
               
               <Button 
                 variant="outline" 
-                className="w-full flex items-center justify-center gap-2"
+                className="w-full flex items-center justify-center gap-2 border-purple-200 hover:bg-purple-50 hover:text-purple-700 rounded-xl transition-all duration-300"
                 onClick={() => {
                   logout();
                   setIsMobileMenuOpen(false);
