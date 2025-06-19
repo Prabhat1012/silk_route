@@ -12,6 +12,8 @@ import Register from "@/pages/register";
 import AdminLogin from "@/pages/admin/login";
 import AdminDashboard from "@/pages/admin/dashboard";
 import NotFound from "@/pages/not-found";
+import TermsOfService from "@/pages/terms-of-service";
+import PrivacyPolicy from "@/pages/privacy-policy";
 
 interface User {
   id: number;
@@ -45,6 +47,8 @@ function Router() {
           <Route path="/login" component={Login} />
           <Route path="/register" component={Register} />
           <Route path="/admin/login" component={AdminLogin} />
+          <Route path="/terms-of-service" component={TermsOfService} />
+          <Route path="/privacy-policy" component={PrivacyPolicy} />
         </>
       ) : (
         <>
@@ -54,11 +58,15 @@ function Router() {
               <Route path="/admin" component={AdminDashboard} />
               <Route path="/home" component={AdminDashboard} />
               <Route path="/" component={AdminDashboard} />
+              <Route path="/terms-of-service" component={TermsOfService} />
+              <Route path="/privacy-policy" component={PrivacyPolicy} />
             </>
           ) : (
             <>
               <Route path="/" component={Home} />
               <Route path="/home" component={Home} />
+              <Route path="/terms-of-service" component={TermsOfService} />
+              <Route path="/privacy-policy" component={PrivacyPolicy} />
               <OrderStatusNotifications />
             </>
           )}

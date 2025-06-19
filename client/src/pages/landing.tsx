@@ -554,10 +554,14 @@ export default function Landing() {
             <div>
               <h4 className="font-semibold text-gray-900 mb-4">Support</h4>
               <ul className="space-y-2 text-sm text-gray-600">
-                <li><a href="#" className="hover:text-silk-blue transition-colors">Help Center</a></li>
-                <li><a href="#" className="hover:text-silk-blue transition-colors">Contact Us</a></li>
-                <li><a href="#" className="hover:text-silk-blue transition-colors">Terms of Service</a></li>
-                <li><a href="#" className="hover:text-silk-blue transition-colors">Privacy Policy</a></li>
+                <li><a href="/login" className="hover:text-silk-blue transition-colors">Help Center - Raise Ticket</a></li>
+                <li>
+                  <span className="text-gray-500">Contact Us:</span><br />
+                  <a href="mailto:kanumeena500@gmail.com" className="hover:text-silk-blue transition-colors">kanumeena500@gmail.com</a><br />
+                  <a href="mailto:kanu1meena@gmail.com" className="hover:text-silk-blue transition-colors">kanu1meena@gmail.com</a>
+                </li>
+                <li><a href="/terms-of-service" className="hover:text-silk-blue transition-colors">Terms of Service</a></li>
+                <li><a href="/privacy-policy" className="hover:text-silk-blue transition-colors">Privacy Policy</a></li>
               </ul>
             </div>
           </div>
