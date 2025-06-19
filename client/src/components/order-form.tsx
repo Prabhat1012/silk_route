@@ -274,7 +274,7 @@ export default function OrderForm() {
                     value={selectedCategoryId ? selectedCategoryId.toString() : ""} 
                     onValueChange={handleCategoryChange}
                   >
-                    <SelectTrigger className="w-full bg-gray-100 border border-gray-300 rounded-lg px-4 py-3">
+                    <SelectTrigger className="w-full bg-gradient-to-r from-white/80 to-white/90 border border-purple-200 rounded-xl px-4 py-3 shadow-lg hover:shadow-xl transform hover:scale-[1.01] transition-all duration-300 backdrop-blur-sm">
                       <SelectValue placeholder="Select a category" />
                     </SelectTrigger>
                     <SelectContent>
