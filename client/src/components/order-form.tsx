@@ -312,28 +312,19 @@ export default function OrderForm() {
 
                 {/* Service Description */}
                 {serviceWithDefaults && serviceWithDefaults.description && (
-                  <Card className="relative overflow-hidden bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 border-0 shadow-2xl hover:shadow-3xl transition-all duration-700 transform hover:scale-[1.02] hover:-rotate-1 group">
-                    {/* Animated Background */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-400/10 via-purple-400/10 to-pink-400/10 animate-pulse-subtle"></div>
-                    
+                  <Card className="relative overflow-hidden bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 border-0 shadow-lg hover:shadow-purple-200/60 transition-all duration-500 group">
                     {/* Glass Effect Overlay */}
                     <div className="absolute inset-0 bg-white/20 backdrop-blur-sm"></div>
                     
-                    {/* Floating Elements */}
-                    <div className="absolute top-4 right-4 w-2 h-2 bg-gradient-to-r from-blue-400 to-purple-400 rounded-full animate-bounce opacity-60"></div>
-                    <div className="absolute bottom-6 left-6 w-1 h-1 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full animate-ping"></div>
-                    
                     <CardContent className="relative p-6 z-10">
                       <div className="flex items-center justify-between mb-4">
-                        <h4 className="text-xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent group-hover:scale-105 transition-transform duration-300">
+                        <h4 className="text-xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent transition-all duration-300">
                           Service Description
                         </h4>
                         {serviceWithDefaults.isInstantStart && (
                           <div className="relative">
-                            {/* Glow Effect */}
-                            <div className="absolute inset-0 bg-green-400 rounded-full blur-md opacity-30 animate-pulse"></div>
-                            <div className="relative flex items-center text-sm text-green-700 bg-gradient-to-r from-green-100 to-emerald-100 px-4 py-2 rounded-full border border-green-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110">
-                              <BoltIcon className="w-4 h-4 mr-2 text-green-600 animate-bounce" />
+                            <div className="flex items-center text-sm text-green-700 bg-gradient-to-r from-green-100 to-emerald-100 px-4 py-2 rounded-full border border-green-200 shadow-lg hover:shadow-green-200/60 transition-all duration-300">
+                              <BoltIcon className="w-4 h-4 mr-2 text-green-600" />
                               <span className="font-semibold">Instant Start</span>
                             </div>
                           </div>
@@ -341,12 +332,12 @@ export default function OrderForm() {
                       </div>
                       
                       <div className="relative">
-                        {/* 3D Card Inner Container */}
-                        <div className="bg-white/80 backdrop-blur-lg rounded-2xl p-6 border border-white/30 shadow-inner transform hover:rotate-1 transition-all duration-500 hover:shadow-2xl group-hover:bg-white/90">
+                        {/* Card Inner Container */}
+                        <div className="bg-white/80 backdrop-blur-lg rounded-2xl p-6 border border-white/30 shadow-inner transition-all duration-500 hover:shadow-blue-200/40 group-hover:bg-white/90">
                           {/* Content Highlight Border */}
                           <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                           
-                          {/* Text with Gradient Effect */}
+                          {/* Text with Color Effect */}
                           <div className="relative z-10">
                             <p className="text-gray-800 leading-relaxed font-medium group-hover:text-gray-900 transition-colors duration-300">
                               {serviceWithDefaults.description}
@@ -357,9 +348,6 @@ export default function OrderForm() {
                           <div className="absolute top-2 left-2 w-3 h-3 border-l-2 border-t-2 border-blue-300 opacity-50 group-hover:opacity-100 transition-opacity duration-300"></div>
                           <div className="absolute bottom-2 right-2 w-3 h-3 border-r-2 border-b-2 border-purple-300 opacity-50 group-hover:opacity-100 transition-opacity duration-300"></div>
                         </div>
-                        
-                        {/* Floating Shadow */}
-                        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10 rounded-2xl transform translate-y-2 -z-10 blur-sm group-hover:translate-y-3 transition-transform duration-300"></div>
                       </div>
                     </CardContent>
                     
