@@ -257,6 +257,17 @@ export default function Wallet() {
                   <CardTitle className="text-xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">Add Amount</CardTitle>
                 </CardHeader>
                 <CardContent className="relative z-10 p-6">
+                  {/* Payment Instructions */}
+                  <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-purple-200">
+                    <h4 className="font-semibold text-purple-800 mb-2">Payment Instructions:</h4>
+                    <ul className="text-sm text-purple-700 space-y-1">
+                      <li>1. Scan the QR code above and make payment</li>
+                      <li>2. Enter the exact amount you paid</li>
+                      <li>3. Enter your UTR transaction number from your payment app</li>
+                      <li>4. Submit the request for verification</li>
+                    </ul>
+                  </div>
+                  
                   <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                       <FormField
@@ -264,7 +275,7 @@ export default function Wallet() {
                         name="amount"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Amount (₹)</FormLabel>
+                            <FormLabel>Amount (₹) - Enter the amount you paid to the QR code</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
@@ -313,11 +324,11 @@ export default function Wallet() {
                         name="referenceNumber"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Payment Reference/UTR Number</FormLabel>
+                            <FormLabel>UTR Transaction Number - Enter your payment transaction ID</FormLabel>
                             <FormControl>
                               <Input
                                 type="text"
-                                placeholder="Enter UTR or transaction reference number"
+                                placeholder="12-digit UTR number from your payment app"
                                 className="bg-white border border-purple-200 rounded-xl px-4 py-3 shadow-lg hover:shadow-purple-500/30 transition-all duration-300"
                                 {...field}
                               />
