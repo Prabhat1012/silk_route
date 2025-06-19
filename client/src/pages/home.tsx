@@ -60,7 +60,7 @@ export default function Home() {
       <Navbar />
 
       {/* Hero Section + How to Order Guide Combined */}
-      <section className="relative bg-gradient-to-br from-blue-50 via-purple-50 to-red-50 overflow-hidden">
+      <section className="relative bg-white overflow-hidden">
         {/* Hero Content */}
         <div className="py-12 lg:py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -138,7 +138,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="mt-12 bg-gradient-to-br from-cream-50 to-white rounded-2xl p-8 shadow-lg border border-gray-100 transform hover:scale-[1.02] transition-all duration-300">
+            <div className="mt-12 bg-white rounded-2xl p-8 shadow-lg border border-gray-100 transform hover:scale-[1.02] transition-all duration-300">
               <div className="text-center">
                 <h3 className="text-2xl font-bold text-gray-900 mb-4">Important Notes</h3>
                 <div className="grid md:grid-cols-3 gap-6 text-left">
