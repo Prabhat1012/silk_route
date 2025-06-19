@@ -263,7 +263,7 @@ export default function OrderForm() {
             <div className="absolute inset-[1px] rounded-2xl bg-white"></div>
           </div>
           <CardContent className="relative z-10 p-8">
-            <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent mb-8">Enter New Order Details</h3>
+            <h3 className="text-2xl font-bold text-black mb-8">Enter New Order Details</h3>
             
             <Form {...form}>
               <form key={formKey} onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
