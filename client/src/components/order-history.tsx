@@ -158,7 +158,7 @@ export default function OrderHistory() {
                 <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
                   <i className="fas fa-shopping-cart text-2xl text-purple-500"></i>
                 </div>
-                <h3 className="text-lg font-semibold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2">No orders found</h3>
+                <h3 className="text-lg font-semibold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text mb-2 text-[black]">No orders found</h3>
                 <p className="text-purple-700">
                   {orders.length === 0
                     ? "You haven't placed any orders yet. Start by selecting a service above!"
