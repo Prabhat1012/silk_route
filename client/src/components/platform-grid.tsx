@@ -53,7 +53,7 @@ export default function PlatformGrid({ onPlatformSelect }: PlatformGridProps) {
     <section className="py-8 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">Select Services</h2>
+          <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text mb-2 text-[black]">Select Services</h2>
           <p className="text-purple-700">Choose your preferred social media platform</p>
         </div>
         
