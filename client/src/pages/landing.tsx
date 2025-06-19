@@ -224,7 +224,7 @@ export default function Landing() {
         </div>
       </nav>
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-blue-50 via-purple-50 to-red-50 py-16 lg:py-24 overflow-hidden">
+      <section className="relative bg-white py-16 lg:py-24 overflow-hidden">
         {/* Background decorations */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-10 -right-10 w-40 h-40 bg-gradient-to-br from-silk-blue/20 to-silk-purple/20 rounded-full blur-3xl animate-float"></div>
@@ -385,7 +385,7 @@ export default function Landing() {
         </div>
       </section>
       {/* Testimonials Section */}
-      <section className="py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+      <section className="py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">What Our Customers Say</h2>
@@ -439,7 +439,7 @@ export default function Landing() {
         </div>
       </section>
       {/* Platforms Section */}
-      <section className="py-20 bg-gradient-to-br from-gray-50 to-purple-50">
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Supported Platforms</h2>

@@ -193,3 +193,4 @@ All documentation is now organized in the `documentation/` folder:
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Design preference: Clean white backgrounds for consistent appearance across all sections.
