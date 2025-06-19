@@ -92,7 +92,7 @@ export interface IStorage {
   getSupportTicketMessages(ticketId: number): Promise<SupportTicketMessage[]>;
 
   // Admin operations
-  getOrderStats(): Promise<{ totalOrders: number; activeUsers: number; revenue: string; activeServices: number }>;
+  getOrderStats(): Promise<{ totalOrders: number; pendingOrders: number; activeUsers: number; revenue: string; activeServices: number }>;
   getAllOrdersWithDetails(): Promise<any[]>;
   bulkUpdateOrderStatus(orderIds: number[], status: string): Promise<void>;
   getRevenueAnalytics(days: number): Promise<any[]>;
@@ -437,14 +437,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Admin operations
-  async getOrderStats(): Promise<{ totalOrders: number; activeUsers: number; revenue: string; activeServices: number }> {
+  async getOrderStats(): Promise<{ totalOrders: number; pendingOrders: number; activeUsers: number; revenue: string; activeServices: number }> {
     const [orderCount] = await db.select({ count: sql<number>`count(*)` }).from(orders);
+    const [pendingOrderCount] = await db.select({ count: sql<number>`count(*)` }).from(orders).where(eq(orders.status, 'pending'));
     const [userCount] = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.isAdmin, false));
     const [revenueSum] = await db.select({ sum: sql<string>`coalesce(sum(total_amount), '0')` }).from(orders);
     const [serviceCount] = await db.select({ count: sql<number>`count(*)` }).from(services).where(eq(services.isActive, true));
 
     return {
       totalOrders: orderCount.count,
+      pendingOrders: pendingOrderCount.count,
       activeUsers: userCount.count,
       revenue: revenueSum.sum,
       activeServices: serviceCount.count,

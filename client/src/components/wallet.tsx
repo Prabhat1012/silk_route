@@ -198,48 +198,52 @@ export default function Wallet() {
           <TabsContent value="add-funds">
             <div className="grid md:grid-cols-2 gap-8">
               {/* QR Code Payment */}
-              <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border border-gray-200">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <QRCodeIcon className="w-5 h-5" />
+              <Card className="shadow-2xl border-0 bg-white hover:shadow-purple-500/20 transition-all duration-500 rounded-2xl relative overflow-hidden">
+                {/* 3D Border Effect */}
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/20 via-blue-500/20 to-cyan-500/20 p-[1px]">
+                  <div className="absolute inset-[1px] rounded-2xl bg-white"></div>
+                </div>
+                <CardHeader className="relative z-10">
+                  <CardTitle className="flex items-center gap-2 text-xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
+                    <QRCodeIcon className="w-5 h-5 text-purple-600" />
                     UPI Payment
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-6">
-                  <div className="bg-white rounded-xl p-6 text-center shadow-sm">
-                    <div className="w-48 h-48 bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl mx-auto mb-4 flex items-center justify-center overflow-hidden">
+                <CardContent className="p-6 relative z-10">
+                  <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-2xl p-6 text-center shadow-lg hover:shadow-purple-500/20 transition-all duration-300 border border-purple-200">
+                    <div className="w-48 h-48 bg-gradient-to-br from-purple-100 to-blue-100 rounded-2xl mx-auto mb-4 flex items-center justify-center overflow-hidden shadow-lg hover:shadow-purple-500/30 transition-all duration-300">
                       {(paymentSettings as any)?.qrCodeImage ? (
                         <img
                           src={(paymentSettings as any).qrCodeImage}
                           alt="Payment QR Code"
-                          className="w-full h-full object-cover rounded-xl"
+                          className="w-full h-full object-cover rounded-2xl"
                         />
                       ) : (
-                        <QRCodeIcon className="w-16 h-16 text-gray-400" />
+                        <QRCodeIcon className="w-16 h-16 text-purple-500" />
                       )}
                     </div>
                     <div className="space-y-3">
-                      <p className="text-sm text-gray-600">Scan QR code to pay instantly</p>
-                      <div className="flex items-center justify-center gap-2 bg-gray-50 rounded-lg p-2">
-                        <span className="text-xs text-gray-500">UPI ID:</span>
-                        <code className="text-sm font-mono text-gray-800">
+                      <p className="text-sm text-purple-700 font-medium">Scan QR code to pay instantly</p>
+                      <div className="flex items-center justify-center gap-2 bg-white rounded-xl p-3 shadow-md border border-purple-200">
+                        <span className="text-xs text-purple-600 font-medium">UPI ID:</span>
+                        <code className="text-sm font-mono text-purple-800 bg-purple-50 px-2 py-1 rounded-lg">
                           {(paymentSettings as any)?.upiId || 'silk.route@paytm'}
                         </code>
                         <Button
                           size="sm"
                           variant="ghost"
                           onClick={() => copyToClipboard((paymentSettings as any)?.upiId || 'silk.route@paytm')}
-                          className="p-1 h-auto"
+                          className="p-1 h-auto hover:bg-purple-50 rounded-lg"
                         >
-                          <Copy className="w-3 h-3" />
+                          <Copy className="w-3 h-3 text-purple-600" />
                         </Button>
                       </div>
                     </div>
                   </div>
                   {(paymentSettings as any)?.paymentInstructions && (
-                    <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                      <p className="text-xs text-blue-700">
-                        <strong>Payment Instructions:</strong><br />
+                    <div className="mt-4 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-purple-200 shadow-lg">
+                      <p className="text-xs text-purple-700">
+                        <strong className="text-purple-800">Payment Instructions:</strong><br />
                         {(paymentSettings as any).paymentInstructions}
                       </p>
                     </div>
@@ -364,30 +368,36 @@ export default function Wallet() {
 
           {/* Transaction History Tab */}
           <TabsContent value="transactions">
-            <Card>
-              <CardHeader>
+            <Card className="shadow-2xl border-0 bg-white hover:shadow-purple-500/20 transition-all duration-500 rounded-2xl relative overflow-hidden">
+              {/* 3D Border Effect */}
+              <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/20 via-blue-500/20 to-cyan-500/20 p-[1px]">
+                <div className="absolute inset-[1px] rounded-2xl bg-white"></div>
+              </div>
+              <CardHeader className="relative z-10">
                 <CardTitle className="flex items-center justify-between">
-                  <span className="flex items-center gap-2">
-                    <History className="w-5 h-5" />
+                  <span className="flex items-center gap-2 text-xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
+                    <History className="w-5 h-5 text-purple-600" />
                     Transaction History
                   </span>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => refetchTransactions()}
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-2 bg-white hover:bg-purple-50 border-purple-200 hover:border-purple-300 rounded-xl shadow-lg hover:shadow-purple-500/20 transition-all duration-300"
                   >
                     <RefreshCw className="w-4 h-4" />
                     Refresh
                   </Button>
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="relative z-10">
                 {userTransactions.length === 0 ? (
-                  <div className="text-center py-12 text-gray-500">
-                    <History className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                    <p className="text-lg font-medium">No transactions found</p>
-                    <p className="text-sm mt-2">Your transaction history will appear here once you have activity.</p>
+                  <div className="text-center py-12">
+                    <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                      <History className="w-8 h-8 text-purple-500" />
+                    </div>
+                    <p className="text-lg font-medium bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">No transactions found</p>
+                    <p className="text-sm mt-2 text-purple-700">Your transaction history will appear here once you have activity.</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
@@ -436,76 +446,88 @@ export default function Wallet() {
 
           {/* Fund Requests Tab */}
           <TabsContent value="requests">
-            <Card>
-              <CardHeader>
+            <Card className="shadow-2xl border-0 bg-white hover:shadow-purple-500/20 transition-all duration-500 rounded-2xl relative overflow-hidden">
+              {/* 3D Border Effect */}
+              <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/20 via-blue-500/20 to-cyan-500/20 p-[1px]">
+                <div className="absolute inset-[1px] rounded-2xl bg-white"></div>
+              </div>
+              <CardHeader className="relative z-10">
                 <CardTitle className="flex items-center justify-between">
-                  <span className="flex items-center gap-2">
-                    <RefreshCw className="w-5 h-5" />
+                  <span className="flex items-center gap-2 text-xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
+                    <RefreshCw className="w-5 h-5 text-purple-600" />
                     My Fund Requests
                   </span>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => refetchFundRequests()}
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-2 bg-white hover:bg-purple-50 border-purple-200 hover:border-purple-300 rounded-xl shadow-lg hover:shadow-purple-500/20 transition-all duration-300"
                   >
                     <RefreshCw className="w-4 h-4" />
                     Refresh
                   </Button>
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="relative z-10">
                 {userFundRequests.length === 0 ? (
-                  <div className="text-center py-12 text-gray-500">
-                    <RefreshCw className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                    <p className="text-lg font-medium">No fund requests found</p>
-                    <p className="text-sm mt-2">Submit your first fund request using the "Add Funds" tab.</p>
+                  <div className="text-center py-12">
+                    <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                      <RefreshCw className="w-8 h-8 text-purple-500" />
+                    </div>
+                    <p className="text-lg font-medium bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">No fund requests found</p>
+                    <p className="text-sm mt-2 text-purple-700">Submit your first fund request using the "Add Funds" tab.</p>
                   </div>
                 ) : (
                   <div className="space-y-4">
                     {(userFundRequests as any[]).map((request: any) => (
-                      <div key={request.id} className="border border-gray-200 rounded-lg p-4">
-                        <div className="flex items-center justify-between mb-3">
-                          <div className="flex items-center gap-3">
-                            <span className="text-lg font-semibold text-gray-900">
-                              {formatCurrency(request.amount)}
-                            </span>
-                            {getStatusBadge(request.status)}
-                          </div>
-                          <span className="text-sm text-gray-500">
-                            {new Date(request.createdAt).toLocaleDateString('en-IN', {
-                              year: 'numeric',
-                              month: 'short',
-                              day: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })}
-                          </span>
+                      <div key={request.id} className="bg-white rounded-xl border-0 shadow-lg hover:shadow-purple-500/20 transition-all duration-300 p-4 relative overflow-hidden">
+                        {/* 3D Border Effect */}
+                        <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-purple-500/10 via-blue-500/10 to-cyan-500/10 p-[1px]">
+                          <div className="absolute inset-[1px] rounded-xl bg-white"></div>
                         </div>
-                        
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                          <div>
-                            <span className="text-gray-600">Reference Number:</span>
-                            <div className="flex items-center gap-2">
-                              <code className="text-gray-800 bg-gray-100 px-2 py-1 rounded">
-                                {request.referenceNumber}
-                              </code>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => copyToClipboard(request.referenceNumber)}
-                                className="p-1 h-auto"
-                              >
-                                <Copy className="w-3 h-3" />
-                              </Button>
+                        <div className="relative z-10">
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-3">
+                              <span className="text-lg font-semibold text-gray-900">
+                                {formatCurrency(request.amount)}
+                              </span>
+                              {getStatusBadge(request.status)}
                             </div>
+                            <span className="text-sm text-gray-500">
+                              {new Date(request.createdAt).toLocaleDateString('en-IN', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </span>
                           </div>
-                          {request.adminNotes && (
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                             <div>
-                              <span className="text-gray-600">Admin Notes:</span>
-                              <p className="text-gray-800 mt-1">{request.adminNotes}</p>
+                              <span className="text-gray-600">Reference Number:</span>
+                              <div className="flex items-center gap-2 mt-1">
+                                <code className="text-gray-800 bg-gray-100 px-2 py-1 rounded font-mono text-xs">
+                                  {request.referenceNumber}
+                                </code>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => copyToClipboard(request.referenceNumber)}
+                                  className="p-1 h-auto"
+                                >
+                                  <Copy className="w-3 h-3" />
+                                </Button>
+                              </div>
                             </div>
-                          )}
+                            {request.adminNotes && (
+                              <div>
+                                <span className="text-gray-600">Admin Notes:</span>
+                                <p className="text-gray-800 mt-1">{request.adminNotes}</p>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
                     ))}

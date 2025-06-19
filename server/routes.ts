@@ -1,11 +1,25 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { insertUserSchema, insertAdminUserSchema, insertOrderSchema, insertPlatformSchema, insertServiceCategorySchema, insertServiceSchema, insertPaymentSettingsSchema, insertFundTransactionSchema, insertFundRequestSchema, insertSupportTicketSchema, insertSupportTicketMessageSchema } from "@shared/schema";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
+
+// Store admin WebSocket connections
+const adminConnections = new Set<WebSocket>();
+
+// Function to broadcast notifications to all connected admins
+const broadcastToAdmins = (notification: any) => {
+  const message = JSON.stringify(notification);
+  adminConnections.forEach((ws) => {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(message);
+    }
+  });
+};
 
 // Middleware to verify JWT token
 const authenticateToken = async (req: any, res: any, next: any) => {
@@ -447,6 +461,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: `Order payment for ${service.name}`
       });
 
+      // Send notification to all connected admins
+      broadcastToAdmins({
+        type: 'new_order',
+        message: 'New order received',
+        data: {
+          orderId: order.id,
+          serviceName: service.name,
+          amount: totalAmount.toFixed(2),
+          quantity: orderData.quantity,
+          userEmail: req.user.email,
+          timestamp: new Date().toISOString()
+        }
+      });
+
       res.json(order);
     } catch (error) {
       console.error('Order creation error:', error);
@@ -570,6 +598,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       const request = await storage.createFundRequest(requestData);
+      
+      // Send notification to all connected admins
+      broadcastToAdmins({
+        type: 'new_fund_request',
+        message: 'New fund request received',
+        data: {
+          requestId: request.id,
+          amount: request.amount,
+          userEmail: req.user.email,
+          referenceNumber: request.referenceNumber,
+          timestamp: new Date().toISOString()
+        }
+      });
+
       res.json(request);
     } catch (error) {
       res.status(400).json({ message: 'Invalid fund request data' });
@@ -1116,6 +1158,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  
+  // Setup WebSocket server for admin notifications
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  
+  wss.on('connection', (ws, req) => {
+    console.log('New WebSocket connection established');
+    
+    ws.on('message', async (message) => {
+      try {
+        const data = JSON.parse(message.toString());
+        
+        // Handle admin authentication
+        if (data.type === 'auth' && data.token) {
+          try {
+            const decoded = jwt.verify(data.token, JWT_SECRET) as any;
+            const user = await storage.getUser(decoded.userId);
+            
+            if (user && user.isAdmin) {
+              adminConnections.add(ws);
+              ws.send(JSON.stringify({ type: 'auth_success', message: 'Admin authenticated successfully' }));
+              console.log('Admin authenticated for notifications:', user.email);
+            } else {
+              ws.send(JSON.stringify({ type: 'auth_error', message: 'Admin access required' }));
+              ws.close();
+            }
+          } catch (error) {
+            ws.send(JSON.stringify({ type: 'auth_error', message: 'Invalid token' }));
+            ws.close();
+          }
+        }
+      } catch (error) {
+        console.error('WebSocket message error:', error);
+      }
+    });
+    
+    ws.on('close', () => {
+      adminConnections.delete(ws);
+      console.log('Admin WebSocket connection closed');
+    });
+    
+    ws.on('error', (error) => {
+      console.error('WebSocket error:', error);
+      adminConnections.delete(ws);
+    });
+  });
+  
   return httpServer;
 }
 

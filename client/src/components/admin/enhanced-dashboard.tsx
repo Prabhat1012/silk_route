@@ -316,7 +316,7 @@ export default function EnhancedDashboard() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
         <Card className="bg-gradient-to-br from-blue-600 to-blue-700 border-blue-500 text-white">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
@@ -326,6 +326,20 @@ export default function EnhancedDashboard() {
               </div>
               <div className="bg-blue-500/20 p-3 rounded-full">
                 <ShoppingCart className="w-8 h-8" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-amber-600 to-amber-700 border-amber-500 text-white">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-amber-100 text-sm font-medium">Pending Orders</p>
+                <p className="text-3xl font-bold">{(stats as any)?.pendingOrders || 0}</p>
+              </div>
+              <div className="bg-amber-500/20 p-3 rounded-full">
+                <Activity className="w-8 h-8" />
               </div>
             </div>
           </CardContent>
