@@ -69,15 +69,15 @@ export default function Home() {
                 Boost Your
                 <br />
                 <span className={`
-                  ${currentText === 'Instagram' ? 'bg-gradient-to-r from-pink-500 to-purple-600' : ''}
-                  ${currentText === 'Facebook' ? 'bg-gradient-to-r from-blue-600 to-blue-700' : ''}
-                  ${currentText === 'YouTube' ? 'bg-gradient-to-r from-red-600 to-red-700' : ''}
-                  ${currentText === 'TikTok' ? 'bg-gradient-to-r from-black to-gray-800' : ''}
-                  ${currentText === 'Twitter' ? 'bg-gradient-to-r from-blue-400 to-blue-500' : ''}
-                  ${currentText === 'LinkedIn' ? 'bg-gradient-to-r from-blue-700 to-blue-800' : ''}
-                  ${currentText === 'Snapchat' ? 'bg-gradient-to-r from-yellow-400 to-yellow-500' : ''}
-                  ${currentText === 'Pinterest' ? 'bg-gradient-to-r from-red-500 to-red-600' : ''}
-                  ${!['Instagram', 'Facebook', 'YouTube', 'TikTok', 'Twitter', 'LinkedIn', 'Snapchat', 'Pinterest'].includes(currentText) ? 'bg-gradient-to-r from-blue-600 to-purple-600' : ''}
+                  ${platforms[currentIndex] === 'Instagram' ? 'bg-gradient-to-r from-pink-500 to-purple-600' : ''}
+                  ${platforms[currentIndex] === 'Facebook' ? 'bg-gradient-to-r from-blue-600 to-blue-700' : ''}
+                  ${platforms[currentIndex] === 'YouTube' ? 'bg-gradient-to-r from-red-600 to-red-700' : ''}
+                  ${platforms[currentIndex] === 'TikTok' ? 'bg-gradient-to-r from-black to-gray-800' : ''}
+                  ${platforms[currentIndex] === 'Twitter' ? 'bg-gradient-to-r from-blue-400 to-blue-500' : ''}
+                  ${platforms[currentIndex] === 'LinkedIn' ? 'bg-gradient-to-r from-blue-700 to-blue-800' : ''}
+                  ${platforms[currentIndex] === 'Snapchat' ? 'bg-gradient-to-r from-yellow-400 to-yellow-500' : ''}
+                  ${platforms[currentIndex] === 'Pinterest' ? 'bg-gradient-to-r from-red-500 to-red-600' : ''}
+                  ${platforms[currentIndex] === 'Social Media' ? 'bg-gradient-to-r from-blue-600 to-purple-600' : ''}
                   bg-clip-text text-transparent
                 `}>
                   {currentText}
