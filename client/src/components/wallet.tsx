@@ -204,7 +204,7 @@ export default function Wallet() {
                   <div className="absolute inset-[1px] rounded-2xl bg-white"></div>
                 </div>
                 <CardHeader className="relative z-10">
-                  <CardTitle className="flex items-center gap-2 text-xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-[black]">
+                  <CardTitle className="tracking-tight flex items-center gap-2 text-xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-[black]">
                     <QRCodeIcon className="w-5 h-5 text-purple-600" />
                     UPI Payment
                   </CardTitle>
@@ -224,6 +224,63 @@ export default function Wallet() {
                     </div>
                     <div className="space-y-3">
                       <p className="text-sm text-purple-700 font-medium">Scan QR code to pay instantly</p>
+                      
+                      {/* Payment Apps Section */}
+                      <div className="mb-4">
+                        <p className="text-xs text-purple-600 font-medium mb-2 text-center">Pay with any UPI app</p>
+                        <div className="flex justify-center items-center gap-3 flex-wrap">
+                          {/* Google Pay */}
+                          <div className="flex flex-col items-center group">
+                            <div className="w-10 h-10 bg-white rounded-xl shadow-md flex items-center justify-center group-hover:scale-110 transition-transform duration-200 border border-gray-200">
+                              <div className="w-6 h-6 bg-gradient-to-r from-blue-500 to-green-500 rounded-lg flex items-center justify-center">
+                                <span className="text-white text-xs font-bold">G</span>
+                              </div>
+                            </div>
+                            <span className="text-xs text-gray-600 mt-1">GPay</span>
+                          </div>
+                          
+                          {/* PhonePe */}
+                          <div className="flex flex-col items-center group">
+                            <div className="w-10 h-10 bg-white rounded-xl shadow-md flex items-center justify-center group-hover:scale-110 transition-transform duration-200 border border-gray-200">
+                              <div className="w-6 h-6 bg-purple-600 rounded-lg flex items-center justify-center">
+                                <span className="text-white text-xs font-bold">Pe</span>
+                              </div>
+                            </div>
+                            <span className="text-xs text-gray-600 mt-1">PhonePe</span>
+                          </div>
+                          
+                          {/* Paytm */}
+                          <div className="flex flex-col items-center group">
+                            <div className="w-10 h-10 bg-white rounded-xl shadow-md flex items-center justify-center group-hover:scale-110 transition-transform duration-200 border border-gray-200">
+                              <div className="w-6 h-6 bg-blue-500 rounded-lg flex items-center justify-center">
+                                <span className="text-white text-xs font-bold">P</span>
+                              </div>
+                            </div>
+                            <span className="text-xs text-gray-600 mt-1">Paytm</span>
+                          </div>
+                          
+                          {/* BHIM */}
+                          <div className="flex flex-col items-center group">
+                            <div className="w-10 h-10 bg-white rounded-xl shadow-md flex items-center justify-center group-hover:scale-110 transition-transform duration-200 border border-gray-200">
+                              <div className="w-6 h-6 bg-orange-500 rounded-lg flex items-center justify-center">
+                                <span className="text-white text-xs font-bold">B</span>
+                              </div>
+                            </div>
+                            <span className="text-xs text-gray-600 mt-1">BHIM</span>
+                          </div>
+                          
+                          {/* Amazon Pay */}
+                          <div className="flex flex-col items-center group">
+                            <div className="w-10 h-10 bg-white rounded-xl shadow-md flex items-center justify-center group-hover:scale-110 transition-transform duration-200 border border-gray-200">
+                              <div className="w-6 h-6 bg-orange-400 rounded-lg flex items-center justify-center">
+                                <span className="text-white text-xs font-bold">A</span>
+                              </div>
+                            </div>
+                            <span className="text-xs text-gray-600 mt-1">Amazon</span>
+                          </div>
+                        </div>
+                      </div>
+                      
                       <div className="flex items-center justify-center gap-2 bg-white rounded-xl p-3 shadow-md border border-purple-200">
                         <span className="text-xs text-purple-600 font-medium">UPI ID:</span>
                         <code className="text-sm font-mono text-purple-800 bg-purple-50 px-2 py-1 rounded-lg">
@@ -258,7 +315,7 @@ export default function Wallet() {
                   <div className="absolute inset-[1px] rounded-2xl bg-white"></div>
                 </div>
                 <CardHeader className="relative z-10">
-                  <CardTitle className="text-xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">Add Amount</CardTitle>
+                  <CardTitle className="tracking-tight text-xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-[black]">Add Amount</CardTitle>
                 </CardHeader>
                 <CardContent className="relative z-10 p-6">
                   {/* Payment Instructions */}
