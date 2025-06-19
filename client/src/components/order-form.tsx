@@ -255,12 +255,12 @@ export default function OrderForm() {
   };
 
   return (
-    <section id="order-form" className="py-16 bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <section id="order-form" className="py-16 bg-gradient-to-br from-gray-50 to-white">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Card className="shadow-2xl border-0 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-xl transform-gpu hover:scale-[1.02] transition-all duration-500 rounded-2xl relative overflow-hidden">
+        <Card className="shadow-2xl border-0 bg-white hover:shadow-purple-500/20 transition-all duration-500 rounded-2xl relative overflow-hidden">
           {/* 3D Border Effect */}
           <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/20 via-blue-500/20 to-cyan-500/20 p-[1px]">
-            <div className="absolute inset-[1px] rounded-2xl bg-gradient-to-br from-white/95 to-white/90 backdrop-blur-xl"></div>
+            <div className="absolute inset-[1px] rounded-2xl bg-white"></div>
           </div>
           <CardContent className="relative z-10 p-8">
             <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent mb-8">Enter New Order Details</h3>
@@ -274,7 +274,7 @@ export default function OrderForm() {
                     value={selectedCategoryId ? selectedCategoryId.toString() : ""} 
                     onValueChange={handleCategoryChange}
                   >
-                    <SelectTrigger className="w-full bg-gradient-to-r from-white/80 to-white/90 border border-purple-200 rounded-xl px-4 py-3 shadow-lg hover:shadow-xl transform hover:scale-[1.01] transition-all duration-300 backdrop-blur-sm">
+                    <SelectTrigger className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 shadow-lg hover:shadow-purple-500/30 transition-all duration-300">
                       <SelectValue placeholder="Select a category" />
                     </SelectTrigger>
                     <SelectContent>
@@ -295,7 +295,7 @@ export default function OrderForm() {
                       value={selectedServiceId ? selectedServiceId.toString() : ""} 
                       onValueChange={handleServiceChange}
                     >
-                      <SelectTrigger className="w-full bg-gray-100 border border-gray-300 rounded-lg px-4 py-3">
+                      <SelectTrigger className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 shadow-lg hover:shadow-purple-500/30 transition-all duration-300">
                         <SelectValue placeholder="Select a service" />
                       </SelectTrigger>
                       <SelectContent>
@@ -371,7 +371,7 @@ export default function OrderForm() {
                         <Input
                           type="url"
                           placeholder="https://instagram.com/p/your-post-link"
-                          className="bg-gray-100 border border-gray-300 rounded-lg px-4 py-3"
+                          className="bg-white border border-purple-200 rounded-xl px-4 py-3 shadow-lg hover:shadow-purple-500/30 transition-all duration-300"
                           {...field}
                         />
                       </FormControl>
@@ -392,7 +392,7 @@ export default function OrderForm() {
                           <Input
                             type="number"
                             placeholder={serviceWithDefaults ? `Min: ${serviceWithDefaults.minQuantity.toLocaleString()}` : "Enter quantity"}
-                            className="bg-gray-100 border border-gray-300 rounded-lg px-4 py-3 pr-20"
+                            className="bg-white border border-purple-200 rounded-xl px-4 py-3 pr-20 shadow-lg hover:shadow-purple-500/30 transition-all duration-300"
                             min={serviceWithDefaults ? serviceWithDefaults.minQuantity : 1}
                             max={serviceWithDefaults ? serviceWithDefaults.maxQuantity : 10000}
                             {...field}
@@ -409,7 +409,7 @@ export default function OrderForm() {
                         </div>
                       </FormControl>
                       {serviceWithDefaults && (
-                        <div className="bg-gray-50 rounded-lg p-4 border border-gray-200 space-y-3">
+                        <div className="bg-gradient-to-r from-gray-50 to-white rounded-xl p-4 border border-purple-100 shadow-lg space-y-3">
                           <div className="flex justify-between items-center text-sm">
                             <div className="flex items-center space-x-4">
                               <span className="text-green-600 font-medium">
@@ -429,7 +429,7 @@ export default function OrderForm() {
                           </div>
                           
                           {totalCharge > 0 && (
-                            <div className="bg-gradient-to-r from-green-100 to-blue-100 rounded-lg p-3 border border-green-200">
+                            <div className="bg-gradient-to-r from-green-100 to-blue-100 rounded-xl p-4 border border-green-200 shadow-lg hover:shadow-green-500/20 transition-all duration-300">
                               <div className="flex justify-between items-center">
                                 <div>
                                   <div className="text-sm text-gray-600">Total Charges</div>
@@ -441,9 +441,11 @@ export default function OrderForm() {
                                   <div className="text-xs text-gray-500">
                                     {(form.watch('quantity') || 0).toLocaleString()} × {formatCurrency(parseFloat(serviceWithDefaults?.pricePerThousand || "0"))} per 1000
                                   </div>
-                                  <div className="text-sm font-medium text-gray-700">
-                                    Total: {formatCurrency(totalCharge)}
-                                  </div>
+                                  {user && (
+                                    <div className="text-sm font-medium text-purple-600">
+                                      Your Balance: {formatCurrency(parseFloat(user.balance || "0"))}
+                                    </div>
+                                  )}
                                 </div>
                               </div>
                             </div>
@@ -455,46 +457,28 @@ export default function OrderForm() {
                   )}
                 />
 
-                {/* Balance Warning */}
-                {user && totalCharge > 0 && (
-                  <div className="bg-gradient-to-r from-blue-50 to-green-50 rounded-lg p-4 border border-blue-200">
+                {/* Insufficient Balance Warning */}
+                {user && totalCharge > 0 && totalCharge > parseFloat(user.balance || "0") && (
+                  <div className="bg-gradient-to-r from-red-50 to-orange-50 rounded-xl p-4 border border-red-200 shadow-lg hover:shadow-red-500/20 transition-all duration-300">
                     <div className="flex justify-between items-center">
-                      <div>
-                        <div className="text-sm font-medium text-gray-700">Your Balance</div>
-                        <div className="text-lg font-bold text-green-600">
-                          {formatCurrency(parseFloat(user.balance || "0"))}
-                        </div>
+                      <div className="text-red-700 text-sm font-medium">
+                        ⚠️ Insufficient balance! You need {formatCurrency(totalCharge - parseFloat(user.balance || "0"))} more to place this order.
                       </div>
-                      <div className="text-right">
-                        <div className="text-sm font-medium text-gray-700">Order Total</div>
-                        <div className="text-lg font-bold text-blue-600">
-                          {formatCurrency(totalCharge)}
-                        </div>
-                      </div>
+                      <Button
+                        type="button"
+                        onClick={() => setShowAddFunds(true)}
+                        className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 text-sm shadow-lg hover:shadow-green-500/30 transition-all duration-300"
+                      >
+                        Add Funds
+                      </Button>
                     </div>
-                    {totalCharge > parseFloat(user.balance || "0") && (
-                      <div className="mt-3 p-3 bg-red-100 border border-red-200 rounded-lg">
-                        <div className="flex justify-between items-center">
-                          <div className="text-red-700 text-sm font-medium">
-                            ⚠️ Insufficient balance! You need {formatCurrency(totalCharge - parseFloat(user.balance || "0"))} more to place this order.
-                          </div>
-                          <Button
-                            type="button"
-                            onClick={() => setShowAddFunds(true)}
-                            className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 text-sm"
-                          >
-                            Add Funds
-                          </Button>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 )}
 
                 {/* Submit Button */}
                 <Button
                   type="submit"
-                  className="w-full bg-silk-red hover:bg-silk-red/90 py-4 text-lg font-semibold disabled:bg-gray-400 disabled:cursor-not-allowed"
+                  className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 py-4 text-lg font-semibold text-white shadow-lg hover:shadow-purple-500/30 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:shadow-none rounded-xl transition-all duration-300"
                   disabled={
                     createOrderMutation.isPending || 
                     !selectedService || 
