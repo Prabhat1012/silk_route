@@ -115,7 +115,7 @@ export default function OrderHistory() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
           <div>
-            <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">Order History</h2>
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text mb-2 text-[black]">Order History</h2>
             <p className="text-purple-700">Track your orders and view delivery status</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 mt-4 md:mt-0">
