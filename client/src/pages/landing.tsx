@@ -550,7 +550,7 @@ export default function Landing() {
           
           <div className="border-t border-gray-200 mt-8 pt-8 text-center">
             <p className="text-gray-500 text-sm">
-              © 2024 Silk Route. All rights reserved. | Made with ❤️ for social media growth
+              © 2025 Silk Route. All rights reserved. | Made by Kanhiya With ❤️ for social media growth
             </p>
           </div>
         </div>
