@@ -80,139 +80,83 @@ export default function Home() {
       </section>
 
       {/* How to Order Guide */}
-      <section className="py-20 bg-gradient-to-br from-gray-50 via-white to-gray-50">
+      <section className="py-16 bg-gradient-to-br from-blue-50 via-purple-50 to-red-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <div className="inline-block mb-4">
-              <span className="px-4 py-2 bg-gradient-to-r from-blue-100 to-purple-100 text-blue-800 rounded-full text-sm font-medium shadow-sm">
-                Simple Process
-              </span>
-            </div>
-            <h2 className="text-4xl font-bold text-gray-900 mb-6 tracking-tight">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">
               How to Place Your Order
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Follow these simple steps to boost your social media presence with our professional services
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              Follow these simple steps to boost your social media presence
             </p>
           </div>
 
-          <div className="grid md:grid-cols-4 gap-8 mb-16">
-            <div className="group">
-              <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-blue-200 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-50 to-transparent rounded-full -mr-16 -mt-16"></div>
-                <div className="relative">
-                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg transform group-hover:scale-110 transition-transform duration-300">
-                    <span className="text-2xl font-bold text-white">1</span>
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-3">Choose Platform</h3>
-                  <p className="text-gray-600 leading-relaxed">Select your social media platform from Instagram, Facebook, TikTok, and more</p>
-                </div>
+          <div className="grid md:grid-cols-4 gap-8">
+            <div className="text-center group">
+              <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg transform group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300">
+                <span className="text-2xl font-bold text-white group-hover:animate-pulse">1</span>
               </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2 group-hover:text-blue-700 transition-colors duration-300">Choose Platform</h3>
+              <p className="text-gray-600 group-hover:text-gray-700 transition-colors duration-300">Select your social media platform from Instagram, Facebook, TikTok, and more</p>
             </div>
 
-            <div className="group">
-              <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-purple-200 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-50 to-transparent rounded-full -mr-16 -mt-16"></div>
-                <div className="relative">
-                  <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg transform group-hover:scale-110 transition-transform duration-300">
-                    <span className="text-2xl font-bold text-white">2</span>
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-3">Select Service</h3>
-                  <p className="text-gray-600 leading-relaxed">Pick the service you need - followers, likes, views, or engagement boost</p>
-                </div>
+            <div className="text-center group">
+              <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg transform group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                <span className="text-2xl font-bold text-white group-hover:animate-pulse">2</span>
               </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2 group-hover:text-purple-700 transition-colors duration-300">Select Service</h3>
+              <p className="text-gray-600 group-hover:text-gray-700 transition-colors duration-300">Pick the service you need - followers, likes, views, or engagement</p>
             </div>
 
-            <div className="group">
-              <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-green-200 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-green-50 to-transparent rounded-full -mr-16 -mt-16"></div>
-                <div className="relative">
-                  <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg transform group-hover:scale-110 transition-transform duration-300">
-                    <span className="text-2xl font-bold text-white">3</span>
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-3">Enter Details</h3>
-                  <p className="text-gray-600 leading-relaxed">Provide your post URL and choose quantity within service limits</p>
-                </div>
+            <div className="text-center group">
+              <div className="w-16 h-16 bg-gradient-to-r from-pink-500 to-red-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg transform group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300">
+                <span className="text-2xl font-bold text-white group-hover:animate-pulse">3</span>
               </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2 group-hover:text-pink-700 transition-colors duration-300">Enter Details</h3>
+              <p className="text-gray-600 group-hover:text-gray-700 transition-colors duration-300">Provide your post URL and choose quantity within service limits</p>
             </div>
 
-            <div className="group">
-              <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-orange-200 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-50 to-transparent rounded-full -mr-16 -mt-16"></div>
-                <div className="relative">
-                  <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg transform group-hover:scale-110 transition-transform duration-300">
-                    <span className="text-2xl font-bold text-white">4</span>
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-3">Place Order</h3>
-                  <p className="text-gray-600 leading-relaxed">Confirm your order and watch your engagement grow instantly</p>
-                </div>
+            <div className="text-center group">
+              <div className="w-16 h-16 bg-gradient-to-r from-red-500 to-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg transform group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                <span className="text-2xl font-bold text-white group-hover:animate-pulse">4</span>
               </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2 group-hover:text-red-700 transition-colors duration-300">Place Order</h3>
+              <p className="text-gray-600 group-hover:text-gray-700 transition-colors duration-300">Confirm your order and watch your engagement grow instantly</p>
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl p-10 shadow-xl border border-gray-100 relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-50/30 via-transparent to-purple-50/30"></div>
-            <div className="relative">
-              <div className="text-center mb-10">
-                <div className="inline-block mb-4">
-                  <span className="px-4 py-2 bg-gradient-to-r from-green-100 to-blue-100 text-green-800 rounded-full text-sm font-medium shadow-sm">
-                    Key Benefits
-                  </span>
-                </div>
-                <h3 className="text-3xl font-bold text-gray-900 mb-4">Why Choose Our Services</h3>
-                <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                  Professional social media growth with guaranteed results and complete security
-                </p>
-              </div>
-
-              <div className="grid md:grid-cols-3 gap-8">
-                <div className="group">
-                  <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
-                    <div className="flex items-start space-x-4">
-                      <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
-                        <i className="fas fa-bolt text-white text-lg"></i>
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="text-lg font-bold text-gray-900 mb-2">Instant Start</h4>
-                        <p className="text-gray-600 leading-relaxed">Most orders begin processing within minutes of confirmation</p>
-                      </div>
-                    </div>
+          <div className="mt-12 bg-gradient-to-br from-cream-50 to-white rounded-2xl p-8 shadow-lg border border-gray-100 transform hover:scale-[1.02] transition-all duration-300">
+            <div className="text-center">
+              <h3 className="text-2xl font-bold text-gray-900 mb-4">Important Notes</h3>
+              <div className="grid md:grid-cols-3 gap-6 text-left">
+                <div className="flex items-start space-x-3 group">
+                  <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-sm transform group-hover:scale-110 group-hover:rotate-12 transition-all duration-300">
+                    <i className="fas fa-check text-white text-xs group-hover:animate-bounce"></i>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-gray-900 group-hover:text-green-700 transition-colors duration-300">Instant Start</h4>
+                    <p className="text-sm text-gray-600">Most orders begin processing within minutes</p>
                   </div>
                 </div>
 
-                <div className="group">
-                  <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
-                    <div className="flex items-start space-x-4">
-                      <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
-                        <i className="fas fa-shield-alt text-white text-lg"></i>
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="text-lg font-bold text-gray-900 mb-2">Safe & Secure</h4>
-                        <p className="text-gray-600 leading-relaxed">Your account stays protected with our proven methods</p>
-                      </div>
-                    </div>
+                <div className="flex items-start space-x-3 group">
+                  <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-sm transform group-hover:scale-110 group-hover:-rotate-12 transition-all duration-300">
+                    <i className="fas fa-shield-alt text-white text-xs group-hover:animate-bounce"></i>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-gray-900 group-hover:text-blue-700 transition-colors duration-300">Safe & Secure</h4>
+                    <p className="text-sm text-gray-600">Your account stays protected with our methods</p>
                   </div>
                 </div>
 
-                <div className="group">
-                  <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
-                    <div className="flex items-start space-x-4">
-                      <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
-                        <i className="fas fa-rupee-sign text-white text-lg"></i>
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="text-lg font-bold text-gray-900 mb-2">Best Prices</h4>
-                        <p className="text-gray-600 leading-relaxed">Competitive rates starting from ₹10 per 1000 services</p>
-                      </div>
-                    </div>
+                <div className="flex items-start space-x-3 group">
+                  <div className="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-sm transform group-hover:scale-110 group-hover:rotate-12 transition-all duration-300">
+                    <i className="fas fa-rupee-sign text-white text-xs group-hover:animate-bounce"></i>
                   </div>
-                </div>
-              </div>
-
-              <div className="mt-10 text-center">
-                <div className="inline-flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
-                  <i className="fas fa-rocket text-lg"></i>
-                  <span className="font-semibold">Ready to boost your social media presence?</span>
+                  <div>
+                    <h4 className="font-semibold text-gray-900 group-hover:text-purple-700 transition-colors duration-300">Best Prices</h4>
+                    <p className="text-sm text-gray-600">Competitive rates starting from ₹10 per 1000</p>
+                  </div>
                 </div>
               </div>
             </div>
