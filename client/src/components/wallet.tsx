@@ -42,7 +42,7 @@ export default function Wallet() {
   const form = useForm<AddFundsFormData>({
     resolver: zodResolver(addFundsSchema),
     defaultValues: {
-      amount: 0,
+      amount: undefined,
       referenceNumber: '',
     },
   });
@@ -112,7 +112,7 @@ export default function Wallet() {
     },
   });
 
-  const quickAmounts = [500, 1000, 2000, 5000, 10000, 20000];
+  const quickAmounts = [10, 20, 50, 100, 500, 1000];
 
   const handleQuickAmountSelect = (amount: number) => {
     setSelectedAmount(amount);
@@ -248,11 +248,15 @@ export default function Wallet() {
               </Card>
 
               {/* Manual Entry */}
-              <Card className="bg-gradient-to-br from-red-50 to-orange-50 border border-gray-200">
-                <CardHeader>
-                  <CardTitle>Add Amount</CardTitle>
+              <Card className="shadow-2xl border-0 bg-white hover:shadow-purple-500/20 transition-all duration-500 rounded-2xl relative overflow-hidden">
+                {/* 3D Border Effect */}
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/20 via-blue-500/20 to-cyan-500/20 p-[1px]">
+                  <div className="absolute inset-[1px] rounded-2xl bg-white"></div>
+                </div>
+                <CardHeader className="relative z-10">
+                  <CardTitle className="text-xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">Add Amount</CardTitle>
                 </CardHeader>
-                <CardContent className="p-6">
+                <CardContent className="relative z-10 p-6">
                   <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                       <FormField
@@ -267,12 +271,12 @@ export default function Wallet() {
                                 placeholder="500"
                                 min="10"
                                 max="100000"
-                                className="bg-white border border-gray-300 rounded-lg px-4 py-3"
+                                className="bg-white border border-purple-200 rounded-xl px-4 py-3 shadow-lg hover:shadow-purple-500/30 transition-all duration-300"
                                 {...field}
                                 onChange={(e) => {
-                                  const value = parseInt(e.target.value) || 0;
+                                  const value = e.target.value === '' ? undefined : parseInt(e.target.value);
                                   field.onChange(value);
-                                  setSelectedAmount(value);
+                                  setSelectedAmount(value || null);
                                 }}
                               />
                             </FormControl>
@@ -290,10 +294,10 @@ export default function Wallet() {
                               key={amount}
                               type="button"
                               variant={selectedAmount === amount ? "default" : "outline"}
-                              className={`py-2 text-sm font-medium transition-colors ${
+                              className={`py-2 text-sm font-medium rounded-xl shadow-lg hover:shadow-purple-500/30 transition-all duration-300 ${
                                 selectedAmount === amount
-                                  ? "bg-blue-600 text-white"
-                                  : "bg-white hover:bg-gray-50 border-gray-300"
+                                  ? "bg-gradient-to-r from-purple-600 to-blue-600 text-white border-0"
+                                  : "bg-white hover:bg-gray-50 border-purple-200"
                               }`}
                               onClick={() => handleQuickAmountSelect(amount)}
                             >
@@ -314,7 +318,7 @@ export default function Wallet() {
                               <Input
                                 type="text"
                                 placeholder="Enter UTR or transaction reference number"
-                                className="bg-white border border-gray-300 rounded-lg px-4 py-3"
+                                className="bg-white border border-purple-200 rounded-xl px-4 py-3 shadow-lg hover:shadow-purple-500/30 transition-all duration-300"
                                 {...field}
                               />
                             </FormControl>
@@ -328,7 +332,7 @@ export default function Wallet() {
                       
                       <Button
                         type="submit"
-                        className="w-full bg-red-600 hover:bg-red-700 py-3 font-semibold"
+                        className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 py-3 font-semibold text-white shadow-lg hover:shadow-purple-500/30 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:shadow-none rounded-xl transition-all duration-300"
                         disabled={fundRequestMutation.isPending || !form.watch('amount') || form.watch('amount') < 10}
                       >
                         {fundRequestMutation.isPending ? "Processing..." : "Submit Request"}
