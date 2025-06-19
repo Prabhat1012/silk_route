@@ -67,48 +67,52 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-950 to-pink-950 flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-400/5 via-purple-400/5 to-pink-400/5"></div>
-      <div className="absolute top-20 left-20 w-32 h-32 bg-blue-400/10 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-20 right-20 w-40 h-40 bg-purple-400/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+      <div className="absolute inset-0 bg-[conic-gradient(at_top,_var(--tw-gradient-stops))] from-indigo-900/20 via-purple-900/10 to-pink-900/20"></div>
+      <div className="absolute top-1/3 left-1/3 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl animate-pulse"></div>
+      <div className="absolute bottom-1/3 right-1/3 w-80 h-80 bg-pink-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-r from-purple-500/5 to-pink-500/5 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
       
-      <Card className="w-full max-w-md relative shadow-2xl border-0 bg-white/80 backdrop-blur-lg hover:shadow-purple-500/20 transition-all duration-500 rounded-2xl overflow-hidden group">
-        {/* 3D Border Effect */}
-        <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/20 via-blue-500/20 to-cyan-500/20 p-[1px]">
-          <div className="absolute inset-[1px] rounded-2xl bg-white/90 backdrop-blur-lg"></div>
+      <Card className="w-full max-w-md relative bg-white/5 backdrop-blur-2xl border border-white/10 shadow-2xl hover:shadow-purple-500/20 transition-all duration-500 rounded-3xl overflow-hidden group">
+        {/* Glassmorphism border effect */}
+        <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-indigo-500/20 via-purple-500/20 to-pink-500/20 p-[1px]">
+          <div className="absolute inset-[1px] rounded-3xl bg-slate-900/90 backdrop-blur-2xl"></div>
         </div>
         
         {/* Floating Elements */}
-        <div className="absolute top-4 right-4 w-2 h-2 bg-gradient-to-r from-blue-400 to-purple-400 rounded-full animate-bounce opacity-60"></div>
-        <div className="absolute bottom-6 left-6 w-1 h-1 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full animate-ping"></div>
+        <div className="absolute top-6 right-6 w-2 h-2 bg-indigo-400 rounded-full animate-bounce opacity-70"></div>
+        <div className="absolute bottom-8 left-8 w-1 h-1 bg-pink-400 rounded-full animate-ping opacity-80"></div>
+        <div className="absolute top-1/2 right-4 w-1 h-1 bg-purple-400 rounded-full animate-pulse"></div>
         
-        <CardHeader className="text-center relative z-10 pb-6">
-          <div className="flex items-center justify-center space-x-3 mb-6 group-hover:scale-105 transition-transform duration-300">
+        <CardHeader className="text-center relative z-10 pb-6 pt-8">
+          <div className="flex items-center justify-center space-x-4 mb-6 group-hover:scale-105 transition-transform duration-300">
             <div className="relative">
-              {/* Glow Effect for Logo */}
-              <div className="absolute inset-0 bg-gradient-to-r from-silk-blue to-silk-purple rounded-xl blur-md opacity-30 group-hover:opacity-50 transition-opacity duration-300"></div>
-              <img 
-                src={logoImage} 
-                alt="Silk Route Logo" 
-                className="w-12 h-12 object-contain relative z-10 drop-shadow-lg"
-              />
+              <div className="absolute inset-0 bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 rounded-2xl blur-xl opacity-60 group-hover:opacity-80 transition-opacity duration-300"></div>
+              <div className="relative bg-gradient-to-r from-slate-800 to-slate-900 p-3 rounded-2xl border border-white/20">
+                <img 
+                  src={logoImage} 
+                  alt="Silk Route Logo" 
+                  className="w-12 h-12 object-contain drop-shadow-2xl"
+                />
+              </div>
             </div>
             <div className="flex flex-col">
-              <span className="text-lg font-bold bg-gradient-to-r from-silk-blue via-silk-purple to-silk-red bg-clip-text text-transparent tracking-wide">SILK ROUTE</span>
-              <span className="text-xs text-gray-500 -mt-1">Social Media Services</span>
+              <span className="text-xl font-bold bg-gradient-to-r from-white via-purple-200 to-pink-200 bg-clip-text text-transparent tracking-wide">SILK ROUTE</span>
+              <span className="text-xs text-purple-300 -mt-1">Social Media Services</span>
             </div>
           </div>
           
-          <div className="space-y-2">
-            <CardTitle className="text-2xl font-bold bg-gradient-to-r from-gray-800 via-gray-700 to-gray-800 bg-clip-text text-transparent">Create Account</CardTitle>
+          <div className="space-y-3">
+            <CardTitle className="text-2xl font-bold text-white mb-2">Join Our Community</CardTitle>
             <div className="flex items-center justify-center space-x-2">
-              <div className="w-8 h-0.5 bg-gradient-to-r from-transparent via-silk-purple to-transparent rounded-full"></div>
-              <p className="text-sm text-gray-600 font-medium">Join thousands of satisfied customers</p>
-              <div className="w-8 h-0.5 bg-gradient-to-r from-transparent via-silk-purple to-transparent rounded-full"></div>
+              <div className="w-12 h-0.5 bg-gradient-to-r from-transparent via-purple-400 to-transparent rounded-full"></div>
+              <p className="text-sm text-purple-200 font-medium">Start your social media journey</p>
+              <div className="w-12 h-0.5 bg-gradient-to-r from-transparent via-purple-400 to-transparent rounded-full"></div>
             </div>
           </div>
         </CardHeader>
+        
         <CardContent className="relative z-10 px-8 pb-8">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
@@ -118,11 +122,11 @@ export default function Register() {
                   name="firstName"
                   render={({ field }) => (
                     <FormItem className="space-y-2">
-                      <FormLabel className="text-sm font-semibold text-gray-700">First Name</FormLabel>
+                      <FormLabel className="text-sm font-semibold text-purple-200">First Name</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="First name"
-                          className="border-gray-200 rounded-xl px-4 py-3 bg-white/80 backdrop-blur-sm focus:border-silk-purple focus:ring-silk-purple/20 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/10"
+                          className="bg-white/5 border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-purple-300 focus:border-purple-400 focus:ring-purple-400/30 transition-all duration-300 hover:bg-white/10 backdrop-blur-sm"
                           {...field}
                         />
                       </FormControl>
@@ -135,11 +139,11 @@ export default function Register() {
                   name="lastName"
                   render={({ field }) => (
                     <FormItem className="space-y-2">
-                      <FormLabel className="text-sm font-semibold text-gray-700">Last Name</FormLabel>
+                      <FormLabel className="text-sm font-semibold text-purple-200">Last Name</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="Last name"
-                          className="border-gray-200 rounded-xl px-4 py-3 bg-white/80 backdrop-blur-sm focus:border-silk-purple focus:ring-silk-purple/20 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/10"
+                          className="bg-white/5 border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-purple-300 focus:border-purple-400 focus:ring-purple-400/30 transition-all duration-300 hover:bg-white/10 backdrop-blur-sm"
                           {...field}
                         />
                       </FormControl>
@@ -154,12 +158,12 @@ export default function Register() {
                 name="email"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-sm font-semibold text-gray-700">Email</FormLabel>
+                    <FormLabel className="text-sm font-semibold text-purple-200">Email Address</FormLabel>
                     <FormControl>
                       <Input
                         type="email"
                         placeholder="Enter your email"
-                        className="border-gray-200 rounded-xl px-4 py-3 bg-white/80 backdrop-blur-sm focus:border-silk-purple focus:ring-silk-purple/20 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/10"
+                        className="bg-white/5 border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-purple-300 focus:border-purple-400 focus:ring-purple-400/30 transition-all duration-300 hover:bg-white/10 backdrop-blur-sm"
                         {...field}
                       />
                     </FormControl>
@@ -173,12 +177,12 @@ export default function Register() {
                 name="password"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-sm font-semibold text-gray-700">Password</FormLabel>
+                    <FormLabel className="text-sm font-semibold text-purple-200">Password</FormLabel>
                     <FormControl>
                       <Input
                         type="password"
                         placeholder="Create a password"
-                        className="border-gray-200 rounded-xl px-4 py-3 bg-white/80 backdrop-blur-sm focus:border-silk-purple focus:ring-silk-purple/20 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/10"
+                        className="bg-white/5 border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-purple-300 focus:border-purple-400 focus:ring-purple-400/30 transition-all duration-300 hover:bg-white/10 backdrop-blur-sm"
                         {...field}
                       />
                     </FormControl>
@@ -192,12 +196,12 @@ export default function Register() {
                 name="confirmPassword"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-sm font-semibold text-gray-700">Confirm Password</FormLabel>
+                    <FormLabel className="text-sm font-semibold text-purple-200">Confirm Password</FormLabel>
                     <FormControl>
                       <Input
                         type="password"
                         placeholder="Confirm your password"
-                        className="border-gray-200 rounded-xl px-4 py-3 bg-white/80 backdrop-blur-sm focus:border-silk-purple focus:ring-silk-purple/20 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/10"
+                        className="bg-white/5 border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-purple-300 focus:border-purple-400 focus:ring-purple-400/30 transition-all duration-300 hover:bg-white/10 backdrop-blur-sm"
                         {...field}
                       />
                     </FormControl>
@@ -206,13 +210,12 @@ export default function Register() {
                 )}
               />
               
-              <div className="pt-2">
+              <div className="pt-4">
                 <Button
                   type="submit"
-                  className="w-full bg-gradient-to-r from-silk-red via-pink-500 to-silk-red hover:from-silk-red/90 hover:via-pink-500/90 hover:to-silk-red/90 text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl hover:shadow-pink-500/25 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] relative overflow-hidden group"
+                  className="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:via-purple-500 hover:to-pink-500 text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl hover:shadow-purple-500/40 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] relative overflow-hidden group border-0"
                   disabled={isRegisterLoading}
                 >
-                  {/* Button Shine Effect */}
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-pulse"></div>
                   <span className="relative z-10">
                     {isRegisterLoading ? (
@@ -229,31 +232,35 @@ export default function Register() {
             </form>
           </Form>
           
-          <div className="mt-6 pt-6 border-t border-gray-200/50 text-center relative">
-            {/* Decorative Elements */}
-            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-8 h-0.5 bg-gradient-to-r from-transparent via-silk-purple to-transparent"></div>
+          <div className="mt-6 pt-6 border-t border-white/10 text-center relative">
+            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-8 h-0.5 bg-gradient-to-r from-transparent via-purple-400 to-transparent"></div>
             
-            <p className="text-sm text-gray-600 font-medium">
+            <p className="text-sm text-purple-200 font-medium mb-4">
               Already have an account?{' '}
               <Link 
                 href="/login" 
-                className="text-silk-blue hover:text-silk-purple font-semibold transition-colors duration-300 relative group"
+                className="text-pink-400 hover:text-pink-300 font-semibold transition-colors duration-300 relative group"
               >
                 <span className="relative z-10">Sign in here</span>
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-silk-blue to-silk-purple transition-all duration-300 group-hover:w-full"></span>
+                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-pink-400 to-purple-400 transition-all duration-300 group-hover:w-full"></span>
               </Link>
             </p>
             
             {/* Trust Indicators */}
-            <div className="mt-4 flex items-center justify-center space-x-4 text-xs text-gray-500">
+            <div className="mt-4 flex items-center justify-center space-x-4 text-xs text-purple-300">
               <div className="flex items-center space-x-1">
                 <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                 <span>Secure Registration</span>
               </div>
-              <div className="w-1 h-1 bg-gray-300 rounded-full"></div>
+              <div className="w-1 h-1 bg-purple-300 rounded-full"></div>
               <div className="flex items-center space-x-1">
-                <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }}></div>
+                <div className="w-2 h-2 bg-indigo-400 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }}></div>
                 <span>Instant Access</span>
+              </div>
+              <div className="w-1 h-1 bg-purple-300 rounded-full"></div>
+              <div className="flex items-center space-x-1">
+                <div className="w-2 h-2 bg-pink-400 rounded-full animate-pulse" style={{ animationDelay: '1s' }}></div>
+                <span>24/7 Support</span>
               </div>
             </div>
           </div>
