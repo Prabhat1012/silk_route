@@ -63,10 +63,11 @@ export default function Home() {
       <section className="relative bg-gradient-to-br from-blue-50 via-purple-50 to-red-50 py-12 lg:py-20 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="text-center animate-fade-in">
-            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
-              Boost Your 
+            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6 text-center">
+              Boost Your
+              <br />
               <span className="bg-gradient-to-r from-silk-blue to-silk-purple bg-clip-text text-transparent">
-                {' '}{currentText}
+                {currentText}
                 <span className={`${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100`}>|</span>
               </span>
             </h1>
