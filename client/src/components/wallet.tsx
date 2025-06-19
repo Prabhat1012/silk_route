@@ -328,7 +328,7 @@ export default function Wallet() {
                             <FormControl>
                               <Input
                                 type="text"
-                                placeholder="12-digit UTR number from your payment app"
+                                placeholder="UTR number from your payment app"
                                 className="bg-white border border-purple-200 rounded-xl px-4 py-3 shadow-lg hover:shadow-purple-500/30 transition-all duration-300"
                                 {...field}
                               />
