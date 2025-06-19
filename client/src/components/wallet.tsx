@@ -204,7 +204,7 @@ export default function Wallet() {
                   <div className="absolute inset-[1px] rounded-2xl bg-white"></div>
                 </div>
                 <CardHeader className="relative z-10">
-                  <CardTitle className="flex items-center gap-2 text-xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
+                  <CardTitle className="flex items-center gap-2 text-xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-[black]">
                     <QRCodeIcon className="w-5 h-5 text-purple-600" />
                     UPI Payment
                   </CardTitle>
