@@ -44,7 +44,7 @@ export default function Navbar() {
             </div>
             <SupportTicketButton />
             <Button 
-              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg hover:shadow-purple-500/30 rounded-xl transition-all duration-300"
+              className="bg-purple-600 hover:bg-purple-700 text-white rounded-xl"
               onClick={() => document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' })}
             >
               Add Funds
@@ -101,7 +101,7 @@ export default function Navbar() {
               <SupportTicketButton />
               
               <Button 
-                className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg hover:shadow-purple-500/30 rounded-xl transition-all duration-300 flex items-center justify-center gap-2"
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white rounded-xl flex items-center justify-center gap-2"
                 onClick={() => {
                   document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' });
                   setIsMobileMenuOpen(false);
