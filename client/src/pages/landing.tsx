@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { CompassIcon, TrendingUpIcon } from '@/components/ui/icons';
-import { Star, CheckCircle, Users, Zap, Shield, Clock, ArrowRight, Play } from 'lucide-react';
+import { Star, CheckCircle, Users, Zap, Shield, Clock, ArrowRight, Play, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import logoImage from '@assets/Screenshot_2025-06-11_131135-removebg-preview_1749874874344.png';
 
 export default function Landing() {
@@ -380,35 +381,51 @@ export default function Landing() {
             <p className="text-gray-600 text-xl max-w-3xl mx-auto">Join thousands of satisfied customers who have transformed their social media presence</p>
           </div>
           
-          <div className="relative">
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl p-8 md:p-12 max-w-4xl mx-auto">
-              <CardContent className="pt-0">
-                <div className="flex justify-center mb-6">
-                  {[...Array(testimonials[currentTestimonial].rating)].map((_, i) => (
-                    <Star key={i} className="w-6 h-6 text-yellow-400 fill-current" />
-                  ))}
-                </div>
-                <blockquote className="text-xl md:text-2xl text-gray-700 text-center mb-8 leading-relaxed italic">
-                  "{testimonials[currentTestimonial].content}"
-                </blockquote>
-                <div className="text-center">
-                  <div className="font-bold text-gray-900 text-lg mb-1">{testimonials[currentTestimonial].name}</div>
-                  <div className="text-gray-600">{testimonials[currentTestimonial].role}</div>
-                </div>
-              </CardContent>
-            </Card>
+          <div className="relative max-w-4xl mx-auto">
+            <Carousel 
+              className="w-full"
+              opts={{
+                align: "start",
+                loop: true,
+                skipSnaps: false,
+                dragFree: true,
+              }}
+            >
+              <CarouselContent className="-ml-2 md:-ml-4">
+                {testimonials.map((testimonial, index) => (
+                  <CarouselItem key={index} className="pl-2 md:pl-4">
+                    <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl p-8 md:p-12 h-full group hover:shadow-3xl transition-all duration-300 hover:scale-[1.02]">
+                      <CardContent className="pt-0 flex flex-col h-full">
+                        <div className="flex justify-center mb-6">
+                          {[...Array(testimonial.rating)].map((_, i) => (
+                            <Star key={i} className="w-6 h-6 text-yellow-400 fill-current group-hover:scale-110 transition-transform duration-200" style={{ animationDelay: `${i * 0.1}s` }} />
+                          ))}
+                        </div>
+                        <blockquote className="text-xl md:text-2xl text-gray-700 text-center mb-8 leading-relaxed italic flex-grow">
+                          "{testimonial.content}"
+                        </blockquote>
+                        <div className="text-center">
+                          <div className="font-bold text-gray-900 text-lg mb-1 group-hover:text-silk-blue transition-colors duration-300">{testimonial.name}</div>
+                          <div className="text-gray-600 group-hover:text-gray-700 transition-colors duration-300">{testimonial.role}</div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              
+              {/* Custom Navigation Buttons */}
+              <CarouselPrevious className="absolute -left-4 md:-left-12 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white border-2 border-silk-blue/20 hover:border-silk-blue text-silk-blue hover:text-silk-blue shadow-lg hover:shadow-xl transition-all duration-300 w-12 h-12 rounded-full">
+                <ChevronLeft className="h-6 w-6" />
+              </CarouselPrevious>
+              <CarouselNext className="absolute -right-4 md:-right-12 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white border-2 border-silk-blue/20 hover:border-silk-blue text-silk-blue hover:text-silk-blue shadow-lg hover:shadow-xl transition-all duration-300 w-12 h-12 rounded-full">
+                <ChevronRight className="h-6 w-6" />
+              </CarouselNext>
+            </Carousel>
             
-            {/* Testimonial indicators */}
-            <div className="flex justify-center mt-8 space-x-2">
-              {testimonials.map((_, index) => (
-                <button
-                  key={index}
-                  className={`w-3 h-3 rounded-full transition-colors duration-300 ${
-                    index === currentTestimonial ? 'bg-silk-blue' : 'bg-gray-300'
-                  }`}
-                  onClick={() => setCurrentTestimonial(index)}
-                />
-              ))}
+            {/* Touch Instructions */}
+            <div className="text-center mt-8">
+              <p className="text-gray-500 text-sm">👆 Swipe left or right to see more testimonials</p>
             </div>
           </div>
         </div>
