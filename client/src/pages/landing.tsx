@@ -234,10 +234,11 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="text-center">
             <Badge className="mb-6 bg-gradient-to-r from-silk-blue to-silk-purple text-white px-4 py-2 animate-scale-in">🚀 India's #1 Grow Panel</Badge>
-            <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight animate-slide-up">
-              Boost Your 
+            <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight animate-slide-up text-center">
+              Boost Your
+              <br />
               <span className="bg-gradient-to-r from-silk-blue to-silk-purple bg-clip-text text-transparent">
-                {' '}{currentText}
+                {currentText}
                 <span className={`${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100`}>|</span>
               </span>
               <br />
