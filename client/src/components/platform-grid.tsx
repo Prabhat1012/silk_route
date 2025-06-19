@@ -33,7 +33,7 @@ export default function PlatformGrid({ onPlatformSelect }: PlatformGridProps) {
 
   if (isLoading) {
     return (
-      <section className="py-8 bg-gradient-to-br from-purple-50/50 to-blue-50/50">
+      <section className="py-8 bg-gradient-to-br from-blue-50 via-purple-50 to-red-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
             <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">Select Services</h2>
@@ -50,7 +50,7 @@ export default function PlatformGrid({ onPlatformSelect }: PlatformGridProps) {
   }
 
   return (
-    <section className="py-8 bg-gradient-to-br from-purple-50/50 to-blue-50/50">
+    <section className="py-8 bg-gradient-to-br from-blue-50 via-purple-50 to-red-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
           <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">Select Services</h2>
