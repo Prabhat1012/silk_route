@@ -255,11 +255,15 @@ export default function OrderForm() {
   };
 
   return (
-    <section id="order-form" className="py-16 bg-gradient-to-br from-gray-50 to-white">
+    <section id="order-form" className="py-16 bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Card className="shadow-xl border border-gray-200">
-          <CardContent className="p-8">
-            <h3 className="text-2xl font-bold text-gray-900 mb-8">Enter New Order Details</h3>
+        <Card className="shadow-2xl border-0 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-xl transform-gpu hover:scale-[1.02] transition-all duration-500 rounded-2xl relative overflow-hidden">
+          {/* 3D Border Effect */}
+          <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/20 via-blue-500/20 to-cyan-500/20 p-[1px]">
+            <div className="absolute inset-[1px] rounded-2xl bg-gradient-to-br from-white/95 to-white/90 backdrop-blur-xl"></div>
+          </div>
+          <CardContent className="relative z-10 p-8">
+            <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent mb-8">Enter New Order Details</h3>
             
             <Form {...form}>
               <form key={formKey} onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
