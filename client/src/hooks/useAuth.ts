@@ -79,16 +79,27 @@ export function useAuth() {
       return response.json() as Promise<AuthResponse>;
     },
     onSuccess: (data) => {
+      // Store token immediately
       localStorage.setItem("auth_token", data.token);
-      queryClient.setQueryData(["/api/auth/me"], data.user);
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       
-      // Update auth state immediately for smooth redirect
+      // Set user data in cache
+      queryClient.setQueryData(["/api/auth/me"], data.user);
+      
+      // Update auth state immediately
       setAuthState({
         isLoading: false,
         isAuthenticated: true,
         user: data.user,
       });
+      
+      // Force page reload to ensure token is available for all requests
+      setTimeout(() => {
+        if (data.user.isAdmin) {
+          window.location.replace('/admin/dashboard');
+        } else {
+          window.location.replace('/home');
+        }
+      }, 100);
     },
   });
 
@@ -98,16 +109,23 @@ export function useAuth() {
       return response.json() as Promise<AuthResponse>;
     },
     onSuccess: (data) => {
+      // Store token immediately
       localStorage.setItem("auth_token", data.token);
-      queryClient.setQueryData(["/api/auth/me"], data.user);
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       
-      // Update auth state immediately for smooth redirect
+      // Set user data in cache
+      queryClient.setQueryData(["/api/auth/me"], data.user);
+      
+      // Update auth state immediately
       setAuthState({
         isLoading: false,
         isAuthenticated: true,
         user: data.user,
       });
+      
+      // Force page reload for register too
+      setTimeout(() => {
+        window.location.replace('/home');
+      }, 100);
     },
   });
 

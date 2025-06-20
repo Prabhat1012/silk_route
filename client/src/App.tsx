@@ -28,27 +28,21 @@ interface User {
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
 
-  // Handle navigation without page reloads
+  // Handle navigation - let login mutations handle redirects
   React.useEffect(() => {
+    // Only handle navigation for already authenticated users on wrong pages
     if (isAuthenticated && user && !isLoading) {
       const currentPath = window.location.pathname;
       
-      if (user.isAdmin) {
-        // Admin should be on admin pages
-        if (currentPath === '/' || currentPath === '/login' || currentPath === '/home' || currentPath === '/register') {
-          // Use history.pushState for smooth navigation
-          window.history.pushState({}, '', '/admin/dashboard');
-          window.dispatchEvent(new PopStateEvent('popstate'));
-          return;
-        }
-      } else {
-        // Regular user should be on user pages
-        if (currentPath === '/' || currentPath === '/login' || currentPath === '/admin/login' || currentPath.startsWith('/admin') || currentPath === '/register') {
-          // Use history.pushState for smooth navigation
-          window.history.pushState({}, '', '/home');
-          window.dispatchEvent(new PopStateEvent('popstate'));
-          return;
-        }
+      // Don't redirect if we're already on the correct page
+      if (user.isAdmin && currentPath === '/admin/dashboard') return;
+      if (!user.isAdmin && currentPath === '/home') return;
+      
+      // Only redirect if on completely wrong pages
+      if (user.isAdmin && (currentPath === '/home' || currentPath.startsWith('/admin/login'))) {
+        window.location.replace('/admin/dashboard');
+      } else if (!user.isAdmin && (currentPath.startsWith('/admin') && currentPath !== '/admin/login')) {
+        window.location.replace('/home');
       }
     }
   }, [isAuthenticated, user, isLoading]);
