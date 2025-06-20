@@ -268,7 +268,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="text-center">
             <Badge className="mb-8 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-3 text-sm font-semibold rounded-full shadow-lg border border-white/20 backdrop-blur-sm">
-              🚀 India's #1 Social Media Growth Platform
+              🚀 Welcome to Silk Route - India's Leading Platform
             </Badge>
             <h1 className="text-6xl md:text-8xl font-black text-gray-900 mb-8 leading-[0.9] tracking-tight">
               Boost Your
@@ -292,7 +292,7 @@ export default function Landing() {
               <span className="text-4xl md:text-5xl">Growth Today!</span>
             </h1>
             <p className="text-xl md:text-2xl text-gray-600 mb-10 max-w-4xl mx-auto leading-relaxed">
-              Get real likes, followers, views, and engagement from India's most trusted social media marketplace. 
+              Get real likes, followers, views, and engagement from Silk Route, India's most trusted social media marketplace. 
               <span className="font-semibold text-silk-blue"> Fast delivery, competitive prices, and 24/7 support.</span>
             </p>
             
