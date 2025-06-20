@@ -42,8 +42,8 @@ export default function EnhancedDashboard() {
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
 
-  // Active tab state
-  const [activeTab, setActiveTab] = useState('payment');
+  // Active tab state - default to notifications for admin setup
+  const [activeTab, setActiveTab] = useState('notifications');
 
   // Payment form states
   const [paymentFormData, setPaymentFormData] = useState({

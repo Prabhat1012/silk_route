@@ -149,15 +149,32 @@ export default function PushNotificationTest() {
       <CardContent className="space-y-6">
         {/* Quick Status */}
         <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-          <span className="text-sm font-medium">Notification Status</span>
+          <span className="text-sm font-medium">Admin Notification Status</span>
           <div className="flex gap-2">
             {isSupported && <Badge variant="outline" className="text-xs">Browser ✓</Badge>}
             {permission === 'granted' && <Badge variant="outline" className="text-xs">Permission ✓</Badge>}
-            {isSubscribed && <Badge variant="outline" className="text-xs">Subscribed ✓</Badge>}
+            {isSubscribed && <Badge variant="outline" className="text-xs">Ready ✓</Badge>}
             {!isSupported && <Badge variant="destructive" className="text-xs">No Support</Badge>}
-            {permission === 'denied' && <Badge variant="destructive" className="text-xs">Denied</Badge>}
+            {permission === 'denied' && <Badge variant="destructive" className="text-xs">Blocked</Badge>}
           </div>
         </div>
+
+        {/* Status Message */}
+        {isSupported && permission === 'granted' && isSubscribed && (
+          <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+            <p className="text-sm text-green-700">
+              ✅ <strong>Ready!</strong> You'll receive notifications for new orders, fund requests, and support tickets.
+            </p>
+          </div>
+        )}
+        
+        {permission === 'default' && (
+          <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <p className="text-sm text-yellow-700">
+              ⏳ Setting up notifications automatically...
+            </p>
+          </div>
+        )}
 
         {/* Action Buttons */}
         <div className="space-y-3">
