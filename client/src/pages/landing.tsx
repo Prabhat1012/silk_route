@@ -633,13 +633,16 @@ export default function Landing() {
                 <a href="#" className="text-gray-400 hover:text-silk-blue transition-colors">
                   <i className="fab fa-twitter text-xl"></i>
                 </a>
-                <a href="#" className="text-gray-400 hover:text-silk-blue transition-colors">
+                <a href="https://instagram.com/kanu.04.meena" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-silk-blue transition-colors">
                   <i className="fab fa-instagram text-xl"></i>
                 </a>
                 <a href="#" className="text-gray-400 hover:text-silk-blue transition-colors">
                   <i className="fab fa-youtube text-xl"></i>
                 </a>
               </div>
+              <p className="text-gray-500 text-sm mt-2">
+                Follow us: <a href="https://instagram.com/kanu.04.meena" target="_blank" rel="noopener noreferrer" className="text-silk-blue hover:underline">Kanhiya @kanu.04.meena</a>
+              </p>
             </div>
             
             <div>
