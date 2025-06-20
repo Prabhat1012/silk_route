@@ -64,14 +64,18 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
 
   const createOrderMutation = useMutation({
     mutationFn: (data: OrderFormData & { totalAmount: number; discountApplied?: number; discountPercentage?: number }) =>
-      apiRequest("/api/orders", "POST", data),
+      apiRequest("POST", "/api/orders", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
       toast({
         title: "Success",
         description: "Order placed successfully!",
       });
-      form.reset();
+      form.reset({
+        serviceId: 0,
+        url: "",
+        quantity: undefined,
+      });
       setCalculatedAmount(0);
       setDiscountApplied(null);
       setOriginalAmount(0);
@@ -192,7 +196,11 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
                 <FormItem>
                   <FormLabel>Service</FormLabel>
                   <Select
-                    onValueChange={(value) => field.onChange(parseInt(value))}
+                    onValueChange={(value) => {
+                      field.onChange(parseInt(value));
+                      // Keep quantity field blank when service changes
+                      form.setValue('quantity', undefined);
+                    }}
                     value={field.value?.toString() || ""}
                   >
                     <FormControl>
