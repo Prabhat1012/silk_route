@@ -61,17 +61,16 @@ export function useAuth() {
   });
 
   const logout = () => {
-    // Clear all authentication data
+    // Clear authentication data
     localStorage.removeItem("auth_token");
     localStorage.removeItem("token");
-    localStorage.clear();
     
     // Clear React Query cache
     queryClient.clear();
     queryClient.invalidateQueries();
     
-    // Force redirect to landing page
-    window.location.replace("/");
+    // Force complete page refresh to landing page
+    window.location.assign("/");
   };
 
   return {
