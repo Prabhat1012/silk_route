@@ -83,14 +83,12 @@ export function useAuth() {
       queryClient.setQueryData(["/api/auth/me"], data.user);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       
-      // Force immediate redirect based on user type
-      setTimeout(() => {
-        if (data.user.isAdmin) {
-          window.location.replace('/admin/dashboard');
-        } else {
-          window.location.replace('/home');
-        }
-      }, 200);
+      // Update auth state immediately for smooth redirect
+      setAuthState({
+        isLoading: false,
+        isAuthenticated: true,
+        user: data.user,
+      });
     },
   });
 
@@ -103,6 +101,13 @@ export function useAuth() {
       localStorage.setItem("auth_token", data.token);
       queryClient.setQueryData(["/api/auth/me"], data.user);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      
+      // Update auth state immediately for smooth redirect
+      setAuthState({
+        isLoading: false,
+        isAuthenticated: true,
+        user: data.user,
+      });
     },
   });
 
@@ -111,12 +116,20 @@ export function useAuth() {
     localStorage.removeItem("auth_token");
     localStorage.removeItem("token");
     
+    // Update auth state immediately
+    setAuthState({
+      isLoading: false,
+      isAuthenticated: false,
+      user: null,
+    });
+    
     // Clear React Query cache
     queryClient.clear();
     queryClient.invalidateQueries();
     
-    // Force complete page refresh to landing page
-    window.location.assign("/");
+    // Use smooth navigation to landing page
+    window.history.pushState({}, '', '/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
   return {

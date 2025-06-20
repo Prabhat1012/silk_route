@@ -28,25 +28,25 @@ interface User {
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
 
-  // Always call useEffect hook regardless of loading state
+  // Handle navigation without page reloads
   React.useEffect(() => {
     if (isAuthenticated && user && !isLoading) {
       const currentPath = window.location.pathname;
       
       if (user.isAdmin) {
         // Admin should be on admin pages
-        if (currentPath === '/' || currentPath === '/login' || currentPath === '/home') {
-          setTimeout(() => {
-            window.location.href = '/admin/dashboard';
-          }, 100);
+        if (currentPath === '/' || currentPath === '/login' || currentPath === '/home' || currentPath === '/register') {
+          // Use history.pushState for smooth navigation
+          window.history.pushState({}, '', '/admin/dashboard');
+          window.dispatchEvent(new PopStateEvent('popstate'));
           return;
         }
       } else {
         // Regular user should be on user pages
-        if (currentPath === '/' || currentPath === '/login' || currentPath === '/admin/login' || currentPath.startsWith('/admin')) {
-          setTimeout(() => {
-            window.location.href = '/home';
-          }, 100);
+        if (currentPath === '/' || currentPath === '/login' || currentPath === '/admin/login' || currentPath.startsWith('/admin') || currentPath === '/register') {
+          // Use history.pushState for smooth navigation
+          window.history.pushState({}, '', '/home');
+          window.dispatchEvent(new PopStateEvent('popstate'));
           return;
         }
       }
