@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { insertUserSchema, insertAdminUserSchema, insertOrderSchema, insertPlatformSchema, insertServiceCategorySchema, insertServiceSchema, insertPaymentSettingsSchema, insertFundTransactionSchema, insertFundRequestSchema, insertSupportTicketSchema, insertSupportTicketMessageSchema } from "@shared/schema";
+import { pushService } from "./push-service";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
@@ -473,7 +474,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: `Order payment for ${service.name}`
       });
 
-      // Send notification to all connected admins
+      // Send notification to all connected admins (WebSocket)
       broadcastToAdmins({
         type: 'new_order',
         message: 'New order received',
@@ -486,6 +487,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           timestamp: new Date().toISOString()
         }
       });
+
+      // Send push notification to admin's phone
+      await pushService.notifyNewOrder(
+        order.id,
+        service.name,
+        totalAmount.toFixed(2)
+      );
 
       res.json(order);
     } catch (error) {
@@ -611,7 +619,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const request = await storage.createFundRequest(requestData);
       
-      // Send notification to all connected admins
+      // Send notification to all connected admins (WebSocket)
       broadcastToAdmins({
         type: 'new_fund_request',
         message: 'New fund request received',
@@ -623,6 +631,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           timestamp: new Date().toISOString()
         }
       });
+
+      // Send push notification to admin's phone
+      await pushService.notifyFundRequest(
+        request.id,
+        request.amount,
+        req.user.email || 'Unknown User'
+      );
 
       res.json(request);
     } catch (error) {
@@ -1216,6 +1231,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
   
+  // Push notification routes
+  app.get('/api/push/vapid-key', (req, res) => {
+    res.json({ publicKey: pushService.getPublicKey() });
+  });
+
+  app.post('/api/push/subscribe', authenticateToken, requireAdmin, (req, res) => {
+    try {
+      const subscription = req.body;
+      pushService.addAdminSubscription(subscription);
+      res.json({ success: true, message: 'Subscribed to push notifications' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to subscribe to push notifications' });
+    }
+  });
+
+  app.post('/api/push/unsubscribe', authenticateToken, requireAdmin, (req, res) => {
+    try {
+      const subscription = req.body;
+      pushService.removeAdminSubscription(subscription);
+      res.json({ success: true, message: 'Unsubscribed from push notifications' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to unsubscribe from push notifications' });
+    }
+  });
+
+  app.post('/api/push/test', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      await pushService.sendTestNotification();
+      res.json({ success: true, message: 'Test notification sent' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to send test notification' });
+    }
+  });
+
   // Test notification endpoint for debugging
   app.post('/api/admin/test-notification', authenticateToken, requireAdmin, async (req, res) => {
     try {

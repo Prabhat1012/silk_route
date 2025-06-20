@@ -23,7 +23,8 @@ import {
   Plus,
   Save,
   ChevronDown,
-  MessageCircle
+  MessageCircle,
+  Bell
 } from 'lucide-react';
 
 // Import enhanced components
@@ -33,6 +34,7 @@ import RefundManagement from './refund-management';
 import FundRequestsManagement from './fund-requests-management';
 import AdminManagement from './admin-management';
 import SupportTicketManagement from './support-ticket-management';
+import PushNotificationTest from './push-notification-test';
 
 export default function EnhancedDashboard() {
   const { user } = useAuth();
@@ -56,6 +58,7 @@ export default function EnhancedDashboard() {
   // Tab configuration
   const tabConfig = [
     { id: 'payment', label: 'Payment Settings', icon: CreditCard },
+    { id: 'notifications', label: 'Push Notifications', icon: Bell },
     { id: 'fund-requests', label: 'Fund Requests', icon: DollarSign },
     { id: 'categories', label: 'Categories', icon: Plus },
     { id: 'services', label: 'Services', icon: Settings },
@@ -495,6 +498,10 @@ export default function EnhancedDashboard() {
               </form>
             </CardContent>
           </Card>
+        )}
+
+        {activeTab === 'notifications' && (
+          <PushNotificationTest />
         )}
 
         {activeTab === 'fund-requests' && (
