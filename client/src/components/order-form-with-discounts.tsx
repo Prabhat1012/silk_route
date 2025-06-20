@@ -247,8 +247,7 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
                   <FormControl>
                     <Input
                       type="number"
-                      min={selectedServiceData?.minQuantity || 1}
-                      max={selectedServiceData?.maxQuantity || 100000}
+                      placeholder="Enter quantity"
                       {...field}
                       value={field.value || ""}
                       onChange={(e) => {

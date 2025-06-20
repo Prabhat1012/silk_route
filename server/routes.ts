@@ -511,6 +511,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Service not found' });
       }
 
+      // Check minimum quantity requirement
+      if (orderData.quantity < service.minQuantity) {
+        return res.status(400).json({ 
+          message: `Minimum quantity required: ${service.minQuantity.toLocaleString()}` 
+        });
+      }
+
+      // Check maximum quantity limit
+      if (orderData.quantity > service.maxQuantity) {
+        return res.status(400).json({ 
+          message: `Maximum quantity allowed: ${service.maxQuantity.toLocaleString()}` 
+        });
+      }
+
       // Calculate total amount with proper rounding
       const pricePerThousand = parseFloat(service.pricePerThousand);
       if (isNaN(pricePerThousand)) {
