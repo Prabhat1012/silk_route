@@ -161,12 +161,12 @@ export default function FundRequestsManagement() {
         <CardContent>
           {/* Filter */}
           <div className="mb-6">
-            <Label htmlFor="statusFilter">Filter by Status</Label>
+            <Label htmlFor="statusFilter" className="block mb-2">Filter by Status</Label>
             <select
               id="statusFilter"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 bg-white"
+              className="w-full sm:w-auto rounded-md border border-gray-300 px-3 py-2 bg-white text-sm"
             >
               <option value="all">All Requests</option>
               <option value="pending">Pending</option>
@@ -185,7 +185,7 @@ export default function FundRequestsManagement() {
               filteredRequests.map((request: FundRequest) => (
                 <Card key={request.id} className="border-l-4 border-l-blue-500">
                   <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
                           <h3 className="font-semibold text-lg">
@@ -196,7 +196,7 @@ export default function FundRequestsManagement() {
                             {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
                           </Badge>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4 text-sm text-gray-600">
                           <div>
                             <strong>User:</strong> {request.user?.email || 'Unknown'}
                             {request.user?.firstName && (
@@ -216,32 +216,34 @@ export default function FundRequestsManagement() {
                           </div>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 ml-4">
+                      {/* Mobile-friendly action buttons */}
+                      <div className="flex items-center gap-2 ml-4 flex-shrink-0">
                         {request.status === 'pending' && (
-                          <>
+                          <div className="flex flex-col sm:flex-row gap-2">
                             <Button
                               onClick={() => handleApprove(request)}
                               size="sm"
-                              className="bg-green-600 hover:bg-green-700"
+                              className="bg-green-600 hover:bg-green-700 min-w-[80px]"
                             >
-                              <Check className="w-4 h-4" />
-                              Approve
+                              <Check className="w-4 h-4 sm:mr-1" />
+                              <span className="hidden sm:inline">Approve</span>
                             </Button>
                             <Button
                               onClick={() => handleReject(request)}
                               variant="destructive"
                               size="sm"
+                              className="min-w-[80px]"
                             >
-                              <X className="w-4 h-4" />
-                              Reject
+                              <X className="w-4 h-4 sm:mr-1" />
+                              <span className="hidden sm:inline">Reject</span>
                             </Button>
-                          </>
+                          </div>
                         )}
                         <Dialog>
                           <DialogTrigger asChild>
-                            <Button variant="outline" size="sm">
-                              <Eye className="w-4 h-4" />
-                              View
+                            <Button variant="outline" size="sm" className="min-w-[60px]">
+                              <Eye className="w-4 h-4 sm:mr-1" />
+                              <span className="hidden sm:inline">View</span>
                             </Button>
                           </DialogTrigger>
                           <DialogContent>
