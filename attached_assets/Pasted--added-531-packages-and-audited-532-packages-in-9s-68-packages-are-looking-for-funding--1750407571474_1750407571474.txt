@@ -1,0 +1,80 @@
+
+added 531 packages, and audited 532 packages in 9s
+
+
+
+68 packages are looking for funding
+
+  run `npm fund` for details
+
+
+8 vulnerabilities (1 low, 7 moderate)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 11.4.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.4.2
+npm notice To update run: npm install -g npm@11.4.2
+npm notice
+
+[4/7] RUN npm ci  ✔ 9s
+
+[5/7] COPY . .
+
+[5/7] COPY . .  ✔ 215ms
+
+[6/7] RUN npm run build
+
+
+> rest-express@1.0.0 build
+> vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist
+
+
+vite v5.4.14 building for production...
+
+transforming...
+
+Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+✓ 99 modules transformed.
+
+x Build failed in 2.34s
+
+error during build:
+Could not resolve "./push-notification-test" from "client/src/components/admin/enhanced-dashboard.tsx"
+file: /app/client/src/components/admin/enhanced-dashboard.tsx
+    at getRollupError (file:///app/node_modules/rollup/dist/es/shared/parseAst.js:396:41)
+    at error (file:///app/node_modules/rollup/dist/es/shared/parseAst.js:392:42)
+    at ModuleLoader.handleInvalidResolvedId (file:///app/node_modules/rollup/dist/es/shared/node-entry.js:20065:24)
+    at file:///app/node_modules/rollup/dist/es/shared/node-entry.js:20025:26
+
+✕ [6/7] RUN npm run build 
+process "/bin/sh -c npm run build" did not complete successfully: exit code: 1
+ 
+
+Dockerfile:17
+
+-------------------
+
+15 |
+
+16 |     # Build the application
+
+17 | >>> RUN npm run build
+
+18 |
+
+19 |     # Remove dev dependencies after build to reduce image size
+
+-------------------
+
+ERROR: failed to solve: process "/bin/sh -c npm run build" did not complete successfully: exit code: 1
