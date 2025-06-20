@@ -575,55 +575,65 @@ export default function EnhancedDashboard() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {(categories as any[]).map((category: any) => (
-                    <div key={category.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div>
-                        <h4 className="font-medium">{category.name}</h4>
-                        <p className="text-sm text-muted-foreground">{category.description}</p>
-                        <p className="text-xs text-muted-foreground">
-                          Platform: {(platforms as any[]).find((p: any) => p.id === category.platformId)?.name}
-                        </p>
+                  {(categories as any[]).map((category: any) => {
+                    const platform = (platforms as any[]).find((p: any) => p.id === category.platformId);
+                    return (
+                      <div key={category.id} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          {platform && (
+                            <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${platform.color}`}>
+                              <i className={`${platform.icon} text-white text-lg`}></i>
+                            </div>
+                          )}
+                          <div>
+                            <h4 className="font-medium">{category.name}</h4>
+                            <p className="text-sm text-muted-foreground">{category.description}</p>
+                            <p className="text-xs text-muted-foreground">
+                              Platform: {platform?.name}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setCategoryFormData({
+                                platformId: category.platformId.toString(),
+                                name: category.name,
+                                description: category.description || ''
+                              });
+                            }}
+                          >
+                            Edit
+                          </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setDeletionTarget({type: 'category', id: category.id, name: category.name})}
+                              >
+                                Delete
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Delete Category</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Are you sure you want to delete the category "{category.name}"? This will permanently delete the category and ALL services within it. This action cannot be undone.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </div>
                       </div>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setCategoryFormData({
-                              platformId: category.platformId.toString(),
-                              name: category.name,
-                              description: category.description || ''
-                            });
-                          }}
-                        >
-                          Edit
-                        </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setDeletionTarget({type: 'category', id: category.id, name: category.name})}
-                            >
-                              Delete
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Delete Category</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Are you sure you want to delete the category "{category.name}"? This will permanently delete the category and ALL services within it. This action cannot be undone.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
@@ -732,62 +742,73 @@ export default function EnhancedDashboard() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {(services as any[]).map((service: any) => (
-                    <div key={service.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div>
-                        <h4 className="font-medium">{service.name}</h4>
-                        <p className="text-sm text-muted-foreground">{service.description}</p>
-                        <div className="flex gap-4 text-xs text-muted-foreground mt-1">
-                          <span>Price: ₹{service.pricePerThousand}/1000</span>
-                          <span>Min: {service.minQuantity}</span>
-                          <span>Max: {service.maxQuantity}</span>
-                          <span>Category: {(categories as any[]).find((c: any) => c.id === service.categoryId)?.name}</span>
+                  {(services as any[]).map((service: any) => {
+                    const category = (categories as any[]).find((c: any) => c.id === service.categoryId);
+                    const platform = (platforms as any[]).find((p: any) => p.id === category?.platformId);
+                    return (
+                      <div key={service.id} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          {platform && (
+                            <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${platform.color}`}>
+                              <i className={`${platform.icon} text-white text-lg`}></i>
+                            </div>
+                          )}
+                          <div>
+                            <h4 className="font-medium">{service.name}</h4>
+                            <p className="text-sm text-muted-foreground">{service.description}</p>
+                            <div className="flex gap-4 text-xs text-muted-foreground mt-1">
+                              <span>Price: ₹{service.pricePerThousand}/1000</span>
+                              <span>Min: {service.minQuantity}</span>
+                              <span>Max: {service.maxQuantity}</span>
+                              <span>Category: {category?.name}</span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setServiceFormData({
-                              categoryId: service.categoryId.toString(),
-                              name: service.name,
-                              description: service.description || '',
-                              pricePerThousand: service.pricePerThousand,
-                              minQuantity: service.minQuantity.toString(),
-                              maxQuantity: service.maxQuantity.toString(),
-                              isInstantStart: service.isInstantStart
-                            });
-                          }}
-                        >
-                          Edit
-                        </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setDeletionTarget({type: 'service', id: service.id, name: service.name})}
-                            >
-                              Delete
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Delete Service</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Are you sure you want to delete the service "{service.name}"? This action cannot be undone.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setServiceFormData({
+                                categoryId: service.categoryId.toString(),
+                                name: service.name,
+                                description: service.description || '',
+                                pricePerThousand: service.pricePerThousand,
+                                minQuantity: service.minQuantity.toString(),
+                                maxQuantity: service.maxQuantity.toString(),
+                                isInstantStart: service.isInstantStart
+                              });
+                            }}
+                          >
+                            Edit
+                          </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setDeletionTarget({type: 'service', id: service.id, name: service.name})}
+                              >
+                                Delete
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Delete Service</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Are you sure you want to delete the service "{service.name}"? This action cannot be undone.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
                             <AlertDialogFooter>
                               <AlertDialogCancel>Cancel</AlertDialogCancel>
                               <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>

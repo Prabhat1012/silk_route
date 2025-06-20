@@ -43,6 +43,11 @@ export default function OrderForm() {
     mode: 'onChange',
   });
 
+  // Fetch platforms
+  const { data: platforms = [] } = useQuery({
+    queryKey: ['/api/platforms'],
+  });
+
   // Fetch service categories
   const { data: categories = [] } = useQuery({
     queryKey: ['/api/service-categories'],
@@ -278,11 +283,21 @@ export default function OrderForm() {
                       <SelectValue placeholder="Select a category" />
                     </SelectTrigger>
                     <SelectContent>
-                      {(categories as any[]).map((category: any) => (
-                        <SelectItem key={category.id} value={category.id.toString()}>
-                          {category.name}
-                        </SelectItem>
-                      ))}
+                      {(categories as any[]).map((category: any) => {
+                        const platform = (platforms as any[])?.find((p: any) => p.id === category.platformId);
+                        return (
+                          <SelectItem key={category.id} value={category.id.toString()}>
+                            <div className="flex items-center gap-2">
+                              {platform && (
+                                <div className={`w-5 h-5 rounded flex items-center justify-center ${platform.color}`}>
+                                  <i className={`${platform.icon} text-white text-xs`}></i>
+                                </div>
+                              )}
+                              <span>{category.name}</span>
+                            </div>
+                          </SelectItem>
+                        );
+                      })}
                     </SelectContent>
                   </Select>
                 </div>
@@ -299,16 +314,27 @@ export default function OrderForm() {
                         <SelectValue placeholder="Select a service" />
                       </SelectTrigger>
                       <SelectContent>
-                        {(services as any[]).map((service: any) => (
-                          <SelectItem key={service.id} value={service.id.toString()}>
-                            <div className="flex justify-between items-center w-full">
-                              <span>{service.name}</span>
-                              <span className="text-sm text-gray-500 ml-2">
-                                {formatCurrency(parseFloat(service?.pricePerThousand || "0"))} for 1000
-                              </span>
-                            </div>
-                          </SelectItem>
-                        ))}
+                        {(services as any[]).map((service: any) => {
+                          const category = (categories as any[])?.find((c: any) => c.id === service.categoryId);
+                          const platform = (platforms as any[])?.find((p: any) => p.id === category?.platformId);
+                          return (
+                            <SelectItem key={service.id} value={service.id.toString()}>
+                              <div className="flex justify-between items-center w-full">
+                                <div className="flex items-center gap-2">
+                                  {platform && (
+                                    <div className={`w-5 h-5 rounded flex items-center justify-center ${platform.color}`}>
+                                      <i className={`${platform.icon} text-white text-xs`}></i>
+                                    </div>
+                                  )}
+                                  <span>{service.name}</span>
+                                </div>
+                                <span className="text-sm text-gray-500 ml-2">
+                                  {formatCurrency(parseFloat(service?.pricePerThousand || "0"))} for 1000
+                                </span>
+                              </div>
+                            </SelectItem>
+                          );
+                        })}
                       </SelectContent>
                     </Select>
                   </div>
