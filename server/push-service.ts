@@ -72,27 +72,46 @@ export const pushService = {
       return;
     }
 
+    const validSubscriptions = [];
+    const invalidSubscriptions = [];
+
     const notifications = Array.from(adminSubscriptions).map(async (subscription) => {
       try {
+        // Skip mock/test subscriptions that have invalid keys
+        if (subscription.endpoint.includes('test-endpoint') || 
+            !subscription.keys || 
+            !subscription.keys.p256dh || 
+            !subscription.keys.auth) {
+          console.log('Skipping invalid/mock subscription:', subscription.endpoint.substring(0, 50) + '...');
+          invalidSubscriptions.push(subscription);
+          return;
+        }
+
         console.log('Sending push notification to:', subscription.endpoint.substring(0, 50) + '...');
         await webpush.sendNotification(
           subscription,
           JSON.stringify(payload)
         );
         console.log('Push notification sent successfully to:', subscription.endpoint.substring(0, 50) + '...');
+        validSubscriptions.push(subscription);
       } catch (error: any) {
         console.error('Error sending push notification:', error.message || error);
         console.error('Subscription endpoint:', subscription.endpoint.substring(0, 50) + '...');
         // Remove invalid subscriptions
-        if (error.statusCode === 410 || error.statusCode === 404) {
+        if (error.statusCode === 410 || error.statusCode === 404 || error.message.includes('bytes long')) {
           console.log('Removing invalid subscription');
           adminSubscriptions.delete(subscription);
+          invalidSubscriptions.push(subscription);
         }
       }
     });
 
     await Promise.allSettled(notifications);
-    console.log('Finished sending notifications');
+    
+    // Clean up mock/test subscriptions
+    invalidSubscriptions.forEach(sub => adminSubscriptions.delete(sub));
+    
+    console.log(`Finished sending notifications. Valid: ${validSubscriptions.length}, Invalid: ${invalidSubscriptions.length}`);
   },
 
   // Send notification for new order

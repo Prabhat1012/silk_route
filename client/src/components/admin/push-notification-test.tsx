@@ -316,6 +316,17 @@ export default function PushNotificationTest() {
             </p>
           </div>
 
+          {/* Testing Instructions */}
+          <div className="mt-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <h4 className="text-sm font-medium text-yellow-800 mb-2">📱 How to Test Notifications:</h4>
+            <div className="text-xs text-yellow-700 space-y-2">
+              <div><strong>Step 1:</strong> Complete all 3 steps above (Browser Support → Permission → Subscribe)</div>
+              <div><strong>Step 2:</strong> Make sure your browser notifications are enabled in system settings</div>
+              <div><strong>Step 3:</strong> Click "Send Test Notification" - notification will appear on your PC</div>
+              <div><strong>Step 4:</strong> If no notification appears, check browser notification settings</div>
+            </div>
+          </div>
+
           {/* Current Status */}
           <div className="mt-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
             <h4 className="text-sm font-medium text-gray-800 mb-2">Current Status:</h4>
