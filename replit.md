@@ -139,6 +139,8 @@ This is a full-stack social media services marketplace application built with mo
 - June 19, 2025: Fixed application startup issues with database connection timeouts and unhandled promise rejections - improved error handling and connection pool configuration for stable operation
 - June 19, 2025: Verified Railway database deployment with complete schema validation - all 10 tables properly configured with admin user and default data ready for production
 - June 20, 2025: Fixed discount creation API parameter order error - corrected apiRequest function call order from (url, method, data) to (method, url, data) in discount-management.tsx, resolving "Failed to execute 'fetch' on 'Window'" error for service discount creation
+- June 20, 2025: Fixed date validation error in discount creation - updated schema to handle string-to-date conversion for startDate/endDate fields
+- June 20, 2025: Enhanced order form user experience - changed default quantity from 100 to 0, added cloud message warning when quantity is below minimum requirement, improved quantity input validation
 
 ## Documentation Structure
 

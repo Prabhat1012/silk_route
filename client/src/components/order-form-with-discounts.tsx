@@ -20,7 +20,7 @@ import type { Service, ServiceDiscount } from "@shared/schema";
 const orderFormSchema = z.object({
   serviceId: z.number().min(1, "Please select a service"),
   url: z.string().url("Please enter a valid URL"),
-  quantity: z.number().min(1, "Quantity must be at least 1"),
+  quantity: z.number().min(0, "Quantity cannot be negative"),
 });
 
 type OrderFormData = z.infer<typeof orderFormSchema>;
@@ -43,7 +43,7 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
     defaultValues: {
       serviceId: selectedService?.id || 0,
       url: "",
-      quantity: 100,
+      quantity: 0,
     },
   });
 
@@ -253,6 +253,12 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
                       onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                     />
                   </FormControl>
+                  {selectedServiceData && field.value < selectedServiceData.minQuantity && field.value > 0 && (
+                    <div className="flex items-center gap-2 text-sm text-amber-600 bg-amber-50 p-2 rounded-md border border-amber-200">
+                      <AlertCircle className="w-4 h-4" />
+                      <span>Minimum quantity required: {selectedServiceData.minQuantity.toLocaleString()}</span>
+                    </div>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
