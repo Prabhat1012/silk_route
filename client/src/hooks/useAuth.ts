@@ -45,6 +45,15 @@ export function useAuth() {
       localStorage.setItem("auth_token", data.token);
       queryClient.setQueryData(["/api/auth/me"], data.user);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      
+      // Force immediate redirect based on user type
+      setTimeout(() => {
+        if (data.user.isAdmin) {
+          window.location.replace('/admin/dashboard');
+        } else {
+          window.location.replace('/home');
+        }
+      }, 200);
     },
   });
 

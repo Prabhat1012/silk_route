@@ -1,3 +1,4 @@
+import React from "react";
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -36,8 +37,33 @@ function Router() {
     );
   }
 
-  // Add debug info (remove in production)
+  // Add debug info
   console.log('Auth state:', { isAuthenticated, isLoading, user, isAdmin: user?.isAdmin });
+  
+  // Force redirect if authenticated user is on wrong page
+  React.useEffect(() => {
+    if (isAuthenticated && user && !isLoading) {
+      const currentPath = window.location.pathname;
+      
+      if (user.isAdmin) {
+        // Admin should be on admin pages
+        if (currentPath === '/' || currentPath === '/login' || currentPath === '/home') {
+          setTimeout(() => {
+            window.location.href = '/admin/dashboard';
+          }, 100);
+          return;
+        }
+      } else {
+        // Regular user should be on user pages
+        if (currentPath === '/' || currentPath === '/login' || currentPath === '/admin/login' || currentPath.startsWith('/admin')) {
+          setTimeout(() => {
+            window.location.href = '/home';
+          }, 100);
+          return;
+        }
+      }
+    }
+  }, [isAuthenticated, user, isLoading]);
 
   return (
     <Switch>

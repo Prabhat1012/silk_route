@@ -36,15 +36,10 @@ export default function Login() {
     try {
       const response = await login(data);
       toast({
-        title: "Welcome back!",
-        description: "You have been successfully logged in.",
+        title: "Login successful",
+        description: "Redirecting...",
       });
-      // Redirect based on user role
-      setTimeout(() => {
-        // The login response should contain user data with isAdmin flag
-        // We'll redirect to root and let the routing handle the admin check
-        setLocation('/');
-      }, 500);
+      // useAuth will handle automatic redirect
     } catch (error: any) {
       toast({
         title: "Login failed",

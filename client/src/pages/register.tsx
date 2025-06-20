@@ -51,12 +51,9 @@ export default function Register() {
       });
       toast({
         title: "Account created successfully!",
-        description: "Welcome to Silk Route. Start boosting your social media now.",
+        description: "Redirecting to your dashboard...",
       });
-      // Redirect to home page after successful registration
-      setTimeout(() => {
-        setLocation('/');
-      }, 1000);
+      // useAuth will handle automatic redirect
     } catch (error: any) {
       toast({
         title: "Registration failed",

@@ -37,12 +37,9 @@ export default function AdminLogin() {
       await login(data);
       toast({
         title: "Admin login successful",
-        description: "Welcome to the admin dashboard.",
+        description: "Redirecting to dashboard...",
       });
-      // Redirect to admin dashboard after successful login
-      setTimeout(() => {
-        setLocation('/admin/dashboard');
-      }, 500);
+      // No manual redirect needed - useAuth handles it
     } catch (error: any) {
       toast({
         title: "Admin login failed",
