@@ -18,6 +18,11 @@ interface AuthResponse {
 
 export function useAuth() {
   const queryClient = useQueryClient();
+  const [authState, setAuthState] = React.useState({
+    isLoading: true,
+    isAuthenticated: false,
+    user: null as User | null,
+  });
 
   const hasToken = typeof window !== 'undefined' && !!localStorage.getItem("auth_token");
   
@@ -25,16 +30,48 @@ export function useAuth() {
     queryKey: ["/api/auth/me"],
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
-    enabled: hasToken, // Only run if token exists
+    enabled: hasToken && typeof window !== 'undefined', // Only run if token exists and we're in browser
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchInterval: false,
+    refetchOnReconnect: false,
   });
 
-  // Clear token if auth fails
+  // Update auth state based on query results
   React.useEffect(() => {
-    if (error && hasToken) {
-      localStorage.removeItem("auth_token");
-      queryClient.clear();
+    if (!hasToken) {
+      setAuthState({
+        isLoading: false,
+        isAuthenticated: false,
+        user: null,
+      });
+      return;
     }
-  }, [error, hasToken, queryClient]);
+
+    if (isLoading) {
+      setAuthState(prev => ({ ...prev, isLoading: true }));
+      return;
+    }
+
+    if (error) {
+      localStorage.removeItem("auth_token");
+      queryClient.removeQueries({ queryKey: ["/api/auth/me"] });
+      setAuthState({
+        isLoading: false,
+        isAuthenticated: false,
+        user: null,
+      });
+      return;
+    }
+
+    if (user) {
+      setAuthState({
+        isLoading: false,
+        isAuthenticated: true,
+        user,
+      });
+    }
+  }, [hasToken, isLoading, error, user, queryClient]);
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: { email: string; password: string }) => {
@@ -83,9 +120,9 @@ export function useAuth() {
   };
 
   return {
-    user,
-    isLoading,
-    isAuthenticated: !!user,
+    user: authState.user,
+    isLoading: authState.isLoading,
+    isAuthenticated: authState.isAuthenticated,
     login: loginMutation.mutateAsync,
     register: registerMutation.mutateAsync,
     logout,

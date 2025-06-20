@@ -43,7 +43,7 @@ export default function OrderStatusNotifications() {
       setSocket(ws);
       
       // Get token from localStorage and authenticate
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('auth_token');
       if (token) {
         ws.send(JSON.stringify({
           type: 'auth',

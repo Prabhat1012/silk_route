@@ -28,19 +28,7 @@ interface User {
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
 
-  // Show loading spinner while checking authentication
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50/50 to-blue-50/50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 shadow-lg"></div>
-      </div>
-    );
-  }
-
-  // Add debug info
-  console.log('Auth state:', { isAuthenticated, isLoading, user, isAdmin: user?.isAdmin });
-  
-  // Force redirect if authenticated user is on wrong page
+  // Always call useEffect hook regardless of loading state
   React.useEffect(() => {
     if (isAuthenticated && user && !isLoading) {
       const currentPath = window.location.pathname;
@@ -65,41 +53,56 @@ function Router() {
     }
   }, [isAuthenticated, user, isLoading]);
 
+  // Show loading spinner while checking authentication
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50/50 to-blue-50/50">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 shadow-lg"></div>
+      </div>
+    );
+  }
+
+  // Add debug info
+  console.log('Auth state:', { isAuthenticated, isLoading, user, isAdmin: user?.isAdmin });
+
   return (
-    <Switch>
-      {!isAuthenticated ? (
-        <>
-          <Route path="/" component={Landing} />
-          <Route path="/login" component={Login} />
-          <Route path="/register" component={Register} />
-          <Route path="/admin/login" component={AdminLogin} />
-          <Route path="/terms-of-service" component={TermsOfService} />
-          <Route path="/privacy-policy" component={PrivacyPolicy} />
-        </>
-      ) : (
-        <>
-          {(user as User)?.isAdmin ? (
-            <>
-              <Route path="/admin/dashboard" component={AdminDashboard} />
-              <Route path="/admin" component={AdminDashboard} />
-              <Route path="/home" component={AdminDashboard} />
-              <Route path="/" component={AdminDashboard} />
-              <Route path="/terms-of-service" component={TermsOfService} />
-              <Route path="/privacy-policy" component={PrivacyPolicy} />
-            </>
-          ) : (
-            <>
-              <Route path="/" component={Home} />
-              <Route path="/home" component={Home} />
-              <Route path="/terms-of-service" component={TermsOfService} />
-              <Route path="/privacy-policy" component={PrivacyPolicy} />
-              <OrderStatusNotifications />
-            </>
-          )}
-        </>
-      )}
-      <Route component={NotFound} />
-    </Switch>
+    <>
+      <Switch>
+        {!isAuthenticated ? (
+          <>
+            <Route path="/" component={Landing} />
+            <Route path="/login" component={Login} />
+            <Route path="/register" component={Register} />
+            <Route path="/admin/login" component={AdminLogin} />
+            <Route path="/terms-of-service" component={TermsOfService} />
+            <Route path="/privacy-policy" component={PrivacyPolicy} />
+          </>
+        ) : (
+          <>
+            {(user as User)?.isAdmin ? (
+              <>
+                <Route path="/admin/dashboard" component={AdminDashboard} />
+                <Route path="/admin" component={AdminDashboard} />
+                <Route path="/home" component={AdminDashboard} />
+                <Route path="/" component={AdminDashboard} />
+                <Route path="/terms-of-service" component={TermsOfService} />
+                <Route path="/privacy-policy" component={PrivacyPolicy} />
+              </>
+            ) : (
+              <>
+                <Route path="/" component={Home} />
+                <Route path="/home" component={Home} />
+                <Route path="/terms-of-service" component={TermsOfService} />
+                <Route path="/privacy-policy" component={PrivacyPolicy} />
+              </>
+            )}
+          </>
+        )}
+        <Route component={NotFound} />
+      </Switch>
+      {/* Always render notifications component - it handles its own visibility */}
+      <OrderStatusNotifications />
+    </>
   );
 }
 
