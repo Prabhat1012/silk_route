@@ -207,7 +207,7 @@ export default function FundRequestsManagement() {
                             <strong>UTR/Ref:</strong> {request.referenceNumber}
                           </div>
                           <div>
-                            <strong>Date:</strong> {formatDate(request.createdAt)}
+                            <strong>Date:</strong> {new Date(request.createdAt).toLocaleDateString()} {new Date(request.createdAt).toLocaleTimeString()}
                           </div>
                         </div>
                         {request.adminNotes && (
@@ -280,7 +280,7 @@ export default function FundRequestsManagement() {
                               </div>
                               <div>
                                 <Label>Created</Label>
-                                <div>{formatDate(request.createdAt)}</div>
+                                <div>{new Date(request.createdAt).toLocaleDateString()} at {new Date(request.createdAt).toLocaleTimeString()}</div>
                               </div>
                               {request.adminNotes && (
                                 <div>

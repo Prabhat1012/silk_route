@@ -133,8 +133,24 @@ export const notificationService = {
       console.log('Successfully registered subscription with server');
       console.log('Push subscription successful:', subscription.toJSON());
       
+      // Set subscription status in localStorage for consistent tracking
+      localStorage.setItem('push_subscribed', 'true');
+      
       // Show success message to user
-      alert('✓ Subscription successful! You can now receive notifications.');
+      console.log('✓ Subscription successful! Admin will now receive notifications.');
+      
+      // Force browser to show notification permission if needed
+      if (Notification.permission === 'granted') {
+        try {
+          new Notification('Silk Route Admin', {
+            body: 'Notifications are now enabled for this device',
+            icon: '/favicon-96x96.png',
+            tag: 'setup-complete'
+          });
+        } catch (error) {
+          console.log('Setup notification skipped');
+        }
+      }
       
       return subscription.toJSON() as PushSubscription;
 
