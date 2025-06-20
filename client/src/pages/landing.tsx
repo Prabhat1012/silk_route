@@ -643,8 +643,8 @@ export default function Landing() {
               <div className="flex items-center justify-start gap-2 mt-2">
                 <span className="text-gray-500 text-sm">Follow us:</span>
                 <a href="https://instagram.com/kanu.04.meena" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-silk-blue hover:underline transition-colors duration-300">
+                  <span className="text-sm">Kanhiya</span>
                   <i className="fab fa-instagram text-lg"></i>
-                  <span className="text-sm">Kanhiya @kanu.04.meena</span>
                 </a>
               </div>
             </div>
