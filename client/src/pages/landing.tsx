@@ -466,7 +466,7 @@ export default function Landing() {
               <div className={`w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-700 ${
                 visibleCards.has(6) ? 'scale-100 bg-orange-200' : 'scale-75 bg-orange-100'
               } group-active:scale-110 md:group-hover:scale-110 md:group-hover:bg-orange-200 md:group-hover:shadow-lg`}>
-                <Star className={`w-6 h-6 text-orange-600 transition-all duration-1000 ${visibleCards.has(6) ? 'animate-pulse' : ''}`} />
+                <Star className={`w-6 h-6 text-orange-600 transition-all duration-1000 ${visibleCards.has(6) ? 'animate-spin' : ''}`} />
               </div>
               <h4 className="font-semibold text-gray-900 mb-2 group-active:text-orange-700 md:group-hover:text-orange-700 transition-colors duration-300">Premium Quality</h4>
               <p className="text-sm text-gray-600 group-active:text-orange-600 md:group-hover:text-orange-600 transition-colors duration-300">High retention rates</p>
