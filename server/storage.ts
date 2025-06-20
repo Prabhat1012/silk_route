@@ -3,6 +3,7 @@ import {
   platforms,
   serviceCategories,
   services,
+  serviceDiscounts,
   orders,
   paymentSettings,
   fundTransactions,
@@ -17,6 +18,8 @@ import {
   type InsertServiceCategory,
   type Service,
   type InsertService,
+  type ServiceDiscount,
+  type InsertServiceDiscount,
   type Order,
   type InsertOrder,
   type CreateOrder,
@@ -32,7 +35,7 @@ import {
   type InsertSupportTicketMessage,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, sql, not, ne } from "drizzle-orm";
+import { eq, desc, and, sql, not, ne, or, isNull, gte, lte } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -61,6 +64,14 @@ export interface IStorage {
   createService(service: InsertService): Promise<Service>;
   updateService(id: number, service: Partial<InsertService>): Promise<Service>;
   deleteService(id: number): Promise<void>;
+
+  // Service discount operations
+  getServiceDiscounts(serviceId?: number): Promise<ServiceDiscount[]>;
+  getServiceDiscountById(id: number): Promise<ServiceDiscount | undefined>;
+  createServiceDiscount(discount: InsertServiceDiscount): Promise<ServiceDiscount>;
+  updateServiceDiscount(id: number, discount: Partial<InsertServiceDiscount>): Promise<ServiceDiscount>;
+  deleteServiceDiscount(id: number): Promise<void>;
+  getApplicableDiscounts(serviceId: number, quantity: number): Promise<ServiceDiscount[]>;
 
   // Order operations
   getOrders(userId?: number): Promise<Order[]>;
@@ -295,6 +306,97 @@ export class DatabaseStorage implements IStorage {
       .update(services)
       .set({ isActive: false })
       .where(eq(services.id, id));
+  }
+
+  // Service discount operations
+  async getServiceDiscounts(serviceId?: number): Promise<ServiceDiscount[]> {
+    let query = db.select().from(serviceDiscounts);
+    
+    if (serviceId) {
+      query = query.where(
+        or(
+          eq(serviceDiscounts.serviceId, serviceId),
+          isNull(serviceDiscounts.serviceId) // Global discounts
+        )
+      );
+    }
+    
+    return await query.orderBy(desc(serviceDiscounts.priority), desc(serviceDiscounts.createdAt));
+  }
+
+  async getServiceDiscountById(id: number): Promise<ServiceDiscount | undefined> {
+    const [discount] = await db
+      .select()
+      .from(serviceDiscounts)
+      .where(eq(serviceDiscounts.id, id));
+    return discount;
+  }
+
+  async createServiceDiscount(insertDiscount: InsertServiceDiscount): Promise<ServiceDiscount> {
+    const [discount] = await db
+      .insert(serviceDiscounts)
+      .values(insertDiscount)
+      .returning();
+    return discount;
+  }
+
+  async updateServiceDiscount(id: number, updateDiscount: Partial<InsertServiceDiscount>): Promise<ServiceDiscount> {
+    const [discount] = await db
+      .update(serviceDiscounts)
+      .set({ ...updateDiscount, updatedAt: new Date() })
+      .where(eq(serviceDiscounts.id, id))
+      .returning();
+    return discount;
+  }
+
+  async deleteServiceDiscount(id: number): Promise<void> {
+    await db
+      .delete(serviceDiscounts)
+      .where(eq(serviceDiscounts.id, id));
+  }
+
+  async getApplicableDiscounts(serviceId: number, quantity: number): Promise<ServiceDiscount[]> {
+    const now = new Date();
+    
+    return await db
+      .select()
+      .from(serviceDiscounts)
+      .where(
+        and(
+          or(
+            eq(serviceDiscounts.serviceId, serviceId),
+            isNull(serviceDiscounts.serviceId) // Global discounts
+          ),
+          eq(serviceDiscounts.isActive, true),
+          or(
+            // Quantity-based discounts
+            and(
+              eq(serviceDiscounts.discountType, 'quantity'),
+              or(
+                isNull(serviceDiscounts.minQuantity),
+                gte(sql`${quantity}`, serviceDiscounts.minQuantity)
+              ),
+              or(
+                isNull(serviceDiscounts.maxQuantity),
+                lte(sql`${quantity}`, serviceDiscounts.maxQuantity)
+              )
+            ),
+            // Time-limited promotional discounts
+            and(
+              eq(serviceDiscounts.discountType, 'promotional'),
+              or(
+                isNull(serviceDiscounts.startDate),
+                lte(serviceDiscounts.startDate, now)
+              ),
+              or(
+                isNull(serviceDiscounts.endDate),
+                gte(serviceDiscounts.endDate, now)
+              )
+            )
+          )
+        )
+      )
+      .orderBy(desc(serviceDiscounts.priority), desc(serviceDiscounts.discountPercentage));
   }
 
   // Order operations

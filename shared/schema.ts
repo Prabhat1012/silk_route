@@ -49,6 +49,24 @@ export const services = pgTable("services", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Service Discounts table - handles both quantity-based and time-limited offers
+export const serviceDiscounts = pgTable("service_discounts", {
+  id: serial("id").primaryKey(),
+  serviceId: integer("service_id").references(() => services.id, { onDelete: "cascade" }), // null means applies to all services
+  title: text("title").notNull(), // "Bulk Discount" or "Diwali Special"
+  description: text("description"), // Optional description
+  discountType: text("discount_type").notNull(), // "quantity" or "promotional"
+  discountPercentage: decimal("discount_percentage", { precision: 5, scale: 2 }).notNull(),
+  minQuantity: integer("min_quantity"), // For quantity-based discounts
+  maxQuantity: integer("max_quantity"), // For quantity-based discounts (null = no limit)
+  startDate: timestamp("start_date"), // For time-limited offers
+  endDate: timestamp("end_date"), // For time-limited offers
+  isActive: boolean("is_active").default(true),
+  priority: integer("priority").default(1), // Higher priority overrides lower (promotional > quantity)
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Orders table
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
@@ -57,6 +75,8 @@ export const orders = pgTable("orders", {
   url: text("url").notNull(),
   quantity: integer("quantity").notNull(),
   totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  discountApplied: decimal("discount_applied", { precision: 10, scale: 2 }).default("0.00"), // Amount discounted
+  discountPercentage: decimal("discount_percentage", { precision: 5, scale: 2 }).default("0.00"), // Percentage applied
   status: text("status").notNull().default("pending"), // pending, processing, completed, failed
   progress: integer("progress").default(0),
   createdAt: timestamp("created_at").defaultNow(),
@@ -153,9 +173,17 @@ export const insertServiceSchema = createInsertSchema(services).omit({
   createdAt: true,
 });
 
+export const insertServiceDiscountSchema = createInsertSchema(serviceDiscounts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertOrderSchema = createInsertSchema(orders).omit({
   id: true,
   totalAmount: true, // Calculated server-side
+  discountApplied: true, // Calculated server-side
+  discountPercentage: true, // Calculated server-side
   status: true, // Set to default value
   progress: true, // Set to default value
   createdAt: true,
@@ -222,4 +250,7 @@ export type InsertFundRequest = z.infer<typeof insertFundRequestSchema>;
 export type SupportTicket = typeof supportTickets.$inferSelect;
 export type InsertSupportTicket = z.infer<typeof insertSupportTicketSchema>;
 export type SupportTicketMessage = typeof supportTicketMessages.$inferSelect;
+
+export type InsertServiceDiscount = z.infer<typeof insertServiceDiscountSchema>;
+export type ServiceDiscount = typeof serviceDiscounts.$inferSelect;
 export type InsertSupportTicketMessage = z.infer<typeof insertSupportTicketMessageSchema>;

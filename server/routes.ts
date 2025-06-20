@@ -4,7 +4,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { insertUserSchema, insertAdminUserSchema, insertOrderSchema, insertPlatformSchema, insertServiceCategorySchema, insertServiceSchema, insertPaymentSettingsSchema, insertFundTransactionSchema, insertFundRequestSchema, insertSupportTicketSchema, insertSupportTicketMessageSchema } from "@shared/schema";
+import { insertUserSchema, insertAdminUserSchema, insertOrderSchema, insertPlatformSchema, insertServiceCategorySchema, insertServiceSchema, insertServiceDiscountSchema, insertPaymentSettingsSchema, insertFundTransactionSchema, insertFundRequestSchema, insertSupportTicketSchema, insertSupportTicketMessageSchema } from "@shared/schema";
 import { pushService } from "./push-service";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
@@ -408,6 +408,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: 'Failed to delete service',
         error: error instanceof Error ? error.message : 'Unknown error'
       });
+    }
+  });
+
+  // Service Discounts routes
+  app.get("/api/service-discounts", async (req, res) => {
+    try {
+      const serviceId = req.query.serviceId ? parseInt(req.query.serviceId as string) : undefined;
+      const discounts = await storage.getServiceDiscounts(serviceId);
+      res.json(discounts);
+    } catch (error) {
+      console.error("Error fetching service discounts:", error);
+      res.status(500).json({ error: "Failed to fetch service discounts" });
+    }
+  });
+
+  app.get("/api/service-discounts/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const discount = await storage.getServiceDiscountById(id);
+      if (!discount) {
+        return res.status(404).json({ error: "Service discount not found" });
+      }
+      res.json(discount);
+    } catch (error) {
+      console.error("Error fetching service discount:", error);
+      res.status(500).json({ error: "Failed to fetch service discount" });
+    }
+  });
+
+  app.post("/api/service-discounts", authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const discountData = insertServiceDiscountSchema.parse(req.body);
+      const discount = await storage.createServiceDiscount(discountData);
+      res.status(201).json(discount);
+    } catch (error) {
+      console.error("Error creating service discount:", error);
+      res.status(500).json({ error: "Failed to create service discount" });
+    }
+  });
+
+  app.put("/api/service-discounts/:id", authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const discountData = insertServiceDiscountSchema.partial().parse(req.body);
+      const discount = await storage.updateServiceDiscount(id, discountData);
+      res.json(discount);
+    } catch (error) {
+      console.error("Error updating service discount:", error);
+      res.status(500).json({ error: "Failed to update service discount" });
+    }
+  });
+
+  app.delete("/api/service-discounts/:id", authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteServiceDiscount(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting service discount:", error);
+      res.status(500).json({ error: "Failed to delete service discount" });
+    }
+  });
+
+  app.get("/api/services/:id/applicable-discounts", async (req, res) => {
+    try {
+      const serviceId = parseInt(req.params.id);
+      const quantity = parseInt(req.query.quantity as string) || 1;
+      const discounts = await storage.getApplicableDiscounts(serviceId, quantity);
+      res.json(discounts);
+    } catch (error) {
+      console.error("Error fetching applicable discounts:", error);
+      res.status(500).json({ error: "Failed to fetch applicable discounts" });
     }
   });
 

@@ -24,7 +24,8 @@ import {
   Save,
   ChevronDown,
   MessageCircle,
-  Bell
+  Bell,
+  Percent
 } from 'lucide-react';
 
 // Import enhanced components
@@ -33,6 +34,7 @@ import OrderManagement from './order-management';
 import RefundManagement from './refund-management';
 import FundRequestsManagement from './fund-requests-management';
 import AdminManagement from './admin-management';
+import { DiscountManagement } from './discount-management';
 import SupportTicketManagement from './support-ticket-management';
 import PushNotificationTest from './push-notification-test';
 
@@ -62,6 +64,7 @@ export default function EnhancedDashboard() {
     { id: 'fund-requests', label: 'Fund Requests', icon: DollarSign },
     { id: 'categories', label: 'Categories', icon: Plus },
     { id: 'services', label: 'Services', icon: Settings },
+    { id: 'discounts', label: 'Discounts', icon: Percent },
     { id: 'users', label: 'User Management', icon: Users },
     { id: 'orders', label: 'Order Management', icon: ShoppingCart },
     { id: 'support', label: 'Support Tickets', icon: MessageCircle },
@@ -813,6 +816,10 @@ export default function EnhancedDashboard() {
               </CardContent>
             </Card>
           </div>
+        )}
+
+        {activeTab === 'discounts' && (
+          <DiscountManagement />
         )}
 
         {activeTab === 'users' && (
