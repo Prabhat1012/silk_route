@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { formatCurrency } from '@/lib/utils';
@@ -6,6 +6,61 @@ import { CompassIcon, WalletIcon } from '@/components/ui/icons';
 import { Menu, X, User, LogOut, Plus } from 'lucide-react';
 import logoImage from '@assets/Screenshot_2025-06-11_131135-removebg-preview_1749874874344.png';
 import SupportTicketButton from './support-ticket-button';
+
+// Animated Balance Component for Navbar
+interface AnimatedBalanceProps {
+  value: string;
+  duration?: number;
+}
+
+function AnimatedBalance({ value, duration = 1000 }: AnimatedBalanceProps) {
+  const [displayValue, setDisplayValue] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const requestRef = useRef<number>();
+  const startTimeRef = useRef<number>();
+  const startValueRef = useRef(0);
+  const targetValue = parseFloat(value) || 0;
+
+  useEffect(() => {
+    if (targetValue !== displayValue) {
+      setIsAnimating(true);
+      startValueRef.current = displayValue;
+      startTimeRef.current = Date.now();
+
+      const animate = () => {
+        const now = Date.now();
+        const elapsed = now - (startTimeRef.current || 0);
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function for smooth animation
+        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+        
+        const currentValue = startValueRef.current + (targetValue - startValueRef.current) * easeOutQuart;
+        setDisplayValue(currentValue);
+
+        if (progress < 1) {
+          requestRef.current = requestAnimationFrame(animate);
+        } else {
+          setIsAnimating(false);
+        }
+      };
+
+      requestRef.current = requestAnimationFrame(animate);
+    }
+
+    return () => {
+      if (requestRef.current) {
+        cancelAnimationFrame(requestRef.current);
+      }
+    };
+  }, [targetValue, duration]);
+
+  return (
+    <span className={`transition-all duration-300 ${isAnimating ? 'scale-105' : 'scale-100'}`}>
+      {formatCurrency(displayValue)}
+    </span>
+  );
+}
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -34,12 +89,12 @@ export default function Navbar() {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-4">
             <div 
-              className="flex items-center space-x-2 bg-gradient-to-r from-purple-50 to-blue-50 px-3 py-2 rounded-xl cursor-pointer hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300 border border-purple-200"
+              className="flex items-center space-x-2 bg-gradient-to-r from-purple-50 to-blue-50 px-3 py-2 rounded-xl cursor-pointer hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300 border border-purple-200 hover:scale-105"
               onClick={() => document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' })}
             >
               <WalletIcon className="h-4 w-4 text-purple-600" />
               <span className="font-semibold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-                {formatCurrency(user?.balance || '0')}
+                <AnimatedBalance value={user?.balance || "0"} duration={1200} />
               </span>
             </div>
             <SupportTicketButton />
@@ -73,12 +128,12 @@ export default function Navbar() {
           {/* Mobile menu button and balance */}
           <div className="md:hidden flex items-center space-x-3">
             <div 
-              className="flex items-center space-x-2 bg-gradient-to-r from-purple-50 to-blue-50 px-2 py-1 rounded-xl cursor-pointer hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300 border border-purple-200"
+              className="flex items-center space-x-2 bg-gradient-to-r from-purple-50 to-blue-50 px-2 py-1 rounded-xl cursor-pointer hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300 border border-purple-200 hover:scale-105"
               onClick={() => document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' })}
             >
               <WalletIcon className="h-3 w-3 text-purple-600" />
               <span className="text-sm font-semibold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-                {formatCurrency(user?.balance || '0')}
+                <AnimatedBalance value={user?.balance || "0"} duration={1200} />
               </span>
             </div>
             <Button
