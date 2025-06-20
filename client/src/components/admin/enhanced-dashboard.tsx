@@ -34,8 +34,7 @@ import RefundManagement from './refund-management';
 import FundRequestsManagement from './fund-requests-management';
 import AdminManagement from './admin-management';
 import SupportTicketManagement from './support-ticket-management';
-// Temporarily disabled for Railway deployment
-// import PushNotificationTest from './push-notification-test';
+import PushNotificationTest from './push-notification-test';
 
 export default function EnhancedDashboard() {
   const { user } = useAuth();
@@ -502,10 +501,7 @@ export default function EnhancedDashboard() {
         )}
 
         {activeTab === 'notifications' && (
-          <div className="p-8 text-center">
-            <h3 className="text-lg font-semibold mb-2">Push Notifications</h3>
-            <p className="text-gray-600">Push notification feature temporarily disabled for deployment.</p>
-          </div>
+          <PushNotificationTest />
         )}
 
         {activeTab === 'fund-requests' && (
