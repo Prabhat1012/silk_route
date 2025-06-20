@@ -24,7 +24,14 @@ export default function AdminDashboard() {
             </div>
             <div className="flex items-center space-x-4">
               <span className="text-sm text-gray-300">Welcome, {user?.firstName}</span>
-              <Button onClick={logout} variant="secondary" size="sm">
+              <Button 
+                onClick={() => {
+                  console.log('Admin logout clicked');
+                  logout();
+                }} 
+                variant="secondary" 
+                size="sm"
+              >
                 Logout
               </Button>
             </div>

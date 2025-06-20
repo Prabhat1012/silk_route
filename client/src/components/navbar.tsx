@@ -55,7 +55,16 @@ export default function Navbar() {
                   {user?.firstName?.charAt(0) || 'U'}
                 </span>
               </div>
-              <Button variant="ghost" size="sm" onClick={logout} className="hover:bg-purple-50 hover:text-purple-700 rounded-xl transition-all duration-300">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => {
+                  console.log('Desktop logout clicked');
+                  logout();
+                }} 
+                className="hover:bg-purple-50 hover:text-purple-700 rounded-xl transition-all duration-300"
+              >
+                <LogOut className="h-4 w-4 mr-1" />
                 Logout
               </Button>
             </div>
@@ -115,6 +124,7 @@ export default function Navbar() {
                 variant="outline" 
                 className="w-full flex items-center justify-center gap-2 border-purple-200 hover:bg-purple-50 hover:text-purple-700 rounded-xl transition-all duration-300"
                 onClick={() => {
+                  console.log('Mobile logout clicked');
                   logout();
                   setIsMobileMenuOpen(false);
                 }}

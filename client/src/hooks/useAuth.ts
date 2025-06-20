@@ -112,24 +112,31 @@ export function useAuth() {
   });
 
   const logout = () => {
-    // Clear authentication data
-    localStorage.removeItem("auth_token");
-    localStorage.removeItem("token");
+    console.log('Logout initiated - clearing all data');
     
-    // Update auth state immediately
-    setAuthState({
-      isLoading: false,
-      isAuthenticated: false,
-      user: null,
-    });
-    
-    // Clear React Query cache
-    queryClient.clear();
-    queryClient.invalidateQueries();
-    
-    // Use smooth navigation to landing page
-    window.history.pushState({}, '', '/');
-    window.dispatchEvent(new PopStateEvent('popstate'));
+    try {
+      // Clear all possible auth tokens
+      localStorage.removeItem("auth_token");
+      localStorage.removeItem("token");
+      
+      // Update auth state first
+      setAuthState({
+        isLoading: false,
+        isAuthenticated: false,
+        user: null,
+      });
+      
+      // Clear query cache
+      queryClient.clear();
+      
+      // Force immediate redirect with page reload
+      window.location.href = '/';
+      
+    } catch (error) {
+      console.error('Logout error:', error);
+      // Fallback - force reload anyway
+      window.location.reload();
+    }
   };
 
   return {
