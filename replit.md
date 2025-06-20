@@ -136,6 +136,8 @@ This is a full-stack social media services marketplace application built with mo
 - June 17, 2025: Implemented soft delete system for services and categories - resolved foreign key constraint errors by marking services as inactive instead of physical deletion, maintaining data integrity while preserving order history, updated category deletion to use soft delete approach for all contained services
 - June 19, 2025: Fixed logout functionality to properly redirect to landing page using window.location.reload() instead of hard URL redirect, preventing blank white page issue
 - June 19, 2025: Implemented animated wallet balance reveal feature with smooth counting animation, easing functions, and visual feedback during balance changes
+- June 19, 2025: Fixed application startup issues with database connection timeouts and unhandled promise rejections - improved error handling and connection pool configuration for stable operation
+- June 19, 2025: Verified Railway database deployment with complete schema validation - all 10 tables properly configured with admin user and default data ready for production
 
 ## Documentation Structure
 
