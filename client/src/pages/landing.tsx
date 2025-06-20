@@ -18,6 +18,7 @@ export default function Landing() {
   const [whyChooseText, setWhyChooseText] = useState('');
   const [whyChooseVisible, setWhyChooseVisible] = useState(false);
   const [whyChooseCursor, setWhyChooseCursor] = useState(true);
+  const [visibleCards, setVisibleCards] = useState<Set<number>>(new Set());
 
   const platforms = [
     'Social Media',
@@ -115,6 +116,33 @@ export default function Landing() {
       }
     };
   }, [whyChooseVisible]);
+
+  // Scroll-based card animations
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const cardIndex = parseInt(entry.target.getAttribute('data-card-index') || '0');
+            setVisibleCards(prev => {
+              const newSet = new Set(prev);
+              newSet.add(cardIndex);
+              return newSet;
+            });
+          }
+        });
+      },
+      { threshold: 0.3, rootMargin: '50px' }
+    );
+
+    // Observe all feature cards
+    const cards = document.querySelectorAll('[data-card-index]');
+    cards.forEach(card => observer.observe(card));
+
+    return () => {
+      cards.forEach(card => observer.unobserve(card));
+    };
+  }, []);
 
   // Auto-rotate testimonials
   useEffect(() => {
@@ -224,12 +252,12 @@ export default function Landing() {
         </div>
       </nav>
       {/* Modern Hero Section */}
-      <section className="relative bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-20 lg:py-32 overflow-hidden">
+      <section className="relative bg-gradient-to-br from-gray-50 to-blue-50 py-20 lg:py-32 overflow-hidden">
         {/* Animated Background Elements */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-gradient-to-r from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute top-3/4 right-1/4 w-96 h-96 bg-gradient-to-r from-purple-400/15 to-pink-400/15 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-full blur-3xl animate-spin-slow"></div>
+          <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-gradient-to-r from-blue-200/30 to-purple-200/30 rounded-full blur-3xl animate-pulse"></div>
+          <div className="absolute top-3/4 right-1/4 w-96 h-96 bg-gradient-to-r from-purple-200/20 to-pink-200/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-indigo-200/15 to-purple-200/15 rounded-full blur-3xl animate-spin-slow"></div>
           
           {/* Floating particles */}
           <div className="absolute top-20 left-20 w-4 h-4 bg-blue-400 rounded-full opacity-60 animate-float"></div>
@@ -242,30 +270,30 @@ export default function Landing() {
             <Badge className="mb-8 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-3 text-sm font-semibold rounded-full shadow-lg border border-white/20 backdrop-blur-sm">
               🚀 India's #1 Social Media Growth Platform
             </Badge>
-            <h1 className="text-6xl md:text-8xl font-black text-white mb-8 leading-[0.9] tracking-tight">
+            <h1 className="text-6xl md:text-8xl font-black text-gray-900 mb-8 leading-[0.9] tracking-tight">
               Boost Your
               <br />
               <span className={`
-                ${platforms[currentIndex] === 'Instagram' ? 'bg-gradient-to-r from-pink-400 to-rose-400' : ''}
-                ${platforms[currentIndex] === 'Facebook' ? 'bg-gradient-to-r from-blue-400 to-cyan-400' : ''}
-                ${platforms[currentIndex] === 'YouTube' ? 'bg-gradient-to-r from-red-400 to-orange-400' : ''}
-                ${platforms[currentIndex] === 'TikTok' ? 'bg-gradient-to-r from-slate-300 to-gray-200' : ''}
-                ${platforms[currentIndex] === 'Twitter' ? 'bg-gradient-to-r from-sky-400 to-blue-400' : ''}
-                ${platforms[currentIndex] === 'LinkedIn' ? 'bg-gradient-to-r from-blue-400 to-indigo-400' : ''}
-                ${platforms[currentIndex] === 'Snapchat' ? 'bg-gradient-to-r from-yellow-300 to-yellow-400' : ''}
-                ${platforms[currentIndex] === 'Pinterest' ? 'bg-gradient-to-r from-red-400 to-pink-400' : ''}
-                ${platforms[currentIndex] === 'Social Media' ? 'bg-gradient-to-r from-blue-400 to-purple-400' : ''}
-                bg-clip-text text-transparent drop-shadow-2xl
+                ${platforms[currentIndex] === 'Instagram' ? 'bg-gradient-to-r from-pink-500 to-purple-600' : ''}
+                ${platforms[currentIndex] === 'Facebook' ? 'bg-gradient-to-r from-blue-600 to-blue-700' : ''}
+                ${platforms[currentIndex] === 'YouTube' ? 'bg-gradient-to-r from-red-600 to-red-700' : ''}
+                ${platforms[currentIndex] === 'TikTok' ? 'bg-gradient-to-r from-black to-gray-800' : ''}
+                ${platforms[currentIndex] === 'Twitter' ? 'bg-gradient-to-r from-blue-400 to-blue-500' : ''}
+                ${platforms[currentIndex] === 'LinkedIn' ? 'bg-gradient-to-r from-blue-700 to-blue-800' : ''}
+                ${platforms[currentIndex] === 'Snapchat' ? 'bg-gradient-to-r from-yellow-400 to-yellow-500' : ''}
+                ${platforms[currentIndex] === 'Pinterest' ? 'bg-gradient-to-r from-red-500 to-red-600' : ''}
+                ${platforms[currentIndex] === 'Social Media' ? 'bg-gradient-to-r from-blue-600 to-purple-600' : ''}
+                bg-clip-text text-transparent
               `}>
                 {currentText}
-                <span className={`${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100 text-white`}>|</span>
+                <span className={`${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100`}>|</span>
               </span>
               <br />
-              <span className="text-5xl md:text-6xl bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Growth Today!</span>
+              <span className="text-4xl md:text-5xl">Growth Today!</span>
             </h1>
-            <p className="text-xl md:text-2xl text-gray-300 mb-10 max-w-4xl mx-auto leading-relaxed">
+            <p className="text-xl md:text-2xl text-gray-600 mb-10 max-w-4xl mx-auto leading-relaxed">
               Get real likes, followers, views, and engagement from India's most trusted social media marketplace. 
-              <span className="font-semibold text-blue-400"> Fast delivery, competitive prices, and 24/7 support.</span>
+              <span className="font-semibold text-silk-blue"> Fast delivery, competitive prices, and 24/7 support.</span>
             </p>
             
             {/* Trust indicators */}
@@ -327,9 +355,16 @@ export default function Landing() {
           </div>
           
           <div className="grid md:grid-cols-3 gap-8 mb-16">
-            <Card className="group p-8 hover:shadow-2xl transition-all duration-300 border-0 bg-white hover:scale-105">
+            <Card 
+              data-card-index="0"
+              className={`group p-8 shadow-xl transition-all duration-700 border-0 bg-white cursor-pointer transform ${
+                visibleCards.has(0) ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-8 opacity-0 scale-95'
+              } active:scale-95 md:hover:scale-105 md:hover:shadow-2xl`}
+            >
               <CardContent className="pt-6">
-                <div className="w-16 h-16 bg-gradient-to-br from-silk-blue to-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                <div className={`w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mb-6 transform transition-all duration-500 ${
+                  visibleCards.has(0) ? 'scale-100 rotate-0' : 'scale-75 rotate-12'
+                } group-active:scale-110 md:group-hover:scale-110`}>
                   <Zap className="text-white w-8 h-8" />
                 </div>
                 <h3 className="text-2xl font-bold mb-4 text-gray-900">Lightning Fast</h3>
@@ -337,9 +372,17 @@ export default function Landing() {
               </CardContent>
             </Card>
 
-            <Card className="group p-8 hover:shadow-2xl transition-all duration-300 border-0 bg-white hover:scale-105">
+            <Card 
+              data-card-index="1"
+              className={`group p-8 shadow-xl transition-all duration-700 border-0 bg-white cursor-pointer transform ${
+                visibleCards.has(1) ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-8 opacity-0 scale-95'
+              } active:scale-95 md:hover:scale-105 md:hover:shadow-2xl`}
+              style={{ transitionDelay: visibleCards.has(1) ? '100ms' : '0ms' }}
+            >
               <CardContent className="pt-6">
-                <div className="w-16 h-16 bg-gradient-to-br from-silk-purple to-purple-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                <div className={`w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center mb-6 transform transition-all duration-500 ${
+                  visibleCards.has(1) ? 'scale-100 rotate-0' : 'scale-75 rotate-12'
+                } group-active:scale-110 md:group-hover:scale-110`}>
                   <Shield className="text-white w-8 h-8" />
                 </div>
                 <h3 className="text-2xl font-bold mb-4 text-gray-900">100% Safe & Secure</h3>
@@ -347,9 +390,17 @@ export default function Landing() {
               </CardContent>
             </Card>
 
-            <Card className="group p-8 hover:shadow-2xl transition-all duration-300 border-0 bg-white hover:scale-105">
+            <Card 
+              data-card-index="2"
+              className={`group p-8 shadow-xl transition-all duration-700 border-0 bg-white cursor-pointer transform ${
+                visibleCards.has(2) ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-8 opacity-0 scale-95'
+              } active:scale-95 md:hover:scale-105 md:hover:shadow-2xl`}
+              style={{ transitionDelay: visibleCards.has(2) ? '200ms' : '0ms' }}
+            >
               <CardContent className="pt-6">
-                <div className="w-16 h-16 bg-gradient-to-br from-silk-red to-red-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                <div className={`w-16 h-16 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl flex items-center justify-center mb-6 transform transition-all duration-500 ${
+                  visibleCards.has(2) ? 'scale-100 rotate-0' : 'scale-75 rotate-12'
+                } group-active:scale-110 md:group-hover:scale-110`}>
                   <Clock className="text-white w-8 h-8" />
                 </div>
                 <h3 className="text-2xl font-bold mb-4 text-gray-900">24/7 Support</h3>
@@ -360,33 +411,65 @@ export default function Landing() {
 
           {/* Additional Features Grid */}
           <div className="grid md:grid-cols-4 gap-6">
-            <div className="text-center p-6 group hover:bg-white rounded-2xl transition-all duration-500 hover:scale-105 hover:shadow-xl animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-green-200 transition-all duration-300 group-hover:shadow-lg">
-                <CheckCircle className="w-6 h-6 text-green-600 group-hover:animate-bounce" />
+            <div 
+              data-card-index="3"
+              className={`text-center p-6 group cursor-pointer rounded-2xl transition-all duration-700 transform ${
+                visibleCards.has(3) ? 'translate-y-0 opacity-100 scale-100 bg-white shadow-xl' : 'translate-y-8 opacity-0 scale-95 bg-gray-50'
+              } active:scale-95 md:hover:scale-105 md:hover:shadow-2xl`}
+              style={{ transitionDelay: visibleCards.has(3) ? '300ms' : '0ms' }}
+            >
+              <div className={`w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-500 ${
+                visibleCards.has(3) ? 'scale-100 bg-green-200' : 'scale-75 bg-green-100'
+              } group-active:scale-110 md:group-hover:scale-110 md:group-hover:bg-green-200 md:group-hover:shadow-lg`}>
+                <CheckCircle className={`w-6 h-6 text-green-600 transition-all duration-300 ${visibleCards.has(3) ? 'animate-bounce' : ''}`} />
               </div>
-              <h4 className="font-semibold text-gray-900 mb-2 group-hover:text-green-700 transition-colors duration-300">Money Back Guarantee</h4>
-              <p className="text-sm text-gray-600 group-hover:text-green-600 transition-colors duration-300">100% refund if not satisfied</p>
+              <h4 className="font-semibold text-gray-900 mb-2 group-active:text-green-700 md:group-hover:text-green-700 transition-colors duration-300">Money Back Guarantee</h4>
+              <p className="text-sm text-gray-600 group-active:text-green-600 md:group-hover:text-green-600 transition-colors duration-300">100% refund if not satisfied</p>
             </div>
-            <div className="text-center p-6 group hover:bg-white rounded-2xl transition-all duration-500 hover:scale-105 hover:shadow-xl animate-slide-up" style={{ animationDelay: '0.2s' }}>
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-blue-200 transition-all duration-300 group-hover:shadow-lg">
-                <Users className="w-6 h-6 text-blue-600 group-hover:animate-pulse" />
+            <div 
+              data-card-index="4"
+              className={`text-center p-6 group cursor-pointer rounded-2xl transition-all duration-700 transform ${
+                visibleCards.has(4) ? 'translate-y-0 opacity-100 scale-100 bg-white shadow-xl' : 'translate-y-8 opacity-0 scale-95 bg-gray-50'
+              } active:scale-95 md:hover:scale-105 md:hover:shadow-2xl`}
+              style={{ transitionDelay: visibleCards.has(4) ? '400ms' : '0ms' }}
+            >
+              <div className={`w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-500 ${
+                visibleCards.has(4) ? 'scale-100 bg-blue-200' : 'scale-75 bg-blue-100'
+              } group-active:scale-110 md:group-hover:scale-110 md:group-hover:bg-blue-200 md:group-hover:shadow-lg`}>
+                <Users className={`w-6 h-6 text-blue-600 transition-all duration-300 ${visibleCards.has(4) ? 'animate-pulse' : ''}`} />
               </div>
-              <h4 className="font-semibold text-gray-900 mb-2 group-hover:text-blue-700 transition-colors duration-300">Real Users</h4>
-              <p className="text-sm text-gray-600 group-hover:text-blue-600 transition-colors duration-300">Genuine followers and engagement</p>
+              <h4 className="font-semibold text-gray-900 mb-2 group-active:text-blue-700 md:group-hover:text-blue-700 transition-colors duration-300">Real Users</h4>
+              <p className="text-sm text-gray-600 group-active:text-blue-600 md:group-hover:text-blue-600 transition-colors duration-300">Genuine followers and engagement</p>
             </div>
-            <div className="text-center p-6 group hover:bg-white rounded-2xl transition-all duration-500 hover:scale-105 hover:shadow-xl animate-slide-up" style={{ animationDelay: '0.3s' }}>
-              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-purple-200 transition-all duration-300 group-hover:shadow-lg">
-                <TrendingUpIcon className="w-6 h-6 text-purple-600 group-hover:animate-bounce" />
+            <div 
+              data-card-index="5"
+              className={`text-center p-6 group cursor-pointer rounded-2xl transition-all duration-700 transform ${
+                visibleCards.has(5) ? 'translate-y-0 opacity-100 scale-100 bg-white shadow-xl' : 'translate-y-8 opacity-0 scale-95 bg-gray-50'
+              } active:scale-95 md:hover:scale-105 md:hover:shadow-2xl`}
+              style={{ transitionDelay: visibleCards.has(5) ? '500ms' : '0ms' }}
+            >
+              <div className={`w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-500 ${
+                visibleCards.has(5) ? 'scale-100 bg-purple-200' : 'scale-75 bg-purple-100'
+              } group-active:scale-110 md:group-hover:scale-110 md:group-hover:bg-purple-200 md:group-hover:shadow-lg`}>
+                <TrendingUpIcon className={`w-6 h-6 text-purple-600 transition-all duration-300 ${visibleCards.has(5) ? 'animate-bounce' : ''}`} />
               </div>
-              <h4 className="font-semibold text-gray-900 mb-2 group-hover:text-purple-700 transition-colors duration-300">Gradual Delivery</h4>
-              <p className="text-sm text-gray-600 group-hover:text-purple-600 transition-colors duration-300">Natural growth patterns</p>
+              <h4 className="font-semibold text-gray-900 mb-2 group-active:text-purple-700 md:group-hover:text-purple-700 transition-colors duration-300">Gradual Delivery</h4>
+              <p className="text-sm text-gray-600 group-active:text-purple-600 md:group-hover:text-purple-600 transition-colors duration-300">Natural growth patterns</p>
             </div>
-            <div className="text-center p-6 group hover:bg-white rounded-2xl transition-all duration-500 hover:scale-105 hover:shadow-xl animate-slide-up" style={{ animationDelay: '0.4s' }}>
-              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-orange-200 transition-all duration-300 group-hover:shadow-lg">
-                <Star className="w-6 h-6 text-orange-600 group-hover:animate-spin" />
+            <div 
+              data-card-index="6"
+              className={`text-center p-6 group cursor-pointer rounded-2xl transition-all duration-700 transform ${
+                visibleCards.has(6) ? 'translate-y-0 opacity-100 scale-100 bg-white shadow-xl' : 'translate-y-8 opacity-0 scale-95 bg-gray-50'
+              } active:scale-95 md:hover:scale-105 md:hover:shadow-2xl`}
+              style={{ transitionDelay: visibleCards.has(6) ? '600ms' : '0ms' }}
+            >
+              <div className={`w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-500 ${
+                visibleCards.has(6) ? 'scale-100 bg-orange-200' : 'scale-75 bg-orange-100'
+              } group-active:scale-110 md:group-hover:scale-110 md:group-hover:bg-orange-200 md:group-hover:shadow-lg`}>
+                <Star className={`w-6 h-6 text-orange-600 transition-all duration-300 ${visibleCards.has(6) ? 'animate-spin' : ''}`} />
               </div>
-              <h4 className="font-semibold text-gray-900 mb-2 group-hover:text-orange-700 transition-colors duration-300">Premium Quality</h4>
-              <p className="text-sm text-gray-600 group-hover:text-orange-600 transition-colors duration-300">High retention rates</p>
+              <h4 className="font-semibold text-gray-900 mb-2 group-active:text-orange-700 md:group-hover:text-orange-700 transition-colors duration-300">Premium Quality</h4>
+              <p className="text-sm text-gray-600 group-active:text-orange-600 md:group-hover:text-orange-600 transition-colors duration-300">High retention rates</p>
             </div>
           </div>
         </div>
