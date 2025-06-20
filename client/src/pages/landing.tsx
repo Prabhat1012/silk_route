@@ -69,15 +69,15 @@ export default function Landing() {
   // Why Choose section typing effect
   useEffect(() => {
     if (!whyChooseVisible) return;
-
+    
     const targetText = 'Why Choose Silk Route?';
     const typingSpeed = 50;
-
+    
     if (whyChooseText.length < targetText.length) {
       const timer = setTimeout(() => {
         setWhyChooseText(targetText.slice(0, whyChooseText.length + 1));
       }, typingSpeed);
-
+      
       return () => clearTimeout(timer);
     }
   }, [whyChooseText, whyChooseVisible]);
@@ -157,10 +157,10 @@ export default function Landing() {
     const duration = 2000;
     const steps = 60;
     const stepDuration = duration / steps;
-
+    
     const targets = { orders: 25000, customers: 5000, platforms: 15 };
     let step = 0;
-
+    
     const timer = setInterval(() => {
       step++;
       const progress = step / steps;
@@ -169,10 +169,10 @@ export default function Landing() {
         customers: Math.floor(targets.customers * progress),
         platforms: Math.floor(targets.platforms * progress)
       });
-
+      
       if (step >= steps) clearInterval(timer);
     }, stepDuration);
-
+    
     return () => clearInterval(timer);
   }, []);
 
@@ -258,13 +258,13 @@ export default function Landing() {
           <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-gradient-to-r from-blue-200/30 to-purple-200/30 rounded-full blur-3xl animate-pulse"></div>
           <div className="absolute top-3/4 right-1/4 w-96 h-96 bg-gradient-to-r from-purple-200/20 to-pink-200/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
           <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-indigo-200/15 to-purple-200/15 rounded-full blur-3xl animate-spin-slow"></div>
-
+          
           {/* Floating particles */}
           <div className="absolute top-20 left-20 w-4 h-4 bg-blue-400 rounded-full opacity-60 animate-float"></div>
           <div className="absolute top-40 right-32 w-3 h-3 bg-purple-400 rounded-full opacity-40 animate-float" style={{ animationDelay: '1s' }}></div>
           <div className="absolute bottom-32 left-1/3 w-2 h-2 bg-pink-400 rounded-full opacity-50 animate-float" style={{ animationDelay: '2s' }}></div>
         </div>
-
+        
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="text-center">
             <Badge className="mb-8 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-3 text-sm font-semibold rounded-full shadow-lg border border-white/20 backdrop-blur-sm">
@@ -295,7 +295,7 @@ export default function Landing() {
               Get real likes, followers, views, and engagement from Silk Route, India's most trusted social media marketplace. 
               <span className="font-semibold text-silk-blue"> Fast delivery, competitive prices, and 24/7 support.</span>
             </p>
-
+            
             {/* Trust indicators */}
             <div className="flex flex-wrap justify-center items-center gap-6 mb-10 text-sm text-gray-600 animate-slide-up" style={{ animationDelay: '0.5s' }}>
               <div className="flex items-center gap-2 hover:scale-105 transition-transform duration-200">
@@ -311,7 +311,7 @@ export default function Landing() {
                 <span>Money Back Guarantee</span>
               </div>
             </div>
-
+            
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12 animate-scale-in" style={{ animationDelay: '0.7s' }}>
               <Link href="/register">
                 <Button size="lg" className="bg-gradient-to-r from-silk-red to-pink-600 hover:from-silk-red/90 hover:to-pink-600/90 text-white text-lg px-10 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 animate-pulse-subtle">
@@ -324,7 +324,7 @@ export default function Landing() {
                 View Demo
               </Button>
             </div>
-
+            
             {/* Live Stats */}
             <div className="grid grid-cols-3 gap-8 max-w-2xl mx-auto animate-slide-up" style={{ animationDelay: '0.9s' }}>
               <div className="text-center group">
@@ -353,7 +353,7 @@ export default function Landing() {
             </h2>
             <p className="text-gray-600 text-xl max-w-3xl mx-auto">Trusted by thousands of content creators and businesses across India</p>
           </div>
-
+          
           <div className="grid md:grid-cols-3 gap-8 mb-16">
             <Card 
               data-card-index="0"
@@ -481,7 +481,7 @@ export default function Landing() {
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">What Our Customers Say</h2>
             <p className="text-gray-600 text-xl max-w-3xl mx-auto">Join thousands of satisfied customers who have transformed their social media presence</p>
           </div>
-
+          
           <div className="relative max-w-4xl mx-auto">
             <Carousel 
               className="w-full"
@@ -514,7 +514,7 @@ export default function Landing() {
                   </CarouselItem>
                 ))}
               </CarouselContent>
-
+              
               {/* Custom Navigation Buttons */}
               <CarouselPrevious className="absolute -left-4 md:-left-12 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white border-2 border-silk-blue/20 hover:border-silk-blue text-silk-blue hover:text-silk-blue shadow-lg hover:shadow-xl transition-all duration-300 w-12 h-12 rounded-full">
                 <ChevronLeft className="h-6 w-6" />
@@ -523,8 +523,8 @@ export default function Landing() {
                 <ChevronRight className="h-6 w-6" />
               </CarouselNext>
             </Carousel>
-
-
+            
+            
           </div>
         </div>
       </section>
@@ -535,7 +535,7 @@ export default function Landing() {
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Supported Platforms</h2>
             <p className="text-gray-600 text-xl max-w-3xl mx-auto">Boost your presence across all major social media platforms with our comprehensive services</p>
           </div>
-
+          
           <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
             {[
               { name: 'Instagram', icon: 'fab fa-instagram', color: 'bg-gradient-to-br from-purple-500 to-pink-500' },
@@ -567,7 +567,7 @@ export default function Landing() {
             backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='7' cy='7' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
           }}></div>
         </div>
-
+        
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
           <h2 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
             Ready to Grow Your 
@@ -578,7 +578,7 @@ export default function Landing() {
             Join thousands of satisfied customers who have boosted their social media presence with Silk Route. 
             Start your growth journey today with India's most trusted SMM panel.
           </p>
-
+          
           <div className="flex flex-col sm:flex-row gap-6 justify-center mb-12">
             <Link href="/register">
               <Button size="lg" className="bg-white text-silk-blue hover:bg-gray-100 text-xl px-12 py-6 rounded-full shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105 font-semibold">
@@ -592,7 +592,7 @@ export default function Landing() {
               </Button>
             </Link>
           </div>
-
+          
           {/* Trust badges */}
           <div className="flex flex-wrap justify-center items-center gap-8 text-white/80">
             <div className="flex items-center gap-2 text-lg">
@@ -644,7 +644,7 @@ export default function Landing() {
                 Follow us: <a href="https://instagram.com/kanu.04.meena" target="_blank" rel="noopener noreferrer" className="text-silk-blue hover:underline">Kanhiya @kanu.04.meena</a>
               </p>
             </div>
-
+            
             <div>
               <h4 className="font-semibold text-gray-900 mb-4">Services</h4>
               <ul className="space-y-2 text-sm text-gray-600">
@@ -654,7 +654,7 @@ export default function Landing() {
                 <li><a href="#" className="hover:text-silk-blue transition-colors">TikTok Services</a></li>
               </ul>
             </div>
-
+            
             <div>
               <h4 className="font-semibold text-gray-900 mb-4">Support</h4>
               <ul className="space-y-2 text-sm text-gray-600">
@@ -669,15 +669,16 @@ export default function Landing() {
               </ul>
             </div>
           </div>
-
           
-            © 2025 Silk Route. All rights reserved. | Founded and Creator: Kanhiya | Made With ❤️ for Social Media Growth
-            
-          
+          <div className="border-t border-gray-200 mt-8 pt-8 text-center">
+            <p className="text-gray-500 text-sm">
+              © 2025 Silk Route. All rights reserved. | Founded & Owned by Kanhiya | Made With ❤️ for Social Media Growth
+            </p>
+          </div>
         </div>
       </footer>
       {/* FontAwesome for icons */}
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    
+    </div>
   );
 }
