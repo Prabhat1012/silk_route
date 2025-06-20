@@ -418,10 +418,10 @@ export default function Landing() {
               } active:scale-95 md:hover:scale-105 md:hover:shadow-2xl`}
               style={{ transitionDelay: visibleCards.has(3) ? '300ms' : '0ms' }}
             >
-              <div className={`w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-500 ${
+              <div className={`w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-700 ${
                 visibleCards.has(3) ? 'scale-100 bg-green-200' : 'scale-75 bg-green-100'
               } group-active:scale-110 md:group-hover:scale-110 md:group-hover:bg-green-200 md:group-hover:shadow-lg`}>
-                <CheckCircle className={`w-6 h-6 text-green-600 transition-all duration-300 ${visibleCards.has(3) ? 'animate-bounce' : ''}`} />
+                <CheckCircle className={`w-6 h-6 text-green-600 transition-all duration-500 ${visibleCards.has(3) ? 'animate-pulse' : ''}`} />
               </div>
               <h4 className="font-semibold text-gray-900 mb-2 group-active:text-green-700 md:group-hover:text-green-700 transition-colors duration-300">Money Back Guarantee</h4>
               <p className="text-sm text-gray-600 group-active:text-green-600 md:group-hover:text-green-600 transition-colors duration-300">100% refund if not satisfied</p>
@@ -433,10 +433,10 @@ export default function Landing() {
               } active:scale-95 md:hover:scale-105 md:hover:shadow-2xl`}
               style={{ transitionDelay: visibleCards.has(4) ? '400ms' : '0ms' }}
             >
-              <div className={`w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-500 ${
+              <div className={`w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-700 ${
                 visibleCards.has(4) ? 'scale-100 bg-blue-200' : 'scale-75 bg-blue-100'
               } group-active:scale-110 md:group-hover:scale-110 md:group-hover:bg-blue-200 md:group-hover:shadow-lg`}>
-                <Users className={`w-6 h-6 text-blue-600 transition-all duration-300 ${visibleCards.has(4) ? 'animate-pulse' : ''}`} />
+                <Users className={`w-6 h-6 text-blue-600 transition-all duration-700 ${visibleCards.has(4) ? 'animate-pulse' : ''}`} />
               </div>
               <h4 className="font-semibold text-gray-900 mb-2 group-active:text-blue-700 md:group-hover:text-blue-700 transition-colors duration-300">Real Users</h4>
               <p className="text-sm text-gray-600 group-active:text-blue-600 md:group-hover:text-blue-600 transition-colors duration-300">Genuine followers and engagement</p>
@@ -448,10 +448,10 @@ export default function Landing() {
               } active:scale-95 md:hover:scale-105 md:hover:shadow-2xl`}
               style={{ transitionDelay: visibleCards.has(5) ? '500ms' : '0ms' }}
             >
-              <div className={`w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-500 ${
+              <div className={`w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-700 ${
                 visibleCards.has(5) ? 'scale-100 bg-purple-200' : 'scale-75 bg-purple-100'
               } group-active:scale-110 md:group-hover:scale-110 md:group-hover:bg-purple-200 md:group-hover:shadow-lg`}>
-                <TrendingUpIcon className={`w-6 h-6 text-purple-600 transition-all duration-300 ${visibleCards.has(5) ? 'animate-bounce' : ''}`} />
+                <TrendingUpIcon className={`w-6 h-6 text-purple-600 transition-all duration-1000 ${visibleCards.has(5) ? 'animate-pulse' : ''}`} />
               </div>
               <h4 className="font-semibold text-gray-900 mb-2 group-active:text-purple-700 md:group-hover:text-purple-700 transition-colors duration-300">Gradual Delivery</h4>
               <p className="text-sm text-gray-600 group-active:text-purple-600 md:group-hover:text-purple-600 transition-colors duration-300">Natural growth patterns</p>
@@ -463,10 +463,10 @@ export default function Landing() {
               } active:scale-95 md:hover:scale-105 md:hover:shadow-2xl`}
               style={{ transitionDelay: visibleCards.has(6) ? '600ms' : '0ms' }}
             >
-              <div className={`w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-500 ${
+              <div className={`w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-700 ${
                 visibleCards.has(6) ? 'scale-100 bg-orange-200' : 'scale-75 bg-orange-100'
               } group-active:scale-110 md:group-hover:scale-110 md:group-hover:bg-orange-200 md:group-hover:shadow-lg`}>
-                <Star className={`w-6 h-6 text-orange-600 transition-all duration-300 ${visibleCards.has(6) ? 'animate-spin' : ''}`} />
+                <Star className={`w-6 h-6 text-orange-600 transition-all duration-1000 ${visibleCards.has(6) ? 'animate-pulse' : ''}`} />
               </div>
               <h4 className="font-semibold text-gray-900 mb-2 group-active:text-orange-700 md:group-hover:text-orange-700 transition-colors duration-300">Premium Quality</h4>
               <p className="text-sm text-gray-600 group-active:text-orange-600 md:group-hover:text-orange-600 transition-colors duration-300">High retention rates</p>
