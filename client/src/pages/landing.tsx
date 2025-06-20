@@ -246,26 +246,26 @@ export default function Landing() {
               Boost Your
               <br />
               <span className={`
-                ${platforms[currentIndex] === 'Instagram' ? 'bg-gradient-to-r from-pink-500 to-purple-600' : ''}
-                ${platforms[currentIndex] === 'Facebook' ? 'bg-gradient-to-r from-blue-600 to-blue-700' : ''}
-                ${platforms[currentIndex] === 'YouTube' ? 'bg-gradient-to-r from-red-600 to-red-700' : ''}
-                ${platforms[currentIndex] === 'TikTok' ? 'bg-gradient-to-r from-black to-gray-800' : ''}
-                ${platforms[currentIndex] === 'Twitter' ? 'bg-gradient-to-r from-blue-400 to-blue-500' : ''}
-                ${platforms[currentIndex] === 'LinkedIn' ? 'bg-gradient-to-r from-blue-700 to-blue-800' : ''}
-                ${platforms[currentIndex] === 'Snapchat' ? 'bg-gradient-to-r from-yellow-400 to-yellow-500' : ''}
-                ${platforms[currentIndex] === 'Pinterest' ? 'bg-gradient-to-r from-red-500 to-red-600' : ''}
-                ${platforms[currentIndex] === 'Social Media' ? 'bg-gradient-to-r from-blue-600 to-purple-600' : ''}
-                bg-clip-text text-transparent
+                ${platforms[currentIndex] === 'Instagram' ? 'bg-gradient-to-r from-pink-400 to-rose-400' : ''}
+                ${platforms[currentIndex] === 'Facebook' ? 'bg-gradient-to-r from-blue-400 to-cyan-400' : ''}
+                ${platforms[currentIndex] === 'YouTube' ? 'bg-gradient-to-r from-red-400 to-orange-400' : ''}
+                ${platforms[currentIndex] === 'TikTok' ? 'bg-gradient-to-r from-slate-300 to-gray-200' : ''}
+                ${platforms[currentIndex] === 'Twitter' ? 'bg-gradient-to-r from-sky-400 to-blue-400' : ''}
+                ${platforms[currentIndex] === 'LinkedIn' ? 'bg-gradient-to-r from-blue-400 to-indigo-400' : ''}
+                ${platforms[currentIndex] === 'Snapchat' ? 'bg-gradient-to-r from-yellow-300 to-yellow-400' : ''}
+                ${platforms[currentIndex] === 'Pinterest' ? 'bg-gradient-to-r from-red-400 to-pink-400' : ''}
+                ${platforms[currentIndex] === 'Social Media' ? 'bg-gradient-to-r from-blue-400 to-purple-400' : ''}
+                bg-clip-text text-transparent drop-shadow-2xl
               `}>
                 {currentText}
-                <span className={`${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100`}>|</span>
+                <span className={`${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100 text-white`}>|</span>
               </span>
               <br />
-              <span className="text-4xl md:text-5xl">Growth Today!</span>
+              <span className="text-5xl md:text-6xl bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Growth Today!</span>
             </h1>
-            <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-4xl mx-auto leading-relaxed animate-fade-in" style={{ animationDelay: '0.3s' }}>
+            <p className="text-xl md:text-2xl text-gray-300 mb-10 max-w-4xl mx-auto leading-relaxed">
               Get real likes, followers, views, and engagement from India's most trusted social media marketplace. 
-              <span className="font-semibold text-silk-blue"> Fast delivery, competitive prices, and 24/7 support.</span>
+              <span className="font-semibold text-blue-400"> Fast delivery, competitive prices, and 24/7 support.</span>
             </p>
             
             {/* Trust indicators */}
