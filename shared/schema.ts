@@ -177,6 +177,15 @@ export const insertServiceDiscountSchema = createInsertSchema(serviceDiscounts).
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  startDate: z.union([z.string(), z.date(), z.null()]).transform((val) => {
+    if (val === null || val === undefined || val === '') return null;
+    return typeof val === 'string' ? new Date(val) : val;
+  }).nullable(),
+  endDate: z.union([z.string(), z.date(), z.null()]).transform((val) => {
+    if (val === null || val === undefined || val === '') return null;
+    return typeof val === 'string' ? new Date(val) : val;
+  }).nullable(),
 });
 
 export const insertOrderSchema = createInsertSchema(orders).omit({
