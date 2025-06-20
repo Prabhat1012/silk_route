@@ -1233,15 +1233,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Push notification routes
   app.get('/api/push/vapid-key', (req, res) => {
-    res.json({ publicKey: pushService.getPublicKey() });
+    try {
+      res.json({ publicKey: pushService.getPublicKey() });
+    } catch (error) {
+      console.error('Error getting VAPID key:', error);
+      res.status(500).json({ message: 'Failed to get VAPID key' });
+    }
   });
 
   app.post('/api/push/subscribe', authenticateToken, requireAdmin, (req, res) => {
     try {
       const subscription = req.body;
+      console.log('Subscribing admin to push notifications:', req.user.email);
+      console.log('Subscription data received:', {
+        endpoint: subscription.endpoint?.substring(0, 50) + '...',
+        hasKeys: !!subscription.keys,
+        hasP256dh: !!subscription.keys?.p256dh,
+        hasAuth: !!subscription.keys?.auth
+      });
+      
       pushService.addAdminSubscription(subscription);
-      res.json({ success: true, message: 'Subscribed to push notifications' });
+      res.json({ 
+        success: true, 
+        message: 'Subscribed to push notifications',
+        subscriptionCount: pushService.getSubscriptionCount()
+      });
     } catch (error) {
+      console.error('Push subscription error:', error);
       res.status(500).json({ message: 'Failed to subscribe to push notifications' });
     }
   });
@@ -1249,19 +1267,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/push/unsubscribe', authenticateToken, requireAdmin, (req, res) => {
     try {
       const subscription = req.body;
+      console.log('Unsubscribing admin from push notifications:', req.user.email);
       pushService.removeAdminSubscription(subscription);
       res.json({ success: true, message: 'Unsubscribed from push notifications' });
     } catch (error) {
+      console.error('Push unsubscribe error:', error);
       res.status(500).json({ message: 'Failed to unsubscribe from push notifications' });
     }
   });
 
   app.post('/api/push/test', authenticateToken, requireAdmin, async (req, res) => {
     try {
+      console.log('Test notification request from admin:', req.user.email);
+      console.log('Current subscription count:', pushService.getSubscriptionCount());
+      
       await pushService.sendTestNotification();
-      res.json({ success: true, message: 'Test notification sent' });
+      
+      res.json({ 
+        success: true, 
+        message: 'Test notification sent successfully',
+        subscriptionCount: pushService.getSubscriptionCount()
+      });
     } catch (error) {
-      res.status(500).json({ message: 'Failed to send test notification' });
+      console.error('Test notification error:', error);
+      res.status(500).json({ 
+        message: 'Failed to send test notification', 
+        error: error.message,
+        subscriptionCount: pushService.getSubscriptionCount()
+      });
     }
   });
 

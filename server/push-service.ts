@@ -5,6 +5,9 @@ import { storage } from './storage';
 const VAPID_PUBLIC_KEY = 'BElboMuFmRtFZVw6oYkMLvU0S5P4ROm44hyuYfG0WWyAlMhG-s8GVVAqPneTKXVVkXz_5HMFOpU1Gtf7her9ljI';
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || 'NKC05Qo7UiwF_ldbCIv2pph372kI99V9Inr6-goqsjU';
 
+console.log('Push service initialized with VAPID keys');
+console.log('Public key:', VAPID_PUBLIC_KEY.substring(0, 20) + '...');
+
 // Configure web-push
 webpush.setVapidDetails(
   'mailto:admin@silkroute.online',
@@ -39,8 +42,19 @@ export const pushService = {
 
   // Add admin subscription
   addAdminSubscription(subscription: PushSubscription): void {
+    // Check if subscription already exists
+    const existingSubscription = Array.from(adminSubscriptions).find(
+      sub => sub.endpoint === subscription.endpoint
+    );
+    
+    if (existingSubscription) {
+      console.log('Admin subscription already exists for endpoint:', subscription.endpoint.substring(0, 50) + '...');
+      return;
+    }
+    
     adminSubscriptions.add(subscription);
     console.log('Admin subscription added:', subscription.endpoint.substring(0, 50) + '...');
+    console.log('Total admin subscriptions:', adminSubscriptions.size);
   },
 
   // Remove admin subscription
@@ -51,23 +65,34 @@ export const pushService = {
 
   // Send notification to all admin subscribers
   async sendToAdmins(payload: NotificationPayload): Promise<void> {
+    console.log(`Attempting to send notification to ${adminSubscriptions.size} subscribers`);
+    
+    if (adminSubscriptions.size === 0) {
+      console.log('No admin subscriptions found. Notification not sent.');
+      return;
+    }
+
     const notifications = Array.from(adminSubscriptions).map(async (subscription) => {
       try {
+        console.log('Sending push notification to:', subscription.endpoint.substring(0, 50) + '...');
         await webpush.sendNotification(
           subscription,
           JSON.stringify(payload)
         );
-        console.log('Push notification sent successfully');
+        console.log('Push notification sent successfully to:', subscription.endpoint.substring(0, 50) + '...');
       } catch (error: any) {
-        console.error('Error sending push notification:', error);
+        console.error('Error sending push notification:', error.message || error);
+        console.error('Subscription endpoint:', subscription.endpoint.substring(0, 50) + '...');
         // Remove invalid subscriptions
-        if (error.statusCode === 410) {
+        if (error.statusCode === 410 || error.statusCode === 404) {
+          console.log('Removing invalid subscription');
           adminSubscriptions.delete(subscription);
         }
       }
     });
 
     await Promise.allSettled(notifications);
+    console.log('Finished sending notifications');
   },
 
   // Send notification for new order
@@ -111,6 +136,7 @@ export const pushService = {
 
   // Test notification
   async sendTestNotification(): Promise<void> {
+    console.log('Preparing test notification...');
     const payload: NotificationPayload = {
       title: '🔔 Test Notification',
       body: 'Push notifications are working correctly!',
@@ -119,6 +145,12 @@ export const pushService = {
       id: 'test-notification'
     };
 
+    console.log('Test notification payload:', payload);
     await this.sendToAdmins(payload);
+  },
+
+  // Get subscription count for debugging
+  getSubscriptionCount(): number {
+    return adminSubscriptions.size;
   }
 };

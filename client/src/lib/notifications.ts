@@ -71,40 +71,66 @@ export const notificationService = {
   // Subscribe to push notifications
   async subscribeToPush(): Promise<PushSubscription | null> {
     try {
+      console.log('Starting push subscription process...');
+      
       // Check permission
       const permission = await this.requestPermission();
+      console.log('Permission status:', permission);
       if (permission !== 'granted') {
         throw new Error('Notification permission denied');
       }
 
       // Register service worker
+      console.log('Registering service worker...');
       const registration = await this.registerServiceWorker();
+      console.log('Service worker registered successfully');
+
+      // Wait for service worker to be ready
+      await registration.ready;
+      console.log('Service worker is ready');
 
       // Get VAPID public key
+      console.log('Getting VAPID public key...');
       const vapidPublicKey = await this.getVapidPublicKey();
+      console.log('VAPID key received:', vapidPublicKey.substring(0, 20) + '...');
       const applicationServerKey = this.urlBase64ToUint8Array(vapidPublicKey);
 
       // Subscribe to push
+      console.log('Creating push subscription...');
       const subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: applicationServerKey
       });
+      console.log('Push subscription created successfully');
 
       // Send subscription to server
-      await fetch('/api/push/subscribe', {
+      const token = localStorage.getItem('token');
+      console.log('Sending subscription to server...');
+      const response = await fetch('/api/push/subscribe', {
         method: 'POST',
         headers: {
+          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(subscription.toJSON())
       });
 
-      console.log('Push subscription successful:', subscription);
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error('Server subscription error:', errorData);
+        throw new Error(`Failed to register subscription with server: ${response.status}`);
+      }
+
+      const responseData = await response.json();
+      console.log('Server response:', responseData);
+      console.log('Successfully registered subscription with server');
+
+      console.log('Push subscription successful:', subscription.toJSON());
       return subscription.toJSON() as PushSubscription;
 
     } catch (error) {
       console.error('Error subscribing to push notifications:', error);
-      return null;
+      throw error;
     }
   },
 
@@ -122,9 +148,11 @@ export const notificationService = {
 
       // Notify server
       if (success) {
+        const token = localStorage.getItem('token');
         await fetch('/api/push/unsubscribe', {
           method: 'POST',
           headers: {
+            'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
           },
           body: JSON.stringify(subscription.toJSON())
@@ -179,18 +207,23 @@ export const notificationService = {
   },
 
   // Auto-subscribe for admin users
-  async autoSubscribeForAdmin(): Promise<void> {
+  async autoSubscribeForAdmin(): Promise<PushSubscription | null> {
     if (!this.isSupported()) {
       console.log('Push notifications not supported');
-      return;
+      throw new Error('Push notifications not supported in this browser');
     }
 
     const isAlreadySubscribed = await this.isSubscribed();
     if (!isAlreadySubscribed) {
       console.log('Auto-subscribing admin to push notifications...');
-      await this.subscribeToPush();
+      const subscription = await this.subscribeToPush();
+      if (!subscription) {
+        throw new Error('Failed to create push subscription');
+      }
+      return subscription;
     } else {
       console.log('Admin already subscribed to push notifications');
+      return null;
     }
   }
 };

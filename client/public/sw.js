@@ -30,8 +30,8 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: notificationData.body || 'You have a new notification',
-    icon: '/assets/favicon-96x96-bVssixW5.png',
-    badge: '/assets/favicon-96x96-bVssixW5.png',
+    icon: '/favicon-96x96.png',
+    badge: '/favicon-96x96.png',
     vibrate: [100, 50, 100],
     data: {
       dateOfArrival: Date.now(),
@@ -42,7 +42,7 @@ self.addEventListener('push', (event) => {
       {
         action: 'view',
         title: 'View',
-        icon: '/assets/favicon-96x96-bVssixW5.png'
+        icon: '/favicon-96x96.png'
       },
       {
         action: 'dismiss',

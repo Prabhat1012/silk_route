@@ -54,16 +54,23 @@ export default function PushNotificationTest() {
   const handleSubscribe = async () => {
     setIsLoading(true);
     try {
+      console.log('Starting push notification subscription...');
       await notificationService.autoSubscribeForAdmin();
-      setIsSubscribed(true);
+      console.log('Subscription successful, checking status...');
+      
+      // Refresh subscription status
+      const subscribed = await notificationService.isSubscribed();
+      setIsSubscribed(subscribed);
+      
       toast({
         title: "Subscribed successfully!",
         description: "You'll now receive admin notifications on this device."
       });
     } catch (error) {
+      console.error('Subscription error:', error);
       toast({
         title: "Subscription failed",
-        description: "Failed to subscribe to push notifications.",
+        description: error.message || "Failed to subscribe to push notifications.",
         variant: "destructive"
       });
     } finally {
@@ -94,15 +101,18 @@ export default function PushNotificationTest() {
   const handleTestNotification = async () => {
     setIsLoading(true);
     try {
+      console.log('Sending test notification...');
       await notificationService.sendTestNotification();
+      console.log('Test notification sent successfully');
       toast({
         title: "Test notification sent!",
         description: "Check your device for the notification."
       });
     } catch (error) {
+      console.error('Test notification error:', error);
       toast({
         title: "Test failed",
-        description: "Failed to send test notification.",
+        description: error.message || "Failed to send test notification.",
         variant: "destructive"
       });
     } finally {
@@ -174,6 +184,54 @@ export default function PushNotificationTest() {
           )}
         </div>
 
+        {/* Setup Steps */}
+        <div className="space-y-4">
+          <h3 className="font-semibold text-gray-800">Setup Instructions:</h3>
+          
+          <div className="space-y-3">
+            {/* Step 1 */}
+            <div className={`flex items-center gap-3 p-3 rounded-lg ${isSupported ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${isSupported ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
+                1
+              </div>
+              <span className="text-sm">Browser support check</span>
+              {isSupported ? (
+                <CheckCircle className="w-4 h-4 text-green-600 ml-auto" />
+              ) : (
+                <XCircle className="w-4 h-4 text-red-600 ml-auto" />
+              )}
+            </div>
+
+            {/* Step 2 */}
+            <div className={`flex items-center gap-3 p-3 rounded-lg ${permission === 'granted' ? 'bg-green-50 border border-green-200' : permission === 'denied' ? 'bg-red-50 border border-red-200' : 'bg-yellow-50 border border-yellow-200'}`}>
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${permission === 'granted' ? 'bg-green-500 text-white' : permission === 'denied' ? 'bg-red-500 text-white' : 'bg-yellow-500 text-white'}`}>
+                2
+              </div>
+              <span className="text-sm">Request notification permission</span>
+              {permission === 'granted' ? (
+                <CheckCircle className="w-4 h-4 text-green-600 ml-auto" />
+              ) : permission === 'denied' ? (
+                <XCircle className="w-4 h-4 text-red-600 ml-auto" />
+              ) : (
+                <span className="text-xs text-yellow-700 ml-auto">Pending</span>
+              )}
+            </div>
+
+            {/* Step 3 */}
+            <div className={`flex items-center gap-3 p-3 rounded-lg ${isSubscribed ? 'bg-green-50 border border-green-200' : 'bg-gray-50 border border-gray-200'}`}>
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${isSubscribed ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'}`}>
+                3
+              </div>
+              <span className="text-sm">Subscribe to push notifications</span>
+              {isSubscribed ? (
+                <CheckCircle className="w-4 h-4 text-green-600 ml-auto" />
+              ) : (
+                <span className="text-xs text-gray-600 ml-auto">Pending</span>
+              )}
+            </div>
+          </div>
+        </div>
+
         {/* Action Buttons */}
         <div className="space-y-3">
           {!isSupported && (
@@ -184,13 +242,21 @@ export default function PushNotificationTest() {
             </div>
           )}
 
+          {isSupported && permission === 'denied' && (
+            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-sm text-red-700">
+                Notification permission was denied. Please enable notifications in your browser settings and refresh the page.
+              </p>
+            </div>
+          )}
+
           {isSupported && permission === 'default' && (
             <Button
               onClick={handleRequestPermission}
               disabled={isLoading}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white"
             >
-              {isLoading ? "Requesting..." : "Request Permission"}
+              {isLoading ? "Requesting..." : "Step 2: Request Permission"}
             </Button>
           )}
 
@@ -200,31 +266,48 @@ export default function PushNotificationTest() {
               disabled={isLoading}
               className="w-full bg-green-600 hover:bg-green-700 text-white"
             >
-              {isLoading ? "Subscribing..." : "Subscribe to Notifications"}
+              {isLoading ? "Subscribing..." : "Step 3: Subscribe to Notifications"}
             </Button>
           )}
 
           {isSupported && permission === 'granted' && isSubscribed && (
-            <div className="space-y-2">
+            <div className="space-y-3">
+              <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                <p className="text-sm text-green-700 font-medium">
+                  ✓ Setup Complete! You're now subscribed to push notifications.
+                </p>
+              </div>
+              
               <Button
                 onClick={handleTestNotification}
                 disabled={isLoading}
-                className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center gap-2"
               >
-                <TestTube className="w-4 h-4 mr-2" />
-                {isLoading ? "Sending..." : "Send Test Notification"}
+                {isLoading ? "Sending..." : (
+                  <>
+                    <TestTube className="w-4 h-4" />
+                    Send Test Notification
+                  </>
+                )}
               </Button>
               
               <Button
                 onClick={handleUnsubscribe}
                 disabled={isLoading}
                 variant="outline"
-                className="w-full border-red-300 text-red-600 hover:bg-red-50"
+                className="w-full"
               >
                 {isLoading ? "Unsubscribing..." : "Unsubscribe"}
               </Button>
             </div>
           )}
+
+          {/* Help Text */}
+          <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+            <p className="text-xs text-blue-700">
+              <strong>Note:</strong> Once subscribed, you'll receive notifications for new orders, fund requests, and support tickets even when the admin dashboard is closed.
+            </p>
+          </div>
 
           {permission === 'denied' && (
             <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
