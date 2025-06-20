@@ -217,26 +217,35 @@ export default function PushNotificationTest() {
           {isSupported && permission === 'granted' && isSubscribed && (
             <div className="space-y-3">
               <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                <p className="text-sm text-green-700 font-medium">✓ Ready to receive notifications</p>
+                <p className="text-sm text-green-700 font-medium">
+                  ✅ Notifications enabled! You'll receive alerts for:
+                </p>
+                <ul className="text-xs text-green-600 mt-1 space-y-1">
+                  <li>• New fund requests</li>
+                  <li>• New orders</li>
+                  <li>• Support tickets</li>
+                </ul>
               </div>
               
-              <Button
-                onClick={handleTestNotification}
-                disabled={isLoading}
-                className="w-full bg-purple-600 hover:bg-purple-700 text-white"
-              >
-                <TestTube className="w-4 h-4 mr-2" />
-                {isLoading ? "Sending..." : "Send Test Notification"}
-              </Button>
-              
-              <Button
-                onClick={handleUnsubscribe}
-                disabled={isLoading}
-                variant="outline"
-                className="w-full text-xs"
-              >
-                {isLoading ? "Unsubscribing..." : "Unsubscribe"}
-              </Button>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  onClick={handleTestNotification}
+                  disabled={isLoading}
+                  className="bg-purple-600 hover:bg-purple-700 text-white"
+                >
+                  <TestTube className="w-4 h-4 mr-1" />
+                  Test
+                </Button>
+                
+                <Button
+                  onClick={handleUnsubscribe}
+                  disabled={isLoading}
+                  variant="outline"
+                  className="text-xs"
+                >
+                  Disable
+                </Button>
+              </div>
             </div>
           )}
 
