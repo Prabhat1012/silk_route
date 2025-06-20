@@ -102,6 +102,13 @@ export default function PushNotificationTest() {
     setIsLoading(true);
     try {
       console.log('Sending test notification...');
+      
+      // Check if user is still logged in
+      const token = localStorage.getItem('auth_token');
+      if (!token) {
+        throw new Error('Please log in again to send test notifications');
+      }
+      
       await notificationService.sendTestNotification();
       console.log('Test notification sent successfully');
       toast({
@@ -307,6 +314,17 @@ export default function PushNotificationTest() {
             <p className="text-xs text-blue-700">
               <strong>Note:</strong> Once subscribed, you'll receive notifications for new orders, fund requests, and support tickets even when the admin dashboard is closed.
             </p>
+          </div>
+
+          {/* Current Status */}
+          <div className="mt-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+            <h4 className="text-sm font-medium text-gray-800 mb-2">Current Status:</h4>
+            <div className="text-xs text-gray-600 space-y-1">
+              <div>• Browser Support: {isSupported ? 'Yes' : 'No'}</div>
+              <div>• Permission: {permission}</div>
+              <div>• Subscribed: {isSubscribed ? 'Yes' : 'No'}</div>
+              <div>• Ready for notifications: {isSupported && permission === 'granted' && isSubscribed ? 'Yes' : 'No'}</div>
+            </div>
           </div>
 
           {permission === 'denied' && (

@@ -104,7 +104,14 @@ export const notificationService = {
       console.log('Push subscription created successfully');
 
       // Send subscription to server
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('auth_token');
+      console.log('Token for subscription:', token ? 'Present' : 'Missing');
+      console.log('Token preview:', token ? token.substring(0, 20) + '...' : 'None');
+      
+      if (!token) {
+        throw new Error('Authentication token not found. Please log in again.');
+      }
+      
       console.log('Sending subscription to server...');
       const response = await fetch('/api/push/subscribe', {
         method: 'POST',
@@ -148,7 +155,7 @@ export const notificationService = {
 
       // Notify server
       if (success) {
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem('auth_token');
         await fetch('/api/push/unsubscribe', {
           method: 'POST',
           headers: {
@@ -186,7 +193,13 @@ export const notificationService = {
   // Send test notification
   async sendTestNotification(): Promise<void> {
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('auth_token');
+      console.log('Token for test notification:', token ? 'Present' : 'Missing');
+      
+      if (!token) {
+        throw new Error('Authentication token not found. Please log in again.');
+      }
+      
       const response = await fetch('/api/push/test', {
         method: 'POST',
         headers: {
@@ -196,9 +209,13 @@ export const notificationService = {
       });
       
       if (!response.ok) {
-        throw new Error('Failed to send test notification');
+        const errorData = await response.json();
+        console.error('Test notification failed:', errorData);
+        throw new Error(errorData.message || 'Failed to send test notification');
       }
       
+      const responseData = await response.json();
+      console.log('Test notification response:', responseData);
       console.log('Test notification sent');
     } catch (error) {
       console.error('Error sending test notification:', error);
