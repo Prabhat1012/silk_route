@@ -43,7 +43,7 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
     defaultValues: {
       serviceId: selectedService?.id || 0,
       url: "",
-      quantity: 0,
+      quantity: undefined,
     },
   });
 
@@ -250,10 +250,14 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
                       min={selectedServiceData?.minQuantity || 1}
                       max={selectedServiceData?.maxQuantity || 100000}
                       {...field}
-                      onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                      value={field.value || ""}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        field.onChange(value === "" ? undefined : parseInt(value) || undefined);
+                      }}
                     />
                   </FormControl>
-                  {selectedServiceData && field.value < selectedServiceData.minQuantity && field.value > 0 && (
+                  {selectedServiceData && field.value && field.value < selectedServiceData.minQuantity && (
                     <div className="flex items-center gap-2 text-sm text-amber-600 bg-amber-50 p-2 rounded-md border border-amber-200">
                       <AlertCircle className="w-4 h-4" />
                       <span>Minimum quantity required: {selectedServiceData.minQuantity.toLocaleString()}</span>
