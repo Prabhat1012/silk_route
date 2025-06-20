@@ -311,10 +311,10 @@ export default function EnhancedDashboard() {
       {/* Header */}
       <div className="border-b pb-6">
         <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-          Administration Panel
+          Admin Dashboard
         </h1>
         <p className="text-muted-foreground mt-2">
-          Manage your platform settings and monitor operations
+          Comprehensive control panel for your social media service marketplace
         </p>
       </div>
 

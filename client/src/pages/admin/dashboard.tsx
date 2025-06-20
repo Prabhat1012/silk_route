@@ -40,11 +40,6 @@ export default function AdminDashboard() {
       </nav>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-4">Admin Dashboard</h1>
-          <p className="text-gray-400">Comprehensive control panel for your social media service marketplace</p>
-        </div>
-
         <EnhancedDashboard />
       </div>
     </div>
