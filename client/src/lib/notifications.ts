@@ -131,8 +131,11 @@ export const notificationService = {
       const responseData = await response.json();
       console.log('Server response:', responseData);
       console.log('Successfully registered subscription with server');
-
       console.log('Push subscription successful:', subscription.toJSON());
+      
+      // Show success message to user
+      alert('✓ Subscription successful! You can now receive notifications.');
+      
       return subscription.toJSON() as PushSubscription;
 
     } catch (error) {

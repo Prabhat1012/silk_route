@@ -147,95 +147,15 @@ export default function PushNotificationTest() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
-        {/* Browser Support Status */}
-        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-          <div className="flex items-center gap-2">
-            <Smartphone className="w-5 h-5 text-gray-600" />
-            <span className="font-medium text-gray-700">Browser Support</span>
-          </div>
-          {isSupported ? (
-            <Badge className="bg-green-100 text-green-800">
-              <CheckCircle className="w-3 h-3 mr-1" />
-              Supported
-            </Badge>
-          ) : (
-            <Badge className="bg-red-100 text-red-800">
-              <XCircle className="w-3 h-3 mr-1" />
-              Not Supported
-            </Badge>
-          )}
-        </div>
-
-        {/* Permission Status */}
-        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-          <div className="flex items-center gap-2">
-            <Bell className="w-5 h-5 text-gray-600" />
-            <span className="font-medium text-gray-700">Permission Status</span>
-          </div>
-          {getPermissionBadge()}
-        </div>
-
-        {/* Subscription Status */}
-        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-          <div className="flex items-center gap-2">
-            <BellRing className="w-5 h-5 text-gray-600" />
-            <span className="font-medium text-gray-700">Subscription Status</span>
-          </div>
-          {isSubscribed ? (
-            <Badge className="bg-green-100 text-green-800">
-              <CheckCircle className="w-3 h-3 mr-1" />
-              Subscribed
-            </Badge>
-          ) : (
-            <Badge className="bg-gray-100 text-gray-800">Not Subscribed</Badge>
-          )}
-        </div>
-
-        {/* Setup Steps */}
-        <div className="space-y-4">
-          <h3 className="font-semibold text-gray-800">Setup Instructions:</h3>
-          
-          <div className="space-y-3">
-            {/* Step 1 */}
-            <div className={`flex items-center gap-3 p-3 rounded-lg ${isSupported ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${isSupported ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
-                1
-              </div>
-              <span className="text-sm">Browser support check</span>
-              {isSupported ? (
-                <CheckCircle className="w-4 h-4 text-green-600 ml-auto" />
-              ) : (
-                <XCircle className="w-4 h-4 text-red-600 ml-auto" />
-              )}
-            </div>
-
-            {/* Step 2 */}
-            <div className={`flex items-center gap-3 p-3 rounded-lg ${permission === 'granted' ? 'bg-green-50 border border-green-200' : permission === 'denied' ? 'bg-red-50 border border-red-200' : 'bg-yellow-50 border border-yellow-200'}`}>
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${permission === 'granted' ? 'bg-green-500 text-white' : permission === 'denied' ? 'bg-red-500 text-white' : 'bg-yellow-500 text-white'}`}>
-                2
-              </div>
-              <span className="text-sm">Request notification permission</span>
-              {permission === 'granted' ? (
-                <CheckCircle className="w-4 h-4 text-green-600 ml-auto" />
-              ) : permission === 'denied' ? (
-                <XCircle className="w-4 h-4 text-red-600 ml-auto" />
-              ) : (
-                <span className="text-xs text-yellow-700 ml-auto">Pending</span>
-              )}
-            </div>
-
-            {/* Step 3 */}
-            <div className={`flex items-center gap-3 p-3 rounded-lg ${isSubscribed ? 'bg-green-50 border border-green-200' : 'bg-gray-50 border border-gray-200'}`}>
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${isSubscribed ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'}`}>
-                3
-              </div>
-              <span className="text-sm">Subscribe to push notifications</span>
-              {isSubscribed ? (
-                <CheckCircle className="w-4 h-4 text-green-600 ml-auto" />
-              ) : (
-                <span className="text-xs text-gray-600 ml-auto">Pending</span>
-              )}
-            </div>
+        {/* Quick Status */}
+        <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+          <span className="text-sm font-medium">Notification Status</span>
+          <div className="flex gap-2">
+            {isSupported && <Badge variant="outline" className="text-xs">Browser ✓</Badge>}
+            {permission === 'granted' && <Badge variant="outline" className="text-xs">Permission ✓</Badge>}
+            {isSubscribed && <Badge variant="outline" className="text-xs">Subscribed ✓</Badge>}
+            {!isSupported && <Badge variant="destructive" className="text-xs">No Support</Badge>}
+            {permission === 'denied' && <Badge variant="destructive" className="text-xs">Denied</Badge>}
           </div>
         </div>
 
@@ -279,64 +199,38 @@ export default function PushNotificationTest() {
 
           {isSupported && permission === 'granted' && isSubscribed && (
             <div className="space-y-3">
-              <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                <p className="text-sm text-green-700 font-medium">
-                  ✓ Setup Complete! You're now subscribed to push notifications.
-                </p>
+              <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                <p className="text-sm text-green-700 font-medium">✓ Ready to receive notifications</p>
               </div>
               
               <Button
                 onClick={handleTestNotification}
                 disabled={isLoading}
-                className="w-full bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center gap-2"
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white"
               >
-                {isLoading ? "Sending..." : (
-                  <>
-                    <TestTube className="w-4 h-4" />
-                    Send Test Notification
-                  </>
-                )}
+                <TestTube className="w-4 h-4 mr-2" />
+                {isLoading ? "Sending..." : "Send Test Notification"}
               </Button>
               
               <Button
                 onClick={handleUnsubscribe}
                 disabled={isLoading}
                 variant="outline"
-                className="w-full"
+                className="w-full text-xs"
               >
                 {isLoading ? "Unsubscribing..." : "Unsubscribe"}
               </Button>
             </div>
           )}
 
-          {/* Help Text */}
-          <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-            <p className="text-xs text-blue-700">
-              <strong>Note:</strong> Once subscribed, you'll receive notifications for new orders, fund requests, and support tickets even when the admin dashboard is closed.
-            </p>
-          </div>
-
-          {/* Testing Instructions */}
-          <div className="mt-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-            <h4 className="text-sm font-medium text-yellow-800 mb-2">📱 How to Test Notifications:</h4>
-            <div className="text-xs text-yellow-700 space-y-2">
-              <div><strong>Step 1:</strong> Complete all 3 steps above (Browser Support → Permission → Subscribe)</div>
-              <div><strong>Step 2:</strong> Make sure your browser notifications are enabled in system settings</div>
-              <div><strong>Step 3:</strong> Click "Send Test Notification" - notification will appear on your PC</div>
-              <div><strong>Step 4:</strong> If no notification appears, check browser notification settings</div>
+          {/* Debug Info */}
+          {isSupported && permission === 'granted' && !isSubscribed && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-sm text-red-700">⚠️ Browser permission granted but not subscribed yet. Click "Subscribe" button above.</p>
             </div>
-          </div>
+          )}
 
-          {/* Current Status */}
-          <div className="mt-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
-            <h4 className="text-sm font-medium text-gray-800 mb-2">Current Status:</h4>
-            <div className="text-xs text-gray-600 space-y-1">
-              <div>• Browser Support: {isSupported ? 'Yes' : 'No'}</div>
-              <div>• Permission: {permission}</div>
-              <div>• Subscribed: {isSubscribed ? 'Yes' : 'No'}</div>
-              <div>• Ready for notifications: {isSupported && permission === 'granted' && isSubscribed ? 'Yes' : 'No'}</div>
-            </div>
-          </div>
+
 
           {permission === 'denied' && (
             <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
