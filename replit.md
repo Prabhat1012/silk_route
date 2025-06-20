@@ -138,6 +138,7 @@ This is a full-stack social media services marketplace application built with mo
 - June 19, 2025: Implemented animated wallet balance reveal feature with smooth counting animation, easing functions, and visual feedback during balance changes
 - June 19, 2025: Fixed application startup issues with database connection timeouts and unhandled promise rejections - improved error handling and connection pool configuration for stable operation
 - June 19, 2025: Verified Railway database deployment with complete schema validation - all 10 tables properly configured with admin user and default data ready for production
+- June 20, 2025: Fixed discount creation API parameter order error - corrected apiRequest function call order from (url, method, data) to (method, url, data) in discount-management.tsx, resolving "Failed to execute 'fetch' on 'Window'" error for service discount creation
 
 ## Documentation Structure
 

@@ -52,16 +52,16 @@ export function DiscountManagement() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: discounts = [], isLoading } = useQuery({
+  const { data: discounts = [], isLoading } = useQuery<ServiceDiscount[]>({
     queryKey: ["/api/service-discounts"],
   });
 
-  const { data: services = [] } = useQuery({
+  const { data: services = [] } = useQuery<Service[]>({
     queryKey: ["/api/services"],
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: InsertServiceDiscount) => apiRequest("/api/service-discounts", "POST", data),
+    mutationFn: (data: InsertServiceDiscount) => apiRequest("POST", "/api/service-discounts", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/service-discounts"] });
       setIsDialogOpen(false);
@@ -74,7 +74,7 @@ export function DiscountManagement() {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Partial<InsertServiceDiscount> }) => 
-      apiRequest(`/api/service-discounts/${id}`, "PUT", data),
+      apiRequest("PUT", `/api/service-discounts/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/service-discounts"] });
       setIsDialogOpen(false);
@@ -87,7 +87,7 @@ export function DiscountManagement() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => apiRequest(`/api/service-discounts/${id}`, "DELETE"),
+    mutationFn: (id: number) => apiRequest("DELETE", `/api/service-discounts/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/service-discounts"] });
       toast({ title: "Success", description: "Discount deleted successfully" });
@@ -121,8 +121,8 @@ export function DiscountManagement() {
         maxQuantity: editingDiscount.maxQuantity || undefined,
         startDate: editingDiscount.startDate ? new Date(editingDiscount.startDate).toISOString().split('T')[0] : "",
         endDate: editingDiscount.endDate ? new Date(editingDiscount.endDate).toISOString().split('T')[0] : "",
-        isActive: editingDiscount.isActive,
-        priority: editingDiscount.priority,
+        isActive: editingDiscount.isActive !== null ? editingDiscount.isActive : true,
+        priority: editingDiscount.priority !== null ? editingDiscount.priority : 1,
       });
     } else {
       form.reset({
