@@ -410,7 +410,7 @@ export default function EnhancedOrderForm() {
                                         )}
                                         {hasBulkDiscount && (
                                           <span className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xs px-1.5 py-0.5 rounded-full flex-shrink-0">
-                                            💯 Bulk Discount
+                                            💰 Bulk Discount
                                           </span>
                                         )}
                                       </div>
@@ -419,13 +419,8 @@ export default function EnhancedOrderForm() {
                                 </div>
                                 <div className="text-right flex-shrink-0">
                                   <div className={`text-sm whitespace-nowrap ${hasAnyDiscount ? 'font-medium text-purple-600' : 'text-gray-500'}`}>
-                                    {formatCurrency(parseFloat(service?.pricePerThousand || "0"))} / 1k
+                                    {formatCurrency(parseFloat(service?.pricePerThousand || "0"))} per thousand
                                   </div>
-                                  {hasAnyDiscount && (
-                                    <div className="text-xs text-green-600 font-bold whitespace-nowrap">
-                                      💰 Discounts!
-                                    </div>
-                                  )}
                                 </div>
                               </div>
                             </SelectItem>
