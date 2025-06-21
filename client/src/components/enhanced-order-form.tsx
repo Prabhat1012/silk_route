@@ -659,13 +659,13 @@ export default function EnhancedOrderForm() {
                                 <div className="flex justify-between items-center">
                                   <div className="space-y-1">
                                     <div className="text-sm text-gray-600">Total Charges</div>
-                                    <div className={`text-2xl font-bold transition-all duration-300 ${
-                                      bestDiscount ? 'text-green-600 animate-pulse' : 'text-blue-600'
+                                    <div className={`text-2xl font-bold transition-colors duration-1000 ${
+                                      bestDiscount ? 'text-green-600' : 'text-blue-600'
                                     }`}>
                                       {formatCurrency(totalCharge)}
                                     </div>
                                     {bestDiscount && (
-                                      <div className="text-lg font-bold text-green-700 animate-bounce">
+                                      <div className="text-lg font-bold text-green-700 transition-colors duration-1000">
                                         💰 Saved: {formatCurrency(calculateOrderTotal(form.watch('quantity'), serviceWithDefaults.pricePerThousand) - totalCharge)}
                                       </div>
                                     )}
@@ -675,7 +675,7 @@ export default function EnhancedOrderForm() {
                                       {(form.watch('quantity') || 0).toLocaleString()} × {formatCurrency(parseFloat(serviceWithDefaults?.pricePerThousand || "0"))} per 1000
                                     </div>
                                     {bestDiscount && (
-                                      <div className="text-sm font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full animate-pulse">
+                                      <div className="text-sm font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full transition-colors duration-1000">
                                         🎉 {bestDiscount.discountPercentage}% OFF Applied!
                                       </div>
                                     )}
