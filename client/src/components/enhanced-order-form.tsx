@@ -614,11 +614,6 @@ export default function EnhancedOrderForm() {
                                       : 'bg-white border-purple-200 hover:shadow-purple-500/30'
                                   }`}
                                 />
-                                
-                                <div className="flex justify-between text-xs text-gray-500">
-                                  <span>Min: {serviceWithDefaults.minQuantity.toLocaleString()}</span>
-                                  <span>Max: {serviceWithDefaults.maxQuantity.toLocaleString()}</span>
-                                </div>
                               </div>
                             )}
                           </div>
