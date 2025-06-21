@@ -141,6 +141,8 @@ This is a full-stack social media services marketplace application built with mo
 - June 20, 2025: Fixed discount creation API parameter order error - corrected apiRequest function call order from (url, method, data) to (method, url, data) in discount-management.tsx, resolving "Failed to execute 'fetch' on 'Window'" error for service discount creation
 - June 20, 2025: Fixed date validation error in discount creation - updated schema to handle string-to-date conversion for startDate/endDate fields
 - June 20, 2025: Enhanced order form user experience - changed default quantity from 100 to 0, added cloud message warning when quantity is below minimum requirement, improved quantity input validation
+- June 21, 2025: Optimized all order forms for mobile devices - reduced font sizes (text-xs/md:text-sm), compacted form elements, made service selection drawer mobile-friendly, optimized simple/bulk/special discount forms for better mobile experience
+- June 21, 2025: Created comprehensive test data including Instagram and YouTube categories with 8 services, 6 bulk quantity discounts, and 4 promotional time-based discounts for testing mobile-optimized forms
 
 ## Documentation Structure
 
