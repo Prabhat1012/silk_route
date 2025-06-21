@@ -421,7 +421,7 @@ export default function EnhancedOrderForm() {
                                 </div>
                                 <div className="text-right flex-shrink-0">
                                   <div className="text-[10px] md:text-sm whitespace-nowrap font-medium text-green-600">
-                                    {formatCurrency(parseFloat(service?.pricePerThousand || "0"))}/1k
+                                    {formatCurrency(parseFloat(service?.pricePerThousand || "0"))} per thousand
                                   </div>
                                 </div>
                               </div>
