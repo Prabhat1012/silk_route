@@ -563,12 +563,12 @@ export default function EnhancedOrderForm() {
                                 </div>
                               </div>
                             ) : (
-                              /* Slider for Normal Services */
+                              /* Input Box for Normal Services */
                               <div className="space-y-3">
                                 <div className="flex justify-between items-center">
-                                  <span className="text-sm text-blue-600 font-medium">
-                                    Quantity: {(field.value || serviceWithDefaults.minQuantity).toLocaleString()}
-                                  </span>
+                                  <label className="text-sm text-blue-600 font-medium">
+                                    Quantity
+                                  </label>
                                   {totalCharge > 0 && (
                                     <span className="text-lg font-bold text-blue-600">
                                       {formatCurrency(totalCharge)}
@@ -576,13 +576,18 @@ export default function EnhancedOrderForm() {
                                   )}
                                 </div>
                                 
-                                <Slider
-                                  value={[field.value || serviceWithDefaults.minQuantity]}
-                                  onValueChange={(value) => field.onChange(value[0])}
+                                <input
+                                  type="number"
+                                  value={field.value || serviceWithDefaults.minQuantity}
+                                  onChange={(e) => {
+                                    const value = parseInt(e.target.value) || serviceWithDefaults.minQuantity;
+                                    const clampedValue = Math.min(Math.max(value, serviceWithDefaults.minQuantity), serviceWithDefaults.maxQuantity);
+                                    field.onChange(clampedValue);
+                                  }}
                                   min={serviceWithDefaults.minQuantity}
                                   max={serviceWithDefaults.maxQuantity}
-                                  step={Math.max(1, Math.floor(serviceWithDefaults.minQuantity / 10))}
-                                  className="w-full"
+                                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg font-medium text-center bg-white hover:border-blue-400 transition-colors"
+                                  placeholder={`Enter quantity (${serviceWithDefaults.minQuantity} - ${serviceWithDefaults.maxQuantity})`}
                                 />
                                 
                                 <div className="flex justify-between text-xs text-gray-500">
