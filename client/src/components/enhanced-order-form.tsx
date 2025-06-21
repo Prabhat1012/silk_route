@@ -646,9 +646,13 @@ export default function EnhancedOrderForm() {
                             {totalCharge > 0 && (
                               <div className={`rounded-xl p-4 border shadow-lg transition-all duration-1000 relative ${
                                 bestDiscount 
-                                  ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200 shadow-green-200/30 border-light-animation' 
+                                  ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200 shadow-green-200/30' 
                                   : 'bg-gradient-to-r from-blue-50 to-cyan-50 border-blue-200'
                               }`}>
+                                {/* Flowing border animation for discounts */}
+                                {bestDiscount && (
+                                  <div className="absolute inset-0 rounded-xl border-2 border-green-300 animate-pulse opacity-50"></div>
+                                )}
                                 
                                 {/* Star bounce animation */}
                                 {bestDiscount && (
