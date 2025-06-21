@@ -750,6 +750,15 @@ export default function EnhancedOrderForm() {
                   </div>
                 )}
 
+                {/* Add Funds Button */}
+                <Button
+                  type="button"
+                  onClick={() => document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' })}
+                  className="w-full py-3 text-base font-semibold bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg hover:shadow-green-500/30 rounded-xl transition-all duration-300 mb-4"
+                >
+                  Add Funds to Wallet
+                </Button>
+
                 {/* Submit Button with Conditional Styling */}
                 <Button
                   type="submit"
