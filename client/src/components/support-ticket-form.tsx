@@ -120,37 +120,37 @@ export default function SupportTicketForm() {
   };
 
   return (
-    <Card className="max-w-2xl mx-auto">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <MessageCircle className="h-5 w-5" />
+    <Card className="max-w-2xl mx-auto rounded-xl md:rounded-2xl shadow-2xl border-0">
+      <CardHeader className="p-3 md:p-6">
+        <CardTitle className="flex items-center gap-2 text-base md:text-xl">
+          <MessageCircle className="w-4 h-4 md:w-5 md:h-5" />
           Create Support Ticket
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-xs md:text-sm text-gray-600">
           Need help? Submit a support ticket and our team will assist you promptly.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-3 md:p-6">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-6">
             <FormField
               control={form.control}
               name="category"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Problem Category *</FormLabel>
+                <FormItem className="space-y-1 md:space-y-2">
+                  <FormLabel className="text-xs md:text-sm font-medium text-gray-600">Problem Category *</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-9 md:h-auto text-xs md:text-sm rounded-lg md:rounded-xl px-2 md:px-3 py-2 md:py-3">
                         <SelectValue placeholder="Select the type of issue" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent>
+                    <SelectContent className="max-h-[200px] md:max-h-[300px]">
                       {TICKET_CATEGORIES.map((category) => (
-                        <SelectItem key={category.value} value={category.value}>
+                        <SelectItem key={category.value} value={category.value} className="py-2 md:py-3">
                           <div className="flex flex-col">
-                            <span className="font-medium">{category.label}</span>
-                            <span className="text-sm text-muted-foreground">{category.description}</span>
+                            <span className="font-medium text-xs md:text-sm">{category.label}</span>
+                            <span className="text-[10px] md:text-xs text-muted-foreground">{category.description}</span>
                           </div>
                         </SelectItem>
                       ))}
@@ -165,23 +165,24 @@ export default function SupportTicketForm() {
               control={form.control}
               name="orderId"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Order ID (Optional)</FormLabel>
+                <FormItem className="space-y-1 md:space-y-2">
+                  <FormLabel className="text-xs md:text-sm font-medium text-gray-600">Order ID (Optional)</FormLabel>
                   <FormControl>
                     <Input 
+                      className="h-9 md:h-auto text-xs md:text-sm rounded-lg md:rounded-xl px-2 md:px-3 py-2 md:py-3"
                       placeholder="Enter order ID if this relates to a specific order" 
                       {...field} 
                     />
                   </FormControl>
                   {(orders as any[]).length > 0 && (
-                    <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-md">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Info className="h-4 w-4 text-blue-500" />
-                        <span className="text-sm font-medium text-blue-700">Your Recent Orders:</span>
+                    <div className="mt-2 p-2 md:p-3 bg-blue-50 border border-blue-200 rounded-md">
+                      <div className="flex items-center gap-1 md:gap-2 mb-1 md:mb-2">
+                        <Info className="w-3 h-3 md:w-4 md:h-4 text-blue-500" />
+                        <span className="text-xs md:text-sm font-medium text-blue-700">Your Recent Orders:</span>
                       </div>
                       <div className="space-y-1">
                         {(orders as any[]).slice(0, 5).map((order: any) => (
-                          <div key={order.id} className="text-xs text-blue-600">
+                          <div key={order.id} className="text-[10px] md:text-xs text-blue-600">
                             Order #{order.id} - {order.service?.name || 'Service'} - {order.status}
                           </div>
                         ))}
@@ -197,10 +198,11 @@ export default function SupportTicketForm() {
               control={form.control}
               name="subject"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Subject *</FormLabel>
+                <FormItem className="space-y-1 md:space-y-2">
+                  <FormLabel className="text-xs md:text-sm font-medium text-gray-600">Subject *</FormLabel>
                   <FormControl>
                     <Input 
+                      className="h-9 md:h-auto text-xs md:text-sm rounded-lg md:rounded-xl px-2 md:px-3 py-2 md:py-3"
                       placeholder="Brief description of your issue" 
                       {...field} 
                     />
@@ -214,12 +216,12 @@ export default function SupportTicketForm() {
               control={form.control}
               name="description"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description *</FormLabel>
+                <FormItem className="space-y-1 md:space-y-2">
+                  <FormLabel className="text-xs md:text-sm font-medium text-gray-600">Description *</FormLabel>
                   <FormControl>
                     <Textarea 
                       placeholder="Please provide detailed information about your issue. Include steps to reproduce if it's a technical problem."
-                      className="min-h-[120px]"
+                      className="min-h-[100px] md:min-h-[120px] text-xs md:text-sm rounded-lg md:rounded-xl px-2 md:px-3 py-2 md:py-3"
                       {...field} 
                     />
                   </FormControl>
@@ -228,15 +230,15 @@ export default function SupportTicketForm() {
               )}
             />
 
-            <div className="space-y-4">
-              <FormLabel>Screenshots (Optional)</FormLabel>
-              <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6">
+            <div className="space-y-2 md:space-y-4">
+              <FormLabel className="text-xs md:text-sm font-medium text-gray-600">Screenshots (Optional)</FormLabel>
+              <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-3 md:p-6">
                 <div className="text-center">
-                  <Upload className="mx-auto h-12 w-12 text-muted-foreground/50" />
-                  <div className="mt-4">
+                  <Upload className="mx-auto w-8 h-8 md:w-12 md:h-12 text-muted-foreground/50" />
+                  <div className="mt-2 md:mt-4">
                     <label
                       htmlFor="file-upload"
-                      className="cursor-pointer rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                      className="cursor-pointer rounded-md bg-primary px-2 py-1 md:px-3 md:py-2 text-xs md:text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                     >
                       Upload Screenshots
                       <input
@@ -249,7 +251,7 @@ export default function SupportTicketForm() {
                       />
                     </label>
                   </div>
-                  <p className="mt-2 text-xs text-muted-foreground">
+                  <p className="mt-1 md:mt-2 text-[10px] md:text-xs text-muted-foreground">
                     PNG, JPG, GIF up to 5MB each
                   </p>
                 </div>
@@ -282,10 +284,11 @@ export default function SupportTicketForm() {
               )}
             </div>
 
-            <div className="flex justify-end space-x-4">
+            <div className="flex flex-col md:flex-row justify-end space-y-2 md:space-y-0 md:space-x-4">
               <Button
                 type="button"
                 variant="outline"
+                className="h-9 md:h-auto text-xs md:text-sm rounded-lg md:rounded-xl px-3 md:px-4 py-2 md:py-3"
                 onClick={() => {
                   form.reset();
                   setUploadedFiles([]);
@@ -295,6 +298,7 @@ export default function SupportTicketForm() {
               </Button>
               <Button
                 type="submit"
+                className="h-9 md:h-auto text-xs md:text-sm rounded-lg md:rounded-xl px-3 md:px-4 py-2 md:py-3"
                 disabled={createTicketMutation.isPending}
               >
                 {createTicketMutation.isPending ? "Creating..." : "Create Ticket"}

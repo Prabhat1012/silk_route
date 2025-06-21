@@ -147,6 +147,8 @@ This is a full-stack social media services marketplace application built with mo
 - June 21, 2025: Final mobile UI cleanup - reduced service description font size, removed special/bulk badges from service selection for cleaner appearance, combined special offer badges into single horizontal "Special • Limited Time - Xh left" format, simplified service list styling for better mobile readability
 - June 21, 2025: Removed lightning bolt instant start badges from service selection list for completely clean minimal interface showing only platform icon, service name, and price
 - June 21, 2025: Simplified special offer badge text from "Special • Limited Time - Xh left" to just "Limited Time - Xh left" for more concise mobile display
+- June 21, 2025: Project cleanup and organization - moved all shell scripts to scripts/ folder, deployment configs to deployment-files/, removed unwanted documentation files, created fresh README.md with essential project information
+- June 21, 2025: Mobile-optimized support ticket form with responsive design - reduced font sizes, compact form elements, mobile-friendly file upload interface, stacked buttons on mobile
 
 ## Documentation Structure
 

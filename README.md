@@ -1,151 +1,85 @@
-# Silk Route - Social Media Service Marketplace
+# Silk Route - Social Media Services Platform
 
-A comprehensive social media service marketplace platform with PostgreSQL database integration, secure payment processing, and robust admin management capabilities.
+A modern, responsive social media services marketplace where users can purchase engagement services (likes, followers, views, etc.) across multiple platforms like Instagram, Facebook, TikTok, and YouTube.
 
-## Quick Start (Windows)
+## Features
 
-### Option 1: Fully Automated Setup
-Double-click `quick-start.bat` - this will:
-- Auto-detect PostgreSQL installation
-- Prompt for database password
-- Install all dependencies
-- Create database and tables
-- Launch the application
+- **Multi-Platform Support**: Instagram, Facebook, TikTok, YouTube services
+- **Smart Pricing**: Quantity-based discounts and time-limited promotions
+- **User Wallet System**: Secure balance management with payment requests
+- **Admin Dashboard**: Complete platform, service, and order management
+- **Mobile Optimized**: Responsive design for all device sizes
+- **Real-time Updates**: Live order tracking and status updates
 
-### Option 2: Step-by-Step Setup
-1. **Initial Setup**: Double-click `setup.bat`
-2. **Configure Database**: Edit `.env` file with your PostgreSQL credentials
-3. **Launch App**: Double-click `start.bat`
+## Quick Start
 
-## Quick Start (Linux/Mac)
+1. **Install Dependencies**
+   ```bash
+   npm install
+   ```
 
-### Option 1: Automated Setup
-```bash
-chmod +x setup.sh start.sh
-./setup.sh
-./start.sh
-```
+2. **Setup Database**
+   - PostgreSQL database is automatically configured in Replit
+   - Schema migrations run automatically on startup
 
-### Option 2: Manual Setup
-```bash
-npm install
-npm install --save-dev cross-env
-cp .env.example .env
-# Edit .env with your database credentials
-npm run db:push
-npm run dev
-```
+3. **Start Development Server**
+   ```bash
+   npm run dev
+   ```
 
-## Prerequisites
+4. **Access the Application**
+   - Frontend: `http://localhost:5000`
+   - Admin Login: Use credentials from initial setup
 
-- **Node.js 18+** - [Download here](https://nodejs.org/)
-- **PostgreSQL** - [Download here](https://www.postgresql.org/download/)
+## Tech Stack
 
-## Database Setup
-
-### Windows (using psql)
-```cmd
-# Open SQL Shell (psql)
-# Press Enter for defaults, enter your password
-CREATE DATABASE silkroute;
-\q
-```
-
-### Linux/Mac
-```bash
-createdb silkroute
-# or
-psql -U postgres -c "CREATE DATABASE silkroute;"
-```
-
-## Environment Configuration
-
-The application uses a `.env` file for configuration:
-
-```env
-# Required
-DATABASE_URL=postgresql://postgres:password@localhost:5432/silkroute
-
-# Optional (with defaults)
-PORT=5000
-HOST=localhost
-NODE_ENV=development
-ADMIN_EMAIL=admin@silkroute.com
-ADMIN_PASSWORD=admin123
-```
-
-## Default Admin Access
-
-- **URL**: http://localhost:5000
-- **Email**: admin@silkroute.com
-- **Password**: admin123
-
-## Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run start` - Start production server
-- `npm run db:push` - Push database schema changes
-- `npm run check` - Type checking
+- **Frontend**: React 18 + TypeScript, Tailwind CSS, shadcn/ui
+- **Backend**: Node.js + Express, TypeScript
+- **Database**: PostgreSQL with Drizzle ORM
+- **Authentication**: JWT with bcrypt
+- **Build**: Vite for development and production
 
 ## Project Structure
 
 ```
-├── client/                 # Frontend React application
-├── server/                 # Backend Express application
-├── shared/                 # Shared types and schemas
-├── setup.bat              # Windows setup script
-├── start.bat              # Windows launcher
-├── setup.sh               # Linux/Mac setup script
-├── start.sh               # Linux/Mac launcher
-└── quick-start.bat        # Fully automated Windows setup
+├── client/          # React frontend application
+├── server/          # Express backend API
+├── shared/          # Shared types and schemas
+├── scripts/         # Deployment and build scripts
+├── deployment-files/# Platform-specific deployment configs
+└── documentation/   # Complete project documentation
 ```
 
-## Features
+## Default Admin Account
 
-- **Service Marketplace**: Browse and order social media services
-- **Admin Dashboard**: Manage services, orders, and users
-- **Payment Integration**: Secure payment processing
-- **Order Management**: Track order status and progress
-- **Support System**: Built-in ticket support system
-- **Multi-platform**: Support for various social media platforms
+- **Email**: admin@silkroute.com
+- **Password**: admin123
 
-## Troubleshooting
+## Available Services
 
-### Common Issues
-
-**Database Connection Failed**
-- Ensure PostgreSQL is running
-- Check credentials in `.env` file
-- Verify database exists: `psql -U postgres -l`
-
-**Port Already in Use**
-- Change PORT in `.env` file
-- Kill existing process: `taskkill /f /im node.exe` (Windows)
-
-**Dependencies Issues**
-- Delete `node_modules` and `package-lock.json`
-- Run `npm install` again
-
-**Windows Networking Error (ENOTSUP)**
-- This is handled automatically by using `localhost` instead of `0.0.0.0`
-
-### Getting Help
-
-1. Check the logs in the terminal
-2. Verify PostgreSQL service is running
-3. Ensure `.env` file is properly configured
-4. Try the automated setup scripts
+The platform comes pre-configured with:
+- Instagram services (likes, followers, views, comments)
+- YouTube services (views, subscribers, likes, comments)
+- Bulk quantity discounts (20% off 1000+, 35% off 5000+)
+- Time-limited promotional offers
 
 ## Development
 
-Built with:
-- **Frontend**: React, TypeScript, Tailwind CSS, shadcn/ui
-- **Backend**: Node.js, Express, TypeScript
-- **Database**: PostgreSQL with Drizzle ORM
-- **Authentication**: JWT with bcrypt
-- **Real-time**: WebSocket support
+- Hot reload enabled for both frontend and backend
+- TypeScript compilation with strict type checking
+- Comprehensive error handling and logging
+- Mobile-first responsive design
 
-## License
+## Deployment
 
-MIT License
+Deployment configurations are available in `deployment-files/` for:
+- Railway
+- Render
+- Vercel
+- Docker
+
+See `documentation/` for detailed deployment guides.
+
+## Support
+
+The platform includes a built-in support ticket system for user assistance and admin management.
