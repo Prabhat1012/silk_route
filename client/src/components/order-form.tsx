@@ -151,20 +151,11 @@ export default function OrderForm() {
     },
   });
 
-  // Update quantity validation and calculate total charge when service changes
+  // Keep quantity as 0 when service changes - don't auto-set minimum
   useEffect(() => {
     if (serviceWithDefaults) {
-      // Update quantity field with service-specific validation
-      const currentQuantity = form.getValues('quantity');
-      const minQty = serviceWithDefaults.minQuantity;
-      const maxQty = serviceWithDefaults.maxQuantity;
-      
-      // If current quantity is outside service limits, adjust it
-      if (currentQuantity < minQty) {
-        form.setValue('quantity', minQty);
-      } else if (currentQuantity > maxQty) {
-        form.setValue('quantity', maxQty);
-      }
+      // Don't auto-set quantity, keep it as user entered
+      // Validation will happen on form submit
     }
   }, [serviceWithDefaults, form]);
 
@@ -227,8 +218,8 @@ export default function OrderForm() {
     
     if (orderData.quantity < minQty) {
       toast({
-        title: "Invalid quantity",
-        description: `Minimum quantity is ${minQty}`,
+        title: "Minimum quantity required",
+        description: `Please enter minimum ${minQty.toLocaleString()} quantity for this service`,
         variant: "destructive",
       });
       return;
@@ -236,8 +227,8 @@ export default function OrderForm() {
 
     if (orderData.quantity > maxQty) {
       toast({
-        title: "Invalid quantity",
-        description: `Maximum quantity is ${maxQty}`,
+        title: "Maximum quantity exceeded",
+        description: `Maximum allowed quantity is ${maxQty.toLocaleString()}`,
         variant: "destructive",
       });
       return;
@@ -251,12 +242,17 @@ export default function OrderForm() {
     setSelectedCategoryId(id);
     setSelectedServiceId(null);
     form.setValue('serviceId', 0);
+    form.setValue('quantity', 0);
+    setTotalCharge(0);
   };
 
   const handleServiceChange = (serviceId: string) => {
     const id = parseInt(serviceId);
     setSelectedServiceId(id);
     form.setValue('serviceId', id);
+    // Keep quantity as 0 when service changes
+    form.setValue('quantity', 0);
+    setTotalCharge(0);
   };
 
   return (
@@ -421,9 +417,9 @@ export default function OrderForm() {
                             className="bg-white border border-purple-200 rounded-xl px-4 py-3 pr-20 shadow-lg hover:shadow-purple-500/30 transition-all duration-300"
                             min={serviceWithDefaults ? serviceWithDefaults.minQuantity : 1}
                             max={serviceWithDefaults ? serviceWithDefaults.maxQuantity : 10000}
-                            {...field}
+                            value={field.value || ''}
                             onChange={(e) => {
-                              const value = e.target.value === '' ? undefined : parseInt(e.target.value);
+                              const value = e.target.value === '' ? 0 : parseInt(e.target.value) || 0;
                               field.onChange(value);
                             }}
                           />
