@@ -522,18 +522,53 @@ export default function EnhancedOrderForm() {
                             
                             {/* Special Offer Badge */}
                             {hasSpecialOffers && (
-                              <div className="bg-gradient-to-r from-orange-100 to-red-100 rounded-xl p-3 border border-orange-200">
-                                <div className="flex items-center gap-2">
-                                  <Gift className="w-4 h-4 text-orange-600" />
-                                  <span className="text-orange-800 font-semibold">Special Offer Active!</span>
-                                </div>
-                                {serviceDiscounts
-                                  .filter((d: any) => d.discountType === 'promotional')
-                                  .map((offer: any, index: number) => (
-                                    <div key={index} className="text-sm text-orange-700 mt-1">
-                                      {offer.title}: {offer.discountPercentage}% OFF
+                              <div className="bg-gradient-to-r from-orange-100 to-red-100 rounded-xl p-4 border border-orange-200 relative overflow-hidden">
+                                {/* Animated Background */}
+                                <div className="absolute inset-0 bg-gradient-to-r from-orange-200/20 to-red-200/20 animate-pulse"></div>
+                                <div className="relative z-10">
+                                  <div className="flex items-center justify-between mb-2">
+                                    <div className="flex items-center gap-2">
+                                      <Gift className="w-5 h-5 text-orange-600 animate-bounce" />
+                                      <span className="text-orange-800 font-bold text-lg animate-pulse">
+                                        🎉 SPECIAL OFFER 🎉
+                                      </span>
                                     </div>
-                                  ))}
+                                    <div className="bg-red-500 text-white px-2 py-1 rounded-full text-xs font-bold animate-pulse">
+                                      LIMITED TIME
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="space-y-2">
+                                    <div className="flex items-center gap-2 text-sm font-medium text-green-700">
+                                      <span className="w-2 h-2 bg-green-500 rounded-full animate-ping"></span>
+                                      NO MINIMUM QUANTITY REQUIRED
+                                    </div>
+                                    
+                                    {serviceDiscounts
+                                      .filter((d: any) => d.discountType === 'promotional')
+                                      .map((offer: any, index: number) => {
+                                        const endDate = offer.endDate ? new Date(offer.endDate) : null;
+                                        const timeLeft = endDate ? Math.max(0, endDate.getTime() - Date.now()) : null;
+                                        const hoursLeft = timeLeft ? Math.floor(timeLeft / (1000 * 60 * 60)) : null;
+                                        
+                                        return (
+                                          <div key={index} className="space-y-1">
+                                            <div className="text-lg font-bold text-orange-800">
+                                              <span className="animate-pulse">{offer.title}</span>: 
+                                              <span className="text-red-600 ml-1 text-xl animate-bounce">
+                                                {offer.discountPercentage}% OFF
+                                              </span>
+                                            </div>
+                                            {hoursLeft !== null && (
+                                              <div className="text-sm text-red-700 font-medium">
+                                                ⏰ Ends in: {hoursLeft}h remaining
+                                              </div>
+                                            )}
+                                          </div>
+                                        );
+                                      })}
+                                  </div>
+                                </div>
                               </div>
                             )}
                             
