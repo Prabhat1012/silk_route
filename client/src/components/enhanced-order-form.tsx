@@ -285,11 +285,11 @@ export default function EnhancedOrderForm() {
                       
                       return hoursLeft !== null ? (
                         <div key={index} className="bg-red-500 text-white px-2 py-1 md:px-3 md:py-1.5 rounded-full text-xs md:text-sm font-bold animate-pulse shadow-lg">
-                          Special • Limited Time - {hoursLeft}h left
+                          Limited Time - {hoursLeft}h left
                         </div>
                       ) : (
                         <div key={index} className="bg-red-500 text-white px-2 py-1 md:px-3 md:py-1.5 rounded-full text-xs md:text-sm font-bold animate-pulse shadow-lg">
-                          Special • Limited Time
+                          Limited Time
                         </div>
                       );
                     })}
