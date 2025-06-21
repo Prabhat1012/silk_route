@@ -503,38 +503,51 @@ export default function EnhancedOrderForm() {
                         <FormLabel>Quantity</FormLabel>
                         <FormControl>
                           <div className="space-y-4">
-                            {/* Enhanced UI for Bulk Discount Services */}
-                            {hasBulkDiscounts ? (
-                              <div className="space-y-4">
-                                {/* Slider for Bulk Discount Services */}
-                                <div className="space-y-3">
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm text-purple-600 font-medium">
-                                      Quantity: {(field.value || serviceWithDefaults.minQuantity).toLocaleString()}
-                                    </span>
-                                    {totalCharge > 0 && (
-                                      <span className="text-lg font-bold text-purple-600">
-                                        {formatCurrency(totalCharge)}
-                                      </span>
-                                    )}
-                                  </div>
-                                  
-                                  <Slider
-                                    value={[field.value || serviceWithDefaults.minQuantity]}
-                                    onValueChange={(value) => field.onChange(value[0])}
-                                    min={serviceWithDefaults.minQuantity}
-                                    max={serviceWithDefaults.maxQuantity}
-                                    step={Math.max(1, Math.floor(serviceWithDefaults.minQuantity / 10))}
-                                    className="w-full"
-                                  />
-                                  
-                                  <div className="flex justify-between text-xs text-gray-500">
-                                    <span>Min: {serviceWithDefaults.minQuantity.toLocaleString()}</span>
-                                    <span>Max: {serviceWithDefaults.maxQuantity.toLocaleString()}</span>
-                                  </div>
-                                </div>
-                                
-                                {/* Bulk Discount Tiers */}
+                            {/* Input Box for All Services */}
+                            <div className="space-y-3">
+                              <Input
+                                type="number"
+                                value={field.value === 0 ? "" : field.value}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  if (value === "") {
+                                    field.onChange(0);
+                                  } else {
+                                    const numValue = parseInt(value);
+                                    if (!isNaN(numValue)) {
+                                      field.onChange(numValue);
+                                    }
+                                  }
+                                }}
+                                onBlur={(e) => {
+                                  const value = parseInt(e.target.value) || 0;
+                                  if (value > 0 && value < serviceWithDefaults.minQuantity) {
+                                    // Show validation error for values below minimum
+                                    form.setError('quantity', {
+                                      type: 'manual',
+                                      message: `Minimum quantity is ${serviceWithDefaults.minQuantity.toLocaleString()}`
+                                    });
+                                  } else if (value > serviceWithDefaults.maxQuantity) {
+                                    form.setError('quantity', {
+                                      type: 'manual', 
+                                      message: `Maximum quantity is ${serviceWithDefaults.maxQuantity.toLocaleString()}`
+                                    });
+                                  } else {
+                                    form.clearErrors('quantity');
+                                  }
+                                }}
+                                min={serviceWithDefaults.minQuantity}
+                                max={serviceWithDefaults.maxQuantity}
+                                placeholder={`Enter quantity (${serviceWithDefaults.minQuantity} - ${serviceWithDefaults.maxQuantity})`}
+                                className={`rounded-xl px-4 py-3 shadow-lg transition-all duration-300 ${
+                                  isEnhancedService 
+                                    ? 'bg-white/80 border-purple-300 hover:shadow-purple-500/30' 
+                                    : 'bg-white border-purple-200 hover:shadow-purple-500/30'
+                                }`}
+                              />
+                              
+                              {/* Bulk Discount Tiers - Show for services with bulk discounts */}
+                              {hasBulkDiscounts && (
                                 <div className="bg-gradient-to-r from-purple-100 to-blue-100 rounded-xl p-4 border border-purple-200 shadow-lg">
                                   <div className="flex items-center gap-2 mb-3">
                                     <TrendingUp className="w-4 h-4 text-purple-600" />
@@ -561,52 +574,8 @@ export default function EnhancedOrderForm() {
                                       ))}
                                   </div>
                                 </div>
-                              </div>
-                            ) : (
-                              /* Input Box for Normal Services */
-                              <div className="space-y-3">
-                                <Input
-                                  type="number"
-                                  value={field.value === 0 ? "" : field.value}
-                                  onChange={(e) => {
-                                    const value = e.target.value;
-                                    if (value === "") {
-                                      field.onChange(0);
-                                    } else {
-                                      const numValue = parseInt(value);
-                                      if (!isNaN(numValue)) {
-                                        field.onChange(numValue);
-                                      }
-                                    }
-                                  }}
-                                  onBlur={(e) => {
-                                    const value = parseInt(e.target.value) || 0;
-                                    if (value > 0 && value < serviceWithDefaults.minQuantity) {
-                                      // Show validation error for values below minimum
-                                      form.setError('quantity', {
-                                        type: 'manual',
-                                        message: `Minimum quantity is ${serviceWithDefaults.minQuantity.toLocaleString()}`
-                                      });
-                                    } else if (value > serviceWithDefaults.maxQuantity) {
-                                      form.setError('quantity', {
-                                        type: 'manual', 
-                                        message: `Maximum quantity is ${serviceWithDefaults.maxQuantity.toLocaleString()}`
-                                      });
-                                    } else {
-                                      form.clearErrors('quantity');
-                                    }
-                                  }}
-                                  min={serviceWithDefaults.minQuantity}
-                                  max={serviceWithDefaults.maxQuantity}
-                                  placeholder={`Enter quantity (${serviceWithDefaults.minQuantity} - ${serviceWithDefaults.maxQuantity})`}
-                                  className={`rounded-xl px-4 py-3 shadow-lg transition-all duration-300 ${
-                                    isEnhancedService 
-                                      ? 'bg-white/80 border-purple-300 hover:shadow-purple-500/30' 
-                                      : 'bg-white border-purple-200 hover:shadow-purple-500/30'
-                                  }`}
-                                />
-                              </div>
-                            )}
+                              )}
+                            </div>
                           </div>
                         </FormControl>
                         
