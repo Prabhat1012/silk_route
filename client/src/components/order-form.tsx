@@ -256,40 +256,40 @@ export default function OrderForm() {
   };
 
   return (
-    <section id="order-form" className="py-16 bg-gradient-to-br from-gray-50 to-white">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Card className="shadow-2xl border-0 bg-white hover:shadow-purple-500/20 transition-all duration-500 rounded-2xl relative overflow-hidden">
+    <section id="order-form" className="py-8 md:py-16 bg-gradient-to-br from-gray-50 to-white">
+      <div className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8">
+        <Card className="shadow-2xl border-0 bg-white hover:shadow-purple-500/20 transition-all duration-500 rounded-xl md:rounded-2xl relative overflow-hidden">
           {/* 3D Border Effect */}
-          <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/20 via-blue-500/20 to-cyan-500/20 p-[1px]">
-            <div className="absolute inset-[1px] rounded-2xl bg-white"></div>
+          <div className="absolute inset-0 rounded-xl md:rounded-2xl bg-gradient-to-r from-purple-500/20 via-blue-500/20 to-cyan-500/20 p-[1px]">
+            <div className="absolute inset-[1px] rounded-xl md:rounded-2xl bg-white"></div>
           </div>
-          <CardContent className="relative z-10 p-4 md:p-8">
-            <h3 className="text-lg md:text-2xl font-bold text-black mb-4 md:mb-8">Enter New Order Details</h3>
+          <CardContent className="relative z-10 p-3 md:p-8">
+            <h3 className="text-base md:text-2xl font-bold text-black mb-3 md:mb-8">Enter New Order Details</h3>
             
             <Form {...form}>
-              <form key={formKey} onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form key={formKey} onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-6">
                 {/* Category Selection */}
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-600">Category</label>
+                <div className="space-y-1 md:space-y-2">
+                  <label className="text-xs md:text-sm font-medium text-gray-600">Category</label>
                   <Select 
                     value={selectedCategoryId ? selectedCategoryId.toString() : ""} 
                     onValueChange={handleCategoryChange}
                   >
-                    <SelectTrigger className="w-full bg-white border border-purple-200 rounded-xl px-3 md:px-4 py-2 md:py-3 shadow-lg hover:shadow-purple-500/30 transition-all duration-300 text-sm md:text-base">
+                    <SelectTrigger className="w-full bg-white border border-purple-200 rounded-lg md:rounded-xl px-2 md:px-4 py-2 md:py-3 shadow-lg hover:shadow-purple-500/30 transition-all duration-300 text-xs md:text-base h-9 md:h-auto">
                       <SelectValue placeholder="Select a category" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="max-h-[200px] md:max-h-[300px]">
                       {(categories as any[]).map((category: any) => {
                         const platform = (platforms as any[])?.find((p: any) => p.id === category.platformId);
                         return (
-                          <SelectItem key={category.id} value={category.id.toString()}>
-                            <div className="flex items-center gap-2">
+                          <SelectItem key={category.id} value={category.id.toString()} className="py-1 md:py-2">
+                            <div className="flex items-center gap-1 md:gap-2">
                               {platform && (
-                                <div className={`w-5 h-5 rounded flex items-center justify-center ${platform.color}`}>
-                                  <i className={`${platform.icon} text-white text-xs`}></i>
+                                <div className={`w-3 h-3 md:w-5 md:h-5 rounded flex items-center justify-center ${platform.color}`}>
+                                  <i className={`${platform.icon} text-white text-[8px] md:text-xs`}></i>
                                 </div>
                               )}
-                              <span>{category.name}</span>
+                              <span className="text-xs md:text-sm">{category.name}</span>
                             </div>
                           </SelectItem>
                         );
@@ -300,32 +300,32 @@ export default function OrderForm() {
 
                 {/* Service Selection */}
                 {selectedCategoryId && (
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-600">Service</label>
+                  <div className="space-y-1 md:space-y-2">
+                    <label className="text-xs md:text-sm font-medium text-gray-600">Service</label>
                     <Select 
                       value={selectedServiceId ? selectedServiceId.toString() : ""} 
                       onValueChange={handleServiceChange}
                     >
-                      <SelectTrigger className="w-full bg-white border border-purple-200 rounded-xl px-3 md:px-4 py-2 md:py-3 shadow-lg hover:shadow-purple-500/30 transition-all duration-300 text-sm md:text-base">
+                      <SelectTrigger className="w-full bg-white border border-purple-200 rounded-lg md:rounded-xl px-2 md:px-4 py-2 md:py-3 shadow-lg hover:shadow-purple-500/30 transition-all duration-300 text-xs md:text-base h-9 md:h-auto">
                         <SelectValue placeholder="Select a service" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="max-h-[200px] md:max-h-[300px]">
                         {(services as any[]).map((service: any) => {
                           const category = (categories as any[])?.find((c: any) => c.id === service.categoryId);
                           const platform = (platforms as any[])?.find((p: any) => p.id === category?.platformId);
                           return (
-                            <SelectItem key={service.id} value={service.id.toString()}>
-                              <div className="flex justify-between items-center w-full">
-                                <div className="flex items-center gap-2">
+                            <SelectItem key={service.id} value={service.id.toString()} className="py-1 md:py-2">
+                              <div className="flex justify-between items-center w-full min-w-0">
+                                <div className="flex items-center gap-1 md:gap-2 min-w-0 flex-1">
                                   {platform && (
-                                    <div className={`w-5 h-5 rounded flex items-center justify-center ${platform.color}`}>
-                                      <i className={`${platform.icon} text-white text-xs`}></i>
+                                    <div className={`w-3 h-3 md:w-5 md:h-5 rounded flex items-center justify-center flex-shrink-0 ${platform.color}`}>
+                                      <i className={`${platform.icon} text-white text-[8px] md:text-xs`}></i>
                                     </div>
                                   )}
-                                  <span>{service.name}</span>
+                                  <span className="text-xs md:text-sm truncate">{service.name}</span>
                                 </div>
-                                <span className="text-sm text-gray-500 ml-2">
-                                  {formatCurrency(parseFloat(service?.pricePerThousand || "0"))} for 1000
+                                <span className="text-[10px] md:text-sm text-gray-500 ml-1 md:ml-2 flex-shrink-0">
+                                  {formatCurrency(parseFloat(service?.pricePerThousand || "0"))}/1k
                                 </span>
                               </div>
                             </SelectItem>
@@ -342,16 +342,16 @@ export default function OrderForm() {
                     {/* Glass Effect Overlay */}
                     <div className="absolute inset-0 bg-white/20 backdrop-blur-sm"></div>
                     
-                    <CardContent className="relative p-3 md:p-6 z-10">
-                      <div className="flex items-center justify-between mb-3 md:mb-4">
-                        <h4 className="text-lg md:text-xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent transition-all duration-300">
+                    <CardContent className="relative p-2 md:p-6 z-10">
+                      <div className="flex items-center justify-between mb-2 md:mb-4">
+                        <h4 className="text-sm md:text-xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent transition-all duration-300">
                           Service Description
                         </h4>
                         {serviceWithDefaults.isInstantStart && (
                           <div className="relative">
-                            <div className="flex items-center text-sm text-green-700 bg-gradient-to-r from-green-100 to-emerald-100 px-4 py-2 rounded-full border border-green-200 shadow-lg hover:shadow-green-200/60 transition-all duration-300">
-                              <BoltIcon className="w-4 h-4 mr-2 text-green-600" />
-                              <span className="font-semibold">Instant Start</span>
+                            <div className="flex items-center text-xs md:text-sm text-green-700 bg-gradient-to-r from-green-100 to-emerald-100 px-2 md:px-4 py-1 md:py-2 rounded-full border border-green-200 shadow-lg hover:shadow-green-200/60 transition-all duration-300">
+                              <BoltIcon className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2 text-green-600" />
+                              <span className="font-semibold">Instant</span>
                             </div>
                           </div>
                         )}
@@ -359,13 +359,13 @@ export default function OrderForm() {
                       
                       <div className="relative">
                         {/* Card Inner Container */}
-                        <div className="bg-white/80 backdrop-blur-lg rounded-2xl p-3 md:p-6 border border-white/30 shadow-inner transition-all duration-500 hover:shadow-blue-200/40 group-hover:bg-white/90">
+                        <div className="bg-white/80 backdrop-blur-lg rounded-lg md:rounded-2xl p-2 md:p-6 border border-white/30 shadow-inner transition-all duration-500 hover:shadow-blue-200/40 group-hover:bg-white/90">
                           {/* Content Highlight Border */}
-                          <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                          <div className="absolute inset-0 rounded-lg md:rounded-2xl bg-gradient-to-r from-blue-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                           
                           {/* Text with Color Effect */}
                           <div className="relative z-10">
-                            <p className="text-gray-800 leading-relaxed font-medium group-hover:text-gray-900 transition-colors duration-300">
+                            <p className="text-xs md:text-base text-gray-800 leading-relaxed font-medium group-hover:text-gray-900 transition-colors duration-300">
                               {serviceWithDefaults.description}
                             </p>
                           </div>
@@ -387,17 +387,17 @@ export default function OrderForm() {
                   control={form.control}
                   name="url"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Link</FormLabel>
+                    <FormItem className="space-y-1 md:space-y-2">
+                      <FormLabel className="text-xs md:text-sm font-medium text-gray-600">Link</FormLabel>
                       <FormControl>
                         <Input
                           type="url"
                           placeholder="https://instagram.com/p/your-post-link"
-                          className="bg-white border border-purple-200 rounded-xl px-3 md:px-4 py-2 md:py-3 shadow-lg hover:shadow-purple-500/30 transition-all duration-300 text-sm md:text-base"
+                          className="bg-white border border-purple-200 rounded-lg md:rounded-xl px-2 md:px-4 py-2 md:py-3 shadow-lg hover:shadow-purple-500/30 transition-all duration-300 text-xs md:text-base h-9 md:h-auto"
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage className="text-xs" />
                     </FormItem>
                   )}
                 />
@@ -407,14 +407,14 @@ export default function OrderForm() {
                   control={form.control}
                   name="quantity"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Quantity</FormLabel>
+                    <FormItem className="space-y-1 md:space-y-2">
+                      <FormLabel className="text-xs md:text-sm font-medium text-gray-600">Quantity</FormLabel>
                       <FormControl>
                         <div className="relative">
                           <Input
                             type="number"
                             placeholder={serviceWithDefaults ? `Min: ${serviceWithDefaults.minQuantity.toLocaleString()}` : "Enter quantity"}
-                            className="bg-white border border-purple-200 rounded-xl px-3 md:px-4 py-2 md:py-3 pr-16 md:pr-20 shadow-lg hover:shadow-purple-500/30 transition-all duration-300 text-sm md:text-base"
+                            className="bg-white border border-purple-200 rounded-lg md:rounded-xl px-2 md:px-4 py-2 md:py-3 pr-12 md:pr-20 shadow-lg hover:shadow-purple-500/30 transition-all duration-300 text-xs md:text-base h-9 md:h-auto"
                             min={serviceWithDefaults ? serviceWithDefaults.minQuantity : 1}
                             max={serviceWithDefaults ? serviceWithDefaults.maxQuantity : 10000}
                             value={field.value || ''}
