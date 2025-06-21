@@ -397,12 +397,12 @@ export default function EnhancedOrderForm() {
                                       <i className={`${platform.icon} text-white text-xs`}></i>
                                     </div>
                                   )}
-                                  <div className="flex flex-col min-w-0 flex-1">
+                                  <div className="flex items-center gap-2 min-w-0 flex-1">
                                     <span className={`truncate ${hasAnyDiscount ? 'font-medium text-purple-800' : 'text-gray-800'}`}>
                                       {service.name}
                                     </span>
                                     {hasAnyDiscount && (
-                                      <div className="flex flex-wrap gap-1 mt-1">
+                                      <div className="flex flex-wrap gap-1">
                                         {hasSpecialOffer && (
                                           <span className="bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs px-1.5 py-0.5 rounded-full flex-shrink-0">
                                             🎉 SPECIAL
