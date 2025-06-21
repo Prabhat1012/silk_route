@@ -275,11 +275,7 @@ export default function EnhancedOrderForm() {
             <div className="relative mb-3 md:mb-8">
               {/* Limited Time Badge - Top Right Position */}
               {hasSpecialOffers && (
-                <div className="absolute top-0 right-0 flex flex-col items-end gap-1">
-                  <div className="bg-red-500 text-white px-2 py-1 md:px-3 md:py-1.5 rounded-full text-xs md:text-sm font-bold animate-pulse shadow-lg">
-                    ⏰ LIMITED TIME
-                  </div>
-                  {/* Show countdown timer */}
+                <div className="absolute top-0 right-0">
                   {serviceDiscounts
                     .filter((d: any) => d.discountType === 'promotional')
                     .map((offer: any, index: number) => {
@@ -288,10 +284,14 @@ export default function EnhancedOrderForm() {
                       const hoursLeft = timeLeft ? Math.floor(timeLeft / (1000 * 60 * 60)) : null;
                       
                       return hoursLeft !== null ? (
-                        <div key={index} className="bg-orange-500 text-white px-2 py-1 md:px-3 md:py-1.5 rounded-lg text-xs md:text-sm font-bold shadow-lg border border-orange-300">
-                          ⏰ {hoursLeft}h left
+                        <div key={index} className="bg-red-500 text-white px-2 py-1 md:px-3 md:py-1.5 rounded-full text-xs md:text-sm font-bold animate-pulse shadow-lg">
+                          Special • Limited Time - {hoursLeft}h left
                         </div>
-                      ) : null;
+                      ) : (
+                        <div key={index} className="bg-red-500 text-white px-2 py-1 md:px-3 md:py-1.5 rounded-full text-xs md:text-sm font-bold animate-pulse shadow-lg">
+                          Special • Limited Time
+                        </div>
+                      );
                     })}
                 </div>
               )}
@@ -404,7 +404,7 @@ export default function EnhancedOrderForm() {
                             <SelectItem 
                               key={service.id} 
                               value={service.id.toString()}
-                              className={`min-h-[40px] md:min-h-[60px] py-1 md:py-2 px-2 md:px-3 ${hasAnyDiscount ? 'bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 my-1 rounded-lg' : ''}`}
+                              className="py-1 md:py-2 px-2 md:px-3"
                             >
                               <div className="flex justify-between items-start w-full gap-1 md:gap-2 min-w-0">
                                 <div className="flex items-start gap-1 md:gap-2 flex-1 min-w-0">
@@ -414,27 +414,16 @@ export default function EnhancedOrderForm() {
                                     </div>
                                   )}
                                   <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-2 min-w-0 flex-1">
-                                    <span className={`text-xs md:text-sm truncate ${hasAnyDiscount ? 'font-medium text-purple-800' : 'text-gray-800'}`}>
+                                    <span className="text-xs md:text-sm truncate text-gray-800" title={service.name}>
                                       {service.name}
                                     </span>
-                                    {hasAnyDiscount && (
-                                      <div className="flex flex-wrap gap-1">
-                                        {hasSpecialOffer && (
-                                          <span className="bg-gradient-to-r from-orange-500 to-red-500 text-white text-[8px] md:text-xs px-1 md:px-1.5 py-0.5 rounded-full flex-shrink-0">
-                                            🎉 SPECIAL
-                                          </span>
-                                        )}
-                                        {hasBulkDiscount && (
-                                          <span className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-[8px] md:text-xs px-1 md:px-1.5 py-0.5 rounded-full flex-shrink-0">
-                                            💰 Bulk
-                                          </span>
-                                        )}
-                                      </div>
+                                    {service.isInstantStart && (
+                                      <span className="bg-green-500 text-white text-[8px] px-1 py-0.5 rounded-full flex-shrink-0 ml-1">⚡</span>
                                     )}
                                   </div>
                                 </div>
                                 <div className="text-right flex-shrink-0">
-                                  <div className={`text-[10px] md:text-sm whitespace-nowrap ${hasAnyDiscount ? 'font-medium text-purple-600' : 'text-gray-500'}`}>
+                                  <div className="text-[10px] md:text-sm whitespace-nowrap font-medium text-green-600">
                                     {formatCurrency(parseFloat(service?.pricePerThousand || "0"))}/1k
                                   </div>
                                 </div>
@@ -473,7 +462,7 @@ export default function EnhancedOrderForm() {
                       </div>
                       
                       <div className="bg-white/80 backdrop-blur-lg rounded-2xl p-3 md:p-6 border border-white/30 shadow-inner">
-                        <p className="text-gray-700 leading-relaxed">{serviceWithDefaults.description}</p>
+                        <p className="text-xs md:text-sm text-gray-700 leading-relaxed">{serviceWithDefaults.description}</p>
                       </div>
                     </CardContent>
                   </Card>
