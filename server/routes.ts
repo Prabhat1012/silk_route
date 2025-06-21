@@ -483,6 +483,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all discounts for a specific service
+  app.get("/api/services/:id/discounts", async (req, res) => {
+    try {
+      const serviceId = parseInt(req.params.id);
+      const discounts = await storage.getServiceDiscounts(serviceId);
+      res.json(discounts);
+    } catch (error) {
+      console.error("Error fetching service discounts:", error);
+      res.status(500).json({ error: "Failed to fetch service discounts" });
+    }
+  });
+
   // Order routes
   app.get('/api/orders', authenticateToken, async (req: any, res) => {
     try {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from '@/components/navbar';
 import PlatformGrid from '@/components/platform-grid';
-import OrderForm from '@/components/order-form';
+import EnhancedOrderForm from '@/components/enhanced-order-form';
 import Wallet from '@/components/wallet';
 import OrderHistory from '@/components/order-history';
 
@@ -182,7 +182,7 @@ export default function Home() {
       <PlatformGrid />
 
       {/* Order Form */}
-      <OrderForm />
+      <EnhancedOrderForm />
 
       {/* Wallet */}
       <Wallet />
