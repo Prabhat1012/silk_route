@@ -566,7 +566,6 @@ export default function EnhancedOrderForm() {
                               /* Input Box for Normal Services */
                               <div className="space-y-3">
                                 <div className="flex justify-between items-center">
-                                  <FormLabel>Quantity</FormLabel>
                                   {totalCharge > 0 && (
                                     <span className="text-lg font-bold text-blue-600">
                                       {formatCurrency(totalCharge)}
