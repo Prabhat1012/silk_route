@@ -7,6 +7,7 @@ export function cn(...inputs: ClassValue[]) {
 
 export function formatCurrency(amount: number | string): string {
   const num = typeof amount === 'string' ? parseFloat(amount) : amount;
+  // Ensure all amounts are displayed in Indian Rupees
   return `₹${num.toFixed(2)}`;
 }
 
