@@ -546,7 +546,7 @@ export default function EnhancedOrderForm() {
                                 <div className="bg-gradient-to-r from-purple-100 to-blue-100 rounded-xl p-4 border border-purple-200 shadow-lg">
                                   <div className="flex items-center gap-2 mb-3">
                                     <TrendingUp className="w-4 h-4 text-purple-600" />
-                                    <span className="font-semibold text-purple-800">Bulk Discount Tiers</span>
+                                    <span className="font-semibold text-purple-800">Bulk Discount Offers</span>
                                   </div>
                                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                                     {serviceDiscounts
