@@ -741,7 +741,7 @@ export default function EnhancedOrderForm() {
                       </div>
                       <Button
                         type="button"
-                        onClick={() => setShowAddFunds(true)}
+                        onClick={() => document.getElementById('wallet')?.scrollIntoView({ behavior: 'smooth' })}
                         className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 text-sm shadow-lg hover:shadow-green-500/30 transition-all duration-300"
                       >
                         Add Funds
