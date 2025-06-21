@@ -410,7 +410,7 @@ export default function EnhancedOrderForm() {
                                         )}
                                         {hasBulkDiscount && (
                                           <span className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xs px-1.5 py-0.5 rounded-full flex-shrink-0">
-                                            💯 BULK
+                                            💯 Bulk Discount
                                           </span>
                                         )}
                                       </div>
