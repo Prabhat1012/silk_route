@@ -299,10 +299,26 @@ export default function EnhancedOrderForm() {
                 )}
               </div>
               
-              {/* Limited Time Badge for Special Offers */}
+              {/* Limited Time Badge for Special Offers with Countdown */}
               {hasSpecialOffers && (
-                <div className="bg-red-500 text-white px-4 py-2 rounded-full text-sm font-bold animate-pulse shadow-lg">
-                  ⏰ LIMITED TIME OFFER
+                <div className="flex items-center gap-3">
+                  <div className="bg-red-500 text-white px-4 py-2 rounded-full text-sm font-bold animate-pulse shadow-lg">
+                    ⏰ LIMITED TIME OFFER
+                  </div>
+                  {/* Show countdown timer */}
+                  {serviceDiscounts
+                    .filter((d: any) => d.discountType === 'promotional')
+                    .map((offer: any, index: number) => {
+                      const endDate = offer.endDate ? new Date(offer.endDate) : null;
+                      const timeLeft = endDate ? Math.max(0, endDate.getTime() - Date.now()) : null;
+                      const hoursLeft = timeLeft ? Math.floor(timeLeft / (1000 * 60 * 60)) : null;
+                      
+                      return hoursLeft !== null ? (
+                        <div key={index} className="bg-orange-500 text-white px-3 py-2 rounded-lg text-sm font-bold shadow-lg border-2 border-orange-300">
+                          ⏰ Ends in: {hoursLeft}h remaining
+                        </div>
+                      ) : null;
+                    })}
                 </div>
               )}
             </div>
@@ -629,11 +645,6 @@ export default function EnhancedOrderForm() {
                                                 {offer.discountPercentage}% OFF
                                               </span>
                                             </div>
-                                            {hoursLeft !== null && (
-                                              <div className="text-sm text-red-700 font-medium">
-                                                ⏰ Ends in: {hoursLeft}h remaining
-                                              </div>
-                                            )}
                                           </div>
                                         );
                                       })}
