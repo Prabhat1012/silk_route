@@ -537,13 +537,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Calculate total amount with proper rounding
+      // Calculate base amount
       const pricePerThousand = parseFloat(service.pricePerThousand);
       if (isNaN(pricePerThousand)) {
         return res.status(400).json({ message: 'Invalid service pricing' });
       }
       
-      const totalAmount = Math.round(((orderData.quantity / 1000) * pricePerThousand) * 100) / 100;
+      const baseAmount = Math.round(((orderData.quantity / 1000) * pricePerThousand) * 100) / 100;
+      
+      // Get applicable discounts for this service and quantity
+      const applicableDiscounts = await storage.getApplicableDiscounts(orderData.serviceId, orderData.quantity);
+      
+      // Find the best discount (highest percentage)
+      let bestDiscount = null;
+      let maxDiscountPercentage = 0;
+      
+      for (const discount of applicableDiscounts) {
+        const discountPercentage = parseFloat(discount.discountPercentage.toString());
+        if (discountPercentage > maxDiscountPercentage) {
+          maxDiscountPercentage = discountPercentage;
+          bestDiscount = discount;
+        }
+      }
+      
+      // Calculate final amount after discount
+      let totalAmount = baseAmount;
+      let discountAmount = 0;
+      
+      if (bestDiscount) {
+        const discountPercentage = parseFloat(bestDiscount.discountPercentage.toString());
+        discountAmount = Math.round((baseAmount * (discountPercentage / 100)) * 100) / 100;
+        totalAmount = Math.round((baseAmount - discountAmount) * 100) / 100;
+      }
+      
       const userBalance = parseFloat(req.user.balance);
 
       if (userBalance < totalAmount) {
@@ -564,12 +590,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Deduct amount from user balance
       await storage.updateUserBalance(req.user.id, (-totalAmount).toFixed(2));
 
-      // Create fund transaction record
+      // Create fund transaction record with discount info
+      let transactionDescription = `Order payment for ${service.name}`;
+      if (bestDiscount) {
+        const discountPercentage = parseFloat(bestDiscount.discountPercentage.toString());
+        transactionDescription += ` (${discountPercentage}% discount applied, saved $${discountAmount.toFixed(2)})`;
+      }
+      
       await storage.createFundTransaction({
         userId: req.user.id,
         amount: (-totalAmount).toFixed(2),
         type: 'deduct',
-        description: `Order payment for ${service.name}`
+        description: transactionDescription
       });
 
       // Send notification to all connected admins (WebSocket)
