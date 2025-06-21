@@ -644,12 +644,22 @@ export default function EnhancedOrderForm() {
                             
                             {/* Price Breakdown with Animation */}
                             {totalCharge > 0 && (
-                              <div className={`rounded-xl p-4 border shadow-lg transition-colors duration-1000 ${
+                              <div className={`rounded-xl p-4 border shadow-lg transition-all duration-1000 relative ${
                                 bestDiscount 
-                                  ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200' 
+                                  ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200 shadow-green-200/30' 
                                   : 'bg-gradient-to-r from-blue-50 to-cyan-50 border-blue-200'
                               }`}>
-
+                                {/* Flowing border animation for discounts */}
+                                {bestDiscount && (
+                                  <div className="absolute inset-0 rounded-xl border-2 border-green-300 animate-pulse opacity-50"></div>
+                                )}
+                                
+                                {/* Star bounce animation */}
+                                {bestDiscount && (
+                                  <div className="absolute -top-1 -right-1 text-yellow-400 animate-bounce text-xl">
+                                    ✨
+                                  </div>
+                                )}
                                 
                                 <div className="flex justify-between items-center">
                                   <div className="space-y-1">
