@@ -373,7 +373,7 @@ export default function EnhancedOrderForm() {
                       }`}>
                         <SelectValue placeholder="Select a service" />
                       </SelectTrigger>
-                      <SelectContent className="max-h-[300px] overflow-y-auto">
+                      <SelectContent className="max-h-[300px] overflow-y-auto w-full">
                         {services.map((service: any) => {
                           const category = categories.find((c: any) => c.id === service.categoryId);
                           const platform = platforms.find((p: any) => p.id === category?.platformId);
@@ -388,28 +388,28 @@ export default function EnhancedOrderForm() {
                             <SelectItem 
                               key={service.id} 
                               value={service.id.toString()}
-                              className={hasAnyDiscount ? 'bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 my-1 rounded-lg' : ''}
+                              className={`min-h-[60px] py-2 px-3 ${hasAnyDiscount ? 'bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 my-1 rounded-lg' : ''}`}
                             >
-                              <div className="flex justify-between items-center w-full">
-                                <div className="flex items-center gap-2">
+                              <div className="flex justify-between items-start w-full gap-2">
+                                <div className="flex items-start gap-2 flex-1 min-w-0">
                                   {platform && (
-                                    <div className={`w-4 h-4 rounded flex items-center justify-center ${platform.color}`}>
+                                    <div className={`w-4 h-4 rounded flex items-center justify-center flex-shrink-0 mt-0.5 ${platform.color}`}>
                                       <i className={`${platform.icon} text-white text-xs`}></i>
                                     </div>
                                   )}
-                                  <div className="flex flex-col">
-                                    <span className={hasAnyDiscount ? 'font-medium text-purple-800' : 'text-gray-800'}>
+                                  <div className="flex flex-col min-w-0 flex-1">
+                                    <span className={`truncate ${hasAnyDiscount ? 'font-medium text-purple-800' : 'text-gray-800'}`}>
                                       {service.name}
                                     </span>
                                     {hasAnyDiscount && (
-                                      <div className="flex gap-1 mt-1">
+                                      <div className="flex flex-wrap gap-1 mt-1">
                                         {hasSpecialOffer && (
-                                          <span className="bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs px-1 py-0.5 rounded-full animate-pulse">
+                                          <span className="bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs px-1.5 py-0.5 rounded-full flex-shrink-0">
                                             🎉 SPECIAL
                                           </span>
                                         )}
                                         {hasBulkDiscount && (
-                                          <span className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xs px-1 py-0.5 rounded-full">
+                                          <span className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xs px-1.5 py-0.5 rounded-full flex-shrink-0">
                                             💯 BULK
                                           </span>
                                         )}
@@ -417,12 +417,12 @@ export default function EnhancedOrderForm() {
                                     )}
                                   </div>
                                 </div>
-                                <div className="text-right ml-2">
-                                  <div className={`text-sm ${hasAnyDiscount ? 'font-medium text-purple-600' : 'text-gray-500'}`}>
+                                <div className="text-right flex-shrink-0">
+                                  <div className={`text-sm whitespace-nowrap ${hasAnyDiscount ? 'font-medium text-purple-600' : 'text-gray-500'}`}>
                                     {formatCurrency(parseFloat(service?.pricePerThousand || "0"))} / 1k
                                   </div>
                                   {hasAnyDiscount && (
-                                    <div className="text-xs text-green-600 font-bold">
+                                    <div className="text-xs text-green-600 font-bold whitespace-nowrap">
                                       💰 Discounts!
                                     </div>
                                   )}
