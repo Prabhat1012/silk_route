@@ -576,19 +576,38 @@ export default function EnhancedOrderForm() {
                                 
                                 <Input
                                   type="number"
-                                  value={field.value || ""}
+                                  value={field.value === 0 ? "" : field.value}
                                   onChange={(e) => {
-                                    const value = parseInt(e.target.value);
-                                    if (!isNaN(value)) {
-                                      const clampedValue = Math.min(Math.max(value, serviceWithDefaults.minQuantity), serviceWithDefaults.maxQuantity);
-                                      field.onChange(clampedValue);
+                                    const value = e.target.value;
+                                    if (value === "") {
+                                      field.onChange(0);
                                     } else {
-                                      field.onChange("");
+                                      const numValue = parseInt(value);
+                                      if (!isNaN(numValue)) {
+                                        field.onChange(numValue);
+                                      }
+                                    }
+                                  }}
+                                  onBlur={(e) => {
+                                    const value = parseInt(e.target.value) || 0;
+                                    if (value > 0 && value < serviceWithDefaults.minQuantity) {
+                                      // Show validation error for values below minimum
+                                      form.setError('quantity', {
+                                        type: 'manual',
+                                        message: `Minimum quantity is ${serviceWithDefaults.minQuantity.toLocaleString()}`
+                                      });
+                                    } else if (value > serviceWithDefaults.maxQuantity) {
+                                      form.setError('quantity', {
+                                        type: 'manual', 
+                                        message: `Maximum quantity is ${serviceWithDefaults.maxQuantity.toLocaleString()}`
+                                      });
+                                    } else {
+                                      form.clearErrors('quantity');
                                     }
                                   }}
                                   min={serviceWithDefaults.minQuantity}
                                   max={serviceWithDefaults.maxQuantity}
-                                  placeholder={`${serviceWithDefaults.minQuantity} - ${serviceWithDefaults.maxQuantity}`}
+                                  placeholder={`Enter quantity (${serviceWithDefaults.minQuantity} - ${serviceWithDefaults.maxQuantity})`}
                                   className={`rounded-xl px-4 py-3 shadow-lg transition-all duration-300 ${
                                     isEnhancedService 
                                       ? 'bg-white/80 border-purple-300 hover:shadow-purple-500/30' 
