@@ -572,32 +572,41 @@ export default function EnhancedOrderForm() {
                               </div>
                             )}
                             
-                            {/* Price Breakdown */}
+                            {/* Price Breakdown with Animation */}
                             {totalCharge > 0 && (
-                              <div className={`rounded-xl p-4 border shadow-lg transition-all duration-300 ${
+                              <div className={`rounded-xl p-4 border shadow-lg transition-all duration-500 transform hover:scale-[1.02] ${
                                 bestDiscount 
-                                  ? 'bg-gradient-to-r from-green-100 to-emerald-100 border-green-200 hover:shadow-green-500/20' 
+                                  ? 'bg-gradient-to-r from-green-100 to-emerald-100 border-green-200 hover:shadow-green-500/20 animate-pulse' 
                                   : 'bg-gradient-to-r from-blue-100 to-cyan-100 border-blue-200 hover:shadow-blue-500/20'
                               }`}>
+                                {/* Animated sparkles for discounted prices */}
+                                {bestDiscount && (
+                                  <div className="absolute -top-1 -right-1 text-yellow-400 animate-bounce text-xl">
+                                    ✨
+                                  </div>
+                                )}
+                                
                                 <div className="flex justify-between items-center">
-                                  <div>
+                                  <div className="space-y-1">
                                     <div className="text-sm text-gray-600">Total Charges</div>
-                                    <div className={`text-xl font-bold ${bestDiscount ? 'text-green-600' : 'text-blue-600'}`}>
+                                    <div className={`text-2xl font-bold transition-all duration-300 ${
+                                      bestDiscount ? 'text-green-600 animate-pulse' : 'text-blue-600'
+                                    }`}>
                                       {formatCurrency(totalCharge)}
                                     </div>
                                     {bestDiscount && (
-                                      <div className="text-sm text-green-700">
-                                        Saved: {formatCurrency(calculateOrderTotal(form.watch('quantity'), serviceWithDefaults.pricePerThousand) - totalCharge)}
+                                      <div className="text-lg font-bold text-green-700 animate-bounce">
+                                        💰 Saved: {formatCurrency(calculateOrderTotal(form.watch('quantity'), serviceWithDefaults.pricePerThousand) - totalCharge)}
                                       </div>
                                     )}
                                   </div>
-                                  <div className="text-right">
+                                  <div className="text-right space-y-1">
                                     <div className="text-xs text-gray-500">
                                       {(form.watch('quantity') || 0).toLocaleString()} × {formatCurrency(parseFloat(serviceWithDefaults?.pricePerThousand || "0"))} per 1000
                                     </div>
                                     {bestDiscount && (
-                                      <div className="text-sm font-medium text-green-600">
-                                        {bestDiscount.discountPercentage}% discount applied
+                                      <div className="text-sm font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full animate-pulse">
+                                        🎉 {bestDiscount.discountPercentage}% OFF Applied!
                                       </div>
                                     )}
                                     {user && (
