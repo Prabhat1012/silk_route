@@ -413,13 +413,10 @@ export default function EnhancedOrderForm() {
                                       <i className={`${platform.icon} text-white text-[8px] md:text-xs`}></i>
                                     </div>
                                   )}
-                                  <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-2 min-w-0 flex-1">
+                                  <div className="flex items-center gap-1 md:gap-2 min-w-0 flex-1">
                                     <span className="text-xs md:text-sm truncate text-gray-800" title={service.name}>
                                       {service.name}
                                     </span>
-                                    {service.isInstantStart && (
-                                      <span className="bg-green-500 text-white text-[8px] px-1 py-0.5 rounded-full flex-shrink-0 ml-1">⚡</span>
-                                    )}
                                   </div>
                                 </div>
                                 <div className="text-right flex-shrink-0">
