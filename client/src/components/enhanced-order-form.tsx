@@ -266,9 +266,7 @@ export default function EnhancedOrderForm() {
               {isEnhancedService ? (
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-6 h-6 text-purple-600" />
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                    Special Order Form
-                  </h3>
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Special Offer</h3>
                   {hasSpecialOffers && (
                     <Badge className="bg-gradient-to-r from-orange-500 to-red-500 text-white">
                       <Gift className="w-3 h-3 mr-1" />
@@ -480,7 +478,7 @@ export default function EnhancedOrderForm() {
                               </div>
                             ) : (
                               /* Standard Input for Normal Services */
-                              <div className="relative">
+                              (<div className="relative">
                                 <Input
                                   type="number"
                                   placeholder={`Min: ${serviceWithDefaults.minQuantity.toLocaleString()}`}
@@ -496,7 +494,7 @@ export default function EnhancedOrderForm() {
                                     {formatCurrency(totalCharge)}
                                   </div>
                                 )}
-                              </div>
+                              </div>)
                             )}
                           </div>
                         </FormControl>
