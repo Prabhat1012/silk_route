@@ -272,29 +272,38 @@ export default function EnhancedOrderForm() {
           
           <CardContent className="relative z-10 p-8">
             {/* Header with conditional styling */}
-            <div className="flex items-center gap-3 mb-8">
-              {isEnhancedService ? (
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-6 h-6 text-purple-600" />
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Special Offer</h3>
-                  {hasSpecialOffers && (
-                    <Badge className="bg-gradient-to-r from-orange-500 to-red-500 text-white">
-                      <Gift className="w-3 h-3 mr-1" />
-                      Special Offer
-                    </Badge>
-                  )}
-                  {hasBulkDiscounts && (
-                    <Badge className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
-                      <Percent className="w-3 h-3 mr-1" />
-                      Bulk Discount
-                    </Badge>
-                  )}
+            <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center gap-3">
+                {isEnhancedService ? (
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-6 h-6 text-purple-600" />
+                    <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Special Offer</h3>
+                    {hasSpecialOffers && (
+                      <Badge className="bg-gradient-to-r from-orange-500 to-red-500 text-white">
+                        <Gift className="w-3 h-3 mr-1" />
+                        Special Offer
+                      </Badge>
+                    )}
+                    {hasBulkDiscounts && (
+                      <Badge className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
+                        <Percent className="w-3 h-3 mr-1" />
+                        Bulk Discount
+                      </Badge>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <ShoppingCart className="w-6 h-6 text-gray-600" />
+                    <h3 className="text-2xl font-bold text-gray-800">Enter New Order Details</h3>
+                  </>
+                )}
+              </div>
+              
+              {/* Limited Time Badge for Special Offers */}
+              {hasSpecialOffers && (
+                <div className="bg-red-500 text-white px-4 py-2 rounded-full text-sm font-bold animate-pulse shadow-lg">
+                  ⏰ LIMITED TIME OFFER
                 </div>
-              ) : (
-                <>
-                  <ShoppingCart className="w-6 h-6 text-gray-600" />
-                  <h3 className="text-2xl font-bold text-gray-800">Enter New Order Details</h3>
-                </>
               )}
             </div>
             
@@ -303,172 +312,67 @@ export default function EnhancedOrderForm() {
                 {/* Category Selection */}
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-gray-600">Category</label>
-                  {selectedCategoryId ? (
-                    <div className={`w-full rounded-xl px-4 py-3 shadow-lg transition-all duration-300 border ${
+                  <Select value={selectedCategoryId ? selectedCategoryId.toString() : ""} onValueChange={handleCategoryChange}>
+                    <SelectTrigger className={`w-full rounded-xl px-4 py-3 shadow-lg transition-all duration-300 ${
                       isEnhancedService 
-                        ? 'bg-white/80 border-purple-300' 
-                        : 'bg-white border-purple-200'
+                        ? 'bg-white/80 border-purple-300 hover:shadow-purple-500/30' 
+                        : 'bg-white border-purple-200 hover:shadow-purple-500/30'
                     }`}>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          {(() => {
-                            const selectedCategory = categories.find((c: any) => c.id === selectedCategoryId);
-                            const platform = platforms.find((p: any) => p.id === selectedCategory?.platformId);
-                            const categoryServices = services.filter((s: any) => s.categoryId === selectedCategoryId);
-                            const hasDiscounts = categoryServices.some((service: any) => 
-                              allServiceDiscounts.some((discount: any) => discount.serviceId === service.id)
-                            );
-                            
-                            return (
-                              <>
+                      <SelectValue placeholder="Select a category" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-[300px] overflow-y-auto">
+                      {categories.map((category: any) => {
+                        const platform = platforms.find((p: any) => p.id === category.platformId);
+                        // Check if any services in this category have discounts
+                        const categoryServices = services.filter((s: any) => s.categoryId === category.id);
+                        const hasDiscounts = categoryServices.some((service: any) => 
+                          allServiceDiscounts.some((discount: any) => discount.serviceId === service.id)
+                        );
+                        
+                        return (
+                          <SelectItem 
+                            key={category.id} 
+                            value={category.id.toString()}
+                            className={hasDiscounts ? 'bg-gradient-to-r from-orange-50 to-red-50 border border-orange-200 my-1 rounded-lg' : ''}
+                          >
+                            <div className="flex items-center justify-between w-full">
+                              <div className="flex items-center gap-2">
                                 {platform && (
                                   <div className={`w-4 h-4 rounded flex items-center justify-center ${platform.color}`}>
                                     <i className={`${platform.icon} text-white text-xs`}></i>
                                   </div>
                                 )}
-                                <span className={`font-medium ${hasDiscounts ? 'text-orange-800' : 'text-gray-800'}`}>
-                                  {selectedCategory?.name}
+                                <span className={hasDiscounts ? 'font-medium text-orange-800' : 'text-gray-800'}>
+                                  {category.name}
                                 </span>
-                                {hasDiscounts && (
+                              </div>
+                              {hasDiscounts && (
+                                <div className="flex items-center gap-1 ml-2">
                                   <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full animate-pulse">
                                     🔥 OFFERS
                                   </span>
-                                )}
-                              </>
-                            );
-                          })()}
-                        </div>
-                        <button 
-                          type="button"
-                          onClick={() => {
-                            setSelectedCategoryId(null);
-                            setSelectedServiceId(null);
-                            form.reset();
-                          }}
-                          className="text-gray-400 hover:text-gray-600 text-sm"
-                        >
-                          Change
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <Select value={selectedCategoryId ? selectedCategoryId.toString() : ""} onValueChange={handleCategoryChange}>
-                      <SelectTrigger className={`w-full rounded-xl px-4 py-3 shadow-lg transition-all duration-300 ${
-                        isEnhancedService 
-                          ? 'bg-white/80 border-purple-300 hover:shadow-purple-500/30' 
-                          : 'bg-white border-purple-200 hover:shadow-purple-500/30'
-                      }`}>
-                        <SelectValue placeholder="Select a category" />
-                      </SelectTrigger>
-                      <SelectContent className="max-h-[300px] overflow-y-auto">
-                        {categories.map((category: any) => {
-                          const platform = platforms.find((p: any) => p.id === category.platformId);
-                          // Check if any services in this category have discounts
-                          const categoryServices = services.filter((s: any) => s.categoryId === category.id);
-                          const hasDiscounts = categoryServices.some((service: any) => 
-                            allServiceDiscounts.some((discount: any) => discount.serviceId === service.id)
-                          );
-                          
-                          return (
-                            <SelectItem key={category.id} value={category.id.toString()}>
-                              <div className={`flex items-center justify-between w-full p-2 rounded transition-all duration-300 ${
-                                hasDiscounts ? 'bg-gradient-to-r from-orange-50 to-pink-50 border border-orange-200' : ''
-                              }`}>
-                                <div className="flex items-center gap-2 flex-1 min-w-0">
-                                  {platform && (
-                                    <div className={`w-4 h-4 rounded flex items-center justify-center ${platform.color} flex-shrink-0`}>
-                                      <i className={`${platform.icon} text-white text-xs`}></i>
-                                    </div>
-                                  )}
-                                  <span className={`truncate ${hasDiscounts ? 'font-medium text-orange-800' : ''}`}>{category.name}</span>
                                 </div>
-                                {hasDiscounts && (
-                                  <div className="flex items-center gap-1 flex-shrink-0 ml-2">
-                                    <span className="bg-red-500 text-white text-xs px-1 py-0.5 rounded-full animate-pulse">🔥</span>
-                                    <span className="text-xs text-orange-600 font-bold">OFFERS</span>
-                                  </div>
-                                )}
-                              </div>
-                            </SelectItem>
-                          );
-                        })}
-                      </SelectContent>
-                    </Select>
-                  )}
+                              )}
+                            </div>
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 {/* Service Selection */}
                 {selectedCategoryId && (
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-600">Service</label>
-                    {selectedServiceId ? (
-                      <div className={`w-full rounded-xl px-4 py-3 shadow-lg transition-all duration-300 border ${
+                    <Select value={selectedServiceId ? selectedServiceId.toString() : ""} onValueChange={handleServiceChange}>
+                      <SelectTrigger className={`w-full rounded-xl px-4 py-3 shadow-lg transition-all duration-300 ${
                         isEnhancedService 
-                          ? 'bg-white/80 border-purple-300' 
-                          : 'bg-white border-purple-200'
+                          ? 'bg-white/80 border-purple-300 hover:shadow-purple-500/30' 
+                          : 'bg-white border-purple-200 hover:shadow-purple-500/30'
                       }`}>
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            {(() => {
-                              const selectedService = services.find((s: any) => s.id === selectedServiceId);
-                              const category = categories.find((c: any) => c.id === selectedService?.categoryId);
-                              const platform = platforms.find((p: any) => p.id === category?.platformId);
-                              const serviceDiscounts = allServiceDiscounts.filter((discount: any) => discount.serviceId === selectedServiceId);
-                              const hasBulkDiscount = serviceDiscounts.some((d: any) => d.discountType === 'quantity');
-                              const hasSpecialOffer = serviceDiscounts.some((d: any) => d.discountType === 'promotional');
-                              const hasAnyDiscount = serviceDiscounts.length > 0;
-                              
-                              return (
-                                <>
-                                  {platform && (
-                                    <div className={`w-4 h-4 rounded flex items-center justify-center ${platform.color}`}>
-                                      <i className={`${platform.icon} text-white text-xs`}></i>
-                                    </div>
-                                  )}
-                                  <div className="flex flex-col">
-                                    <span className={`font-medium ${hasAnyDiscount ? 'text-purple-800' : 'text-gray-800'}`}>
-                                      {selectedService?.name}
-                                    </span>
-                                    {hasAnyDiscount && (
-                                      <div className="flex gap-1 mt-1">
-                                        {hasSpecialOffer && (
-                                          <span className="bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs px-2 py-0.5 rounded-full animate-pulse">
-                                            🎉 SPECIAL
-                                          </span>
-                                        )}
-                                        {hasBulkDiscount && (
-                                          <span className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xs px-2 py-0.5 rounded-full">
-                                            💯 BULK
-                                          </span>
-                                        )}
-                                      </div>
-                                    )}
-                                  </div>
-                                </>
-                              );
-                            })()}
-                          </div>
-                          <button 
-                            type="button"
-                            onClick={() => {
-                              setSelectedServiceId(null);
-                              form.reset();
-                            }}
-                            className="text-gray-400 hover:text-gray-600 text-sm"
-                          >
-                            Change
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <Select value={selectedServiceId ? selectedServiceId.toString() : ""} onValueChange={handleServiceChange}>
-                        <SelectTrigger className={`w-full rounded-xl px-4 py-3 shadow-lg transition-all duration-300 ${
-                          isEnhancedService 
-                            ? 'bg-white/80 border-purple-300 hover:shadow-purple-500/30' 
-                            : 'bg-white border-purple-200 hover:shadow-purple-500/30'
-                        }`}>
-                          <SelectValue placeholder="Select a service" />
-                        </SelectTrigger>
+                        <SelectValue placeholder="Select a service" />
+                      </SelectTrigger>
                       <SelectContent className="max-h-[300px] overflow-y-auto">
                         {services.map((service: any) => {
                           const category = categories.find((c: any) => c.id === service.categoryId);
@@ -481,22 +385,24 @@ export default function EnhancedOrderForm() {
                           const hasAnyDiscount = serviceDiscounts.length > 0;
                           
                           return (
-                            <SelectItem key={service.id} value={service.id.toString()}>
-                              <div className={`flex justify-between items-center w-full p-2 rounded transition-all duration-300 ${
-                                hasAnyDiscount 
-                                  ? 'bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50 border border-purple-200' 
-                                  : ''
-                              }`}>
-                                <div className="flex items-center gap-2 flex-1 min-w-0">
+                            <SelectItem 
+                              key={service.id} 
+                              value={service.id.toString()}
+                              className={hasAnyDiscount ? 'bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 my-1 rounded-lg' : ''}
+                            >
+                              <div className="flex justify-between items-center w-full">
+                                <div className="flex items-center gap-2">
                                   {platform && (
-                                    <div className={`w-4 h-4 rounded flex items-center justify-center ${platform.color} flex-shrink-0`}>
+                                    <div className={`w-4 h-4 rounded flex items-center justify-center ${platform.color}`}>
                                       <i className={`${platform.icon} text-white text-xs`}></i>
                                     </div>
                                   )}
-                                  <div className="flex flex-col flex-1 min-w-0">
-                                    <span className={`truncate ${hasAnyDiscount ? 'font-medium text-purple-800' : ''}`}>{service.name}</span>
+                                  <div className="flex flex-col">
+                                    <span className={hasAnyDiscount ? 'font-medium text-purple-800' : 'text-gray-800'}>
+                                      {service.name}
+                                    </span>
                                     {hasAnyDiscount && (
-                                      <div className="flex gap-1 mt-1 flex-wrap">
+                                      <div className="flex gap-1 mt-1">
                                         {hasSpecialOffer && (
                                           <span className="bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs px-1 py-0.5 rounded-full animate-pulse">
                                             🎉 SPECIAL
@@ -511,13 +417,13 @@ export default function EnhancedOrderForm() {
                                     )}
                                   </div>
                                 </div>
-                                <div className="text-right flex-shrink-0 ml-2">
+                                <div className="text-right ml-2">
                                   <div className={`text-sm ${hasAnyDiscount ? 'font-medium text-purple-600' : 'text-gray-500'}`}>
-                                    {formatCurrency(parseFloat(service?.pricePerThousand || "0"))} for 1000
+                                    {formatCurrency(parseFloat(service?.pricePerThousand || "0"))} / 1k
                                   </div>
                                   {hasAnyDiscount && (
-                                    <div className="text-xs text-green-600 font-bold animate-bounce">
-                                      💰 Discounts Available!
+                                    <div className="text-xs text-green-600 font-bold">
+                                      💰 Discounts!
                                     </div>
                                   )}
                                 </div>
@@ -525,9 +431,8 @@ export default function EnhancedOrderForm() {
                             </SelectItem>
                           );
                         })}
-                        </SelectContent>
-                      </Select>
-                    )}
+                      </SelectContent>
+                    </Select>
                   </div>
                 )}
 
@@ -716,16 +621,11 @@ export default function EnhancedOrderForm() {
                                 {/* Animated Background */}
                                 <div className="absolute inset-0 bg-gradient-to-r from-orange-200/20 to-red-200/20 animate-pulse"></div>
                                 <div className="relative z-10">
-                                  <div className="flex items-center justify-between mb-2">
-                                    <div className="flex items-center gap-2">
-                                      <Gift className="w-5 h-5 text-orange-600 animate-bounce" />
-                                      <span className="text-orange-800 font-bold text-lg animate-pulse">
-                                        🎉 SPECIAL OFFER 🎉
-                                      </span>
-                                    </div>
-                                    <div className="bg-red-500 text-white px-2 py-1 rounded-full text-xs font-bold animate-pulse">
-                                      LIMITED TIME
-                                    </div>
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <Gift className="w-5 h-5 text-orange-600 animate-bounce" />
+                                    <span className="text-orange-800 font-bold text-lg animate-pulse">
+                                      🎉 SPECIAL OFFER 🎉
+                                    </span>
                                   </div>
                                   
                                   <div className="space-y-2">
