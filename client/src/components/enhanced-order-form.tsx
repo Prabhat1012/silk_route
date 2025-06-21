@@ -566,9 +566,7 @@ export default function EnhancedOrderForm() {
                               /* Input Box for Normal Services */
                               <div className="space-y-3">
                                 <div className="flex justify-between items-center">
-                                  <label className="text-sm text-blue-600 font-medium">
-                                    Quantity
-                                  </label>
+                                  <FormLabel>Quantity</FormLabel>
                                   {totalCharge > 0 && (
                                     <span className="text-lg font-bold text-blue-600">
                                       {formatCurrency(totalCharge)}
@@ -576,7 +574,7 @@ export default function EnhancedOrderForm() {
                                   )}
                                 </div>
                                 
-                                <input
+                                <Input
                                   type="number"
                                   value={field.value || ""}
                                   onChange={(e) => {
@@ -590,8 +588,12 @@ export default function EnhancedOrderForm() {
                                   }}
                                   min={serviceWithDefaults.minQuantity}
                                   max={serviceWithDefaults.maxQuantity}
-                                  className="w-48 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm font-medium text-left bg-white hover:border-blue-400 transition-colors"
                                   placeholder={`${serviceWithDefaults.minQuantity} - ${serviceWithDefaults.maxQuantity}`}
+                                  className={`rounded-xl px-4 py-3 shadow-lg transition-all duration-300 ${
+                                    isEnhancedService 
+                                      ? 'bg-white/80 border-purple-300 hover:shadow-purple-500/30' 
+                                      : 'bg-white border-purple-200 hover:shadow-purple-500/30'
+                                  }`}
                                 />
                                 
                                 <div className="flex justify-between text-xs text-gray-500">
