@@ -578,16 +578,20 @@ export default function EnhancedOrderForm() {
                                 
                                 <input
                                   type="number"
-                                  value={field.value || serviceWithDefaults.minQuantity}
+                                  value={field.value || ""}
                                   onChange={(e) => {
-                                    const value = parseInt(e.target.value) || serviceWithDefaults.minQuantity;
-                                    const clampedValue = Math.min(Math.max(value, serviceWithDefaults.minQuantity), serviceWithDefaults.maxQuantity);
-                                    field.onChange(clampedValue);
+                                    const value = parseInt(e.target.value);
+                                    if (!isNaN(value)) {
+                                      const clampedValue = Math.min(Math.max(value, serviceWithDefaults.minQuantity), serviceWithDefaults.maxQuantity);
+                                      field.onChange(clampedValue);
+                                    } else {
+                                      field.onChange("");
+                                    }
                                   }}
                                   min={serviceWithDefaults.minQuantity}
                                   max={serviceWithDefaults.maxQuantity}
-                                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg font-medium text-center bg-white hover:border-blue-400 transition-colors"
-                                  placeholder={`Enter quantity (${serviceWithDefaults.minQuantity} - ${serviceWithDefaults.maxQuantity})`}
+                                  className="w-48 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm font-medium text-left bg-white hover:border-blue-400 transition-colors"
+                                  placeholder={`${serviceWithDefaults.minQuantity} - ${serviceWithDefaults.maxQuantity}`}
                                 />
                                 
                                 <div className="flex justify-between text-xs text-gray-500">
