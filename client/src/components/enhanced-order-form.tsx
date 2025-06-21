@@ -554,10 +554,10 @@ export default function EnhancedOrderForm() {
                                       .map((discount: any, index: number) => (
                                         <div 
                                           key={index}
-                                          className={`text-xs p-2 rounded-lg border transition-all duration-300 ${
+                                          className={`text-xs p-2 rounded-lg border transition-colors duration-1000 ${
                                             form.watch('quantity') >= (discount.minQuantity || 0) && 
                                             (!discount.maxQuantity || form.watch('quantity') <= discount.maxQuantity)
-                                              ? 'bg-green-100 border-green-300 text-green-800 shadow-lg animate-pulse'
+                                              ? 'bg-green-100 border-green-300 text-green-800 shadow-lg'
                                               : 'bg-white border-gray-200 text-gray-600'
                                           }`}
                                         >
@@ -644,17 +644,12 @@ export default function EnhancedOrderForm() {
                             
                             {/* Price Breakdown with Animation */}
                             {totalCharge > 0 && (
-                              <div className={`rounded-xl p-4 border shadow-lg transition-all duration-500 transform hover:scale-[1.02] ${
+                              <div className={`rounded-xl p-4 border shadow-lg transition-colors duration-1000 ${
                                 bestDiscount 
-                                  ? 'bg-gradient-to-r from-green-100 to-emerald-100 border-green-200 hover:shadow-green-500/20 animate-pulse' 
-                                  : 'bg-gradient-to-r from-blue-100 to-cyan-100 border-blue-200 hover:shadow-blue-500/20'
+                                  ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200' 
+                                  : 'bg-gradient-to-r from-blue-50 to-cyan-50 border-blue-200'
                               }`}>
-                                {/* Animated sparkles for discounted prices */}
-                                {bestDiscount && (
-                                  <div className="absolute -top-1 -right-1 text-yellow-400 animate-bounce text-xl">
-                                    ✨
-                                  </div>
-                                )}
+
                                 
                                 <div className="flex justify-between items-center">
                                   <div className="space-y-1">
