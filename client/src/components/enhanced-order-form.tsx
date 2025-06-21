@@ -379,17 +379,17 @@ export default function EnhancedOrderForm() {
 
                 {/* Service Selection */}
                 {selectedCategoryId && (
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-600">Service</label>
+                  <div className="space-y-1 md:space-y-2">
+                    <label className="text-xs md:text-sm font-medium text-gray-600">Service</label>
                     <Select value={selectedServiceId ? selectedServiceId.toString() : ""} onValueChange={handleServiceChange}>
-                      <SelectTrigger className={`w-full rounded-xl px-3 md:px-4 py-2 md:py-3 shadow-lg transition-all duration-300 ${
+                      <SelectTrigger className={`w-full rounded-lg md:rounded-xl px-2 md:px-4 py-2 md:py-3 shadow-lg transition-all duration-300 h-9 md:h-auto text-xs md:text-base ${
                         isEnhancedService 
                           ? 'bg-white/80 border-purple-300 hover:shadow-purple-500/30' 
                           : 'bg-white border-purple-200 hover:shadow-purple-500/30'
                       }`}>
                         <SelectValue placeholder="Select a service" />
                       </SelectTrigger>
-                      <SelectContent className="max-h-[300px] overflow-y-auto w-full">
+                      <SelectContent className="max-h-[200px] md:max-h-[300px] overflow-y-auto w-full">
                         {services.map((service: any) => {
                           const category = categories.find((c: any) => c.id === service.categoryId);
                           const platform = platforms.find((p: any) => p.id === category?.platformId);
@@ -404,29 +404,29 @@ export default function EnhancedOrderForm() {
                             <SelectItem 
                               key={service.id} 
                               value={service.id.toString()}
-                              className={`min-h-[60px] py-2 px-3 ${hasAnyDiscount ? 'bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 my-1 rounded-lg' : ''}`}
+                              className={`min-h-[40px] md:min-h-[60px] py-1 md:py-2 px-2 md:px-3 ${hasAnyDiscount ? 'bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 my-1 rounded-lg' : ''}`}
                             >
-                              <div className="flex justify-between items-start w-full gap-2">
-                                <div className="flex items-start gap-2 flex-1 min-w-0">
+                              <div className="flex justify-between items-start w-full gap-1 md:gap-2 min-w-0">
+                                <div className="flex items-start gap-1 md:gap-2 flex-1 min-w-0">
                                   {platform && (
-                                    <div className={`w-4 h-4 rounded flex items-center justify-center flex-shrink-0 mt-0.5 ${platform.color}`}>
-                                      <i className={`${platform.icon} text-white text-xs`}></i>
+                                    <div className={`w-3 h-3 md:w-4 md:h-4 rounded flex items-center justify-center flex-shrink-0 mt-0.5 ${platform.color}`}>
+                                      <i className={`${platform.icon} text-white text-[8px] md:text-xs`}></i>
                                     </div>
                                   )}
-                                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                                    <span className={`truncate ${hasAnyDiscount ? 'font-medium text-purple-800' : 'text-gray-800'}`}>
+                                  <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-2 min-w-0 flex-1">
+                                    <span className={`text-xs md:text-sm truncate ${hasAnyDiscount ? 'font-medium text-purple-800' : 'text-gray-800'}`}>
                                       {service.name}
                                     </span>
                                     {hasAnyDiscount && (
                                       <div className="flex flex-wrap gap-1">
                                         {hasSpecialOffer && (
-                                          <span className="bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs px-1.5 py-0.5 rounded-full flex-shrink-0">
+                                          <span className="bg-gradient-to-r from-orange-500 to-red-500 text-white text-[8px] md:text-xs px-1 md:px-1.5 py-0.5 rounded-full flex-shrink-0">
                                             🎉 SPECIAL
                                           </span>
                                         )}
                                         {hasBulkDiscount && (
-                                          <span className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xs px-1.5 py-0.5 rounded-full flex-shrink-0">
-                                            💰 Bulk Discount
+                                          <span className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-[8px] md:text-xs px-1 md:px-1.5 py-0.5 rounded-full flex-shrink-0">
+                                            💰 Bulk
                                           </span>
                                         )}
                                       </div>
@@ -434,8 +434,8 @@ export default function EnhancedOrderForm() {
                                   </div>
                                 </div>
                                 <div className="text-right flex-shrink-0">
-                                  <div className={`text-sm whitespace-nowrap ${hasAnyDiscount ? 'font-medium text-purple-600' : 'text-gray-500'}`}>
-                                    {formatCurrency(parseFloat(service?.pricePerThousand || "0"))} per thousand
+                                  <div className={`text-[10px] md:text-sm whitespace-nowrap ${hasAnyDiscount ? 'font-medium text-purple-600' : 'text-gray-500'}`}>
+                                    {formatCurrency(parseFloat(service?.pricePerThousand || "0"))}/1k
                                   </div>
                                 </div>
                               </div>

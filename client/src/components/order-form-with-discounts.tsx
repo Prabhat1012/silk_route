@@ -179,22 +179,22 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
   };
 
   return (
-    <Card className="w-full max-w-2xl mx-auto">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ShoppingCart className="w-5 h-5" />
+    <Card className="w-full max-w-2xl mx-auto rounded-xl md:rounded-2xl shadow-2xl border-0">
+      <CardHeader className="p-3 md:p-6">
+        <CardTitle className="flex items-center gap-2 text-base md:text-xl">
+          <ShoppingCart className="w-4 h-4 md:w-5 md:h-5" />
           Place Order
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-3 md:p-6">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-6">
             <FormField
               control={form.control}
               name="serviceId"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Service</FormLabel>
+                <FormItem className="space-y-1 md:space-y-2">
+                  <FormLabel className="text-xs md:text-sm font-medium text-gray-600">Service</FormLabel>
                   <Select
                     onValueChange={(value) => {
                       field.onChange(parseInt(value));
@@ -204,19 +204,24 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
                     value={field.value?.toString() || ""}
                   >
                     <FormControl>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-9 md:h-auto text-xs md:text-sm rounded-lg md:rounded-xl px-2 md:px-3 py-2 md:py-3">
                         <SelectValue placeholder="Select a service" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent>
+                    <SelectContent className="max-h-[200px] md:max-h-[300px]">
                       {services.map((service: Service) => (
-                        <SelectItem key={service.id} value={service.id.toString()}>
-                          {service.name} - ₹{service.pricePerThousand}/1K
+                        <SelectItem key={service.id} value={service.id.toString()} className="py-1 md:py-2">
+                          <div className="flex justify-between items-center w-full min-w-0">
+                            <span className="text-xs md:text-sm truncate">{service.name}</span>
+                            <span className="text-[10px] md:text-xs text-gray-500 ml-1 flex-shrink-0">
+                              ₹{service.pricePerThousand}/1K
+                            </span>
+                          </div>
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  <FormMessage />
+                  <FormMessage className="text-xs" />
                 </FormItem>
               )}
             />
@@ -225,15 +230,16 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
               control={form.control}
               name="url"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Target URL</FormLabel>
+                <FormItem className="space-y-1 md:space-y-2">
+                  <FormLabel className="text-xs md:text-sm font-medium text-gray-600">Target URL</FormLabel>
                   <FormControl>
                     <Input
                       placeholder="https://example.com/your-content"
                       {...field}
+                      className="h-9 md:h-auto text-xs md:text-sm rounded-lg md:rounded-xl px-2 md:px-3 py-2 md:py-3"
                     />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage className="text-xs" />
                 </FormItem>
               )}
             />
@@ -242,11 +248,11 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
               control={form.control}
               name="quantity"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
+                <FormItem className="space-y-1 md:space-y-2">
+                  <FormLabel className="text-xs md:text-sm font-medium text-gray-600">
                     Quantity
                     {selectedServiceData && (
-                      <span className="text-sm text-gray-500 ml-2">
+                      <span className="text-[10px] md:text-sm text-gray-500 ml-1 md:ml-2">
                         (Min: {selectedServiceData.minQuantity.toLocaleString()}, 
                         Max: {selectedServiceData.maxQuantity.toLocaleString()})
                       </span>
@@ -262,15 +268,16 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
                         const value = e.target.value;
                         field.onChange(value === "" ? undefined : parseInt(value) || undefined);
                       }}
+                      className="h-9 md:h-auto text-xs md:text-sm rounded-lg md:rounded-xl px-2 md:px-3 py-2 md:py-3"
                     />
                   </FormControl>
                   {selectedServiceData && field.value && field.value < selectedServiceData.minQuantity && (
-                    <div className="flex items-center gap-2 text-sm text-amber-600 bg-amber-50 p-2 rounded-md border border-amber-200">
-                      <AlertCircle className="w-4 h-4" />
+                    <div className="flex items-center gap-1 md:gap-2 text-xs md:text-sm text-amber-600 bg-amber-50 p-1 md:p-2 rounded border border-amber-200">
+                      <AlertCircle className="w-3 h-3 md:w-4 md:h-4" />
                       <span>Minimum quantity required: {selectedServiceData.minQuantity.toLocaleString()}</span>
                     </div>
                   )}
-                  <FormMessage />
+                  <FormMessage className="text-xs" />
                 </FormItem>
               )}
             />
