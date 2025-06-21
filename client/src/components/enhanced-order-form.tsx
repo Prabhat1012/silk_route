@@ -349,22 +349,22 @@ export default function EnhancedOrderForm() {
                           <SelectItem 
                             key={category.id} 
                             value={category.id.toString()}
-                            className={hasDiscounts ? 'bg-gradient-to-r from-orange-50 to-red-50 border border-orange-200 my-1 rounded-lg' : ''}
+                            className={`py-1 md:py-2 ${hasDiscounts ? 'bg-gradient-to-r from-orange-50 to-red-50 border border-orange-200 my-1 rounded-lg' : ''}`}
                           >
-                            <div className="flex items-center justify-between w-full">
-                              <div className="flex items-center gap-2">
+                            <div className="flex items-center justify-between w-full min-w-0">
+                              <div className="flex items-center gap-1 md:gap-2 min-w-0 flex-1">
                                 {platform && (
-                                  <div className={`w-4 h-4 rounded flex items-center justify-center ${platform.color}`}>
-                                    <i className={`${platform.icon} text-white text-xs`}></i>
+                                  <div className={`w-3 h-3 md:w-4 md:h-4 rounded flex items-center justify-center flex-shrink-0 ${platform.color}`}>
+                                    <i className={`${platform.icon} text-white text-[8px] md:text-xs`}></i>
                                   </div>
                                 )}
-                                <span className={hasDiscounts ? 'font-medium text-orange-800' : 'text-gray-800'}>
+                                <span className={`text-xs md:text-sm truncate ${hasDiscounts ? 'font-medium text-orange-800' : 'text-gray-800'}`}>
                                   {category.name}
                                 </span>
                               </div>
                               {hasDiscounts && (
-                                <div className="flex items-center gap-1 ml-2">
-                                  <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full animate-pulse">
+                                <div className="flex items-center gap-1 ml-1 flex-shrink-0">
+                                  <span className="bg-red-500 text-white text-[10px] md:text-xs px-1 md:px-2 py-1 rounded-full animate-pulse">
                                     🔥 OFFERS
                                   </span>
                                 </div>
