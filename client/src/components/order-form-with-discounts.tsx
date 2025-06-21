@@ -208,11 +208,11 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
                         <SelectValue placeholder="Select a service" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent className="max-h-[200px] md:max-h-[300px]">
+                    <SelectContent className="max-h-[200px] md:max-h-[300px] min-w-[280px] md:min-w-[400px]">
                       {services.map((service: Service) => (
                         <SelectItem key={service.id} value={service.id.toString()} className="py-1 md:py-2">
                           <div className="flex justify-between items-center w-full min-w-0">
-                            <span className="text-xs md:text-sm truncate">{service.name}</span>
+                            <span className="text-xs md:text-sm truncate" title={service.name}>{service.name}</span>
                             <span className="text-[10px] md:text-xs text-gray-500 ml-1 flex-shrink-0">
                               ₹{service.pricePerThousand}/1K
                             </span>
@@ -282,18 +282,18 @@ export function OrderFormWithDiscounts({ selectedService, onOrderSuccess }: Orde
               )}
             />
 
-            {/* Discount Information */}
+            {/* Discount Information - Mobile Optimized */}
             {applicableDiscounts.length > 0 && (
-              <div className="space-y-3">
-                <h4 className="font-medium flex items-center gap-2">
-                  <Gift className="w-4 h-4" />
+              <div className="space-y-2 md:space-y-3">
+                <h4 className="text-sm md:text-base font-medium flex items-center gap-1 md:gap-2">
+                  <Gift className="w-3 h-3 md:w-4 md:h-4" />
                   Available Offers
                 </h4>
-                <div className="space-y-2">
+                <div className="space-y-1 md:space-y-2">
                   {applicableDiscounts.map((discount: ServiceDiscount, index: number) => (
                     <div
                       key={discount.id}
-                      className={`p-3 border rounded-lg ${
+                      className={`p-2 md:p-3 border rounded-lg ${
                         index === 0 ? "border-green-500 bg-green-50" : "border-gray-200"
                       }`}
                     >

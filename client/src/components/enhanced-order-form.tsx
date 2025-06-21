@@ -279,15 +279,15 @@ export default function EnhancedOrderForm() {
                     <Sparkles className="w-4 h-4 md:w-6 md:h-6 text-purple-600" />
                     <h3 className="text-base md:text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Special Offer</h3>
                     {hasSpecialOffers && (
-                      <Badge className="bg-gradient-to-r from-orange-500 to-red-500 text-white">
-                        <Gift className="w-3 h-3 mr-1" />
-                        Special Offer
+                      <Badge className="bg-gradient-to-r from-orange-500 to-red-500 text-white text-[8px] md:text-xs px-1 md:px-2 py-0.5 md:py-1">
+                        <Gift className="w-2 h-2 md:w-3 md:h-3 mr-0.5 md:mr-1" />
+                        Special
                       </Badge>
                     )}
                     {hasBulkDiscounts && (
-                      <Badge className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
-                        <Percent className="w-3 h-3 mr-1" />
-                        Bulk Discount
+                      <Badge className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-[8px] md:text-xs px-1 md:px-2 py-0.5 md:py-1">
+                        <Percent className="w-2 h-2 md:w-3 md:h-3 mr-0.5 md:mr-1" />
+                        Bulk
                       </Badge>
                     )}
                   </div>
@@ -299,11 +299,11 @@ export default function EnhancedOrderForm() {
                 )}
               </div>
               
-              {/* Limited Time Badge for Special Offers with Countdown */}
+              {/* Limited Time Badge for Special Offers with Countdown - Mobile Optimized */}
               {hasSpecialOffers && (
-                <div className="flex items-center gap-3">
-                  <div className="bg-red-500 text-white px-4 py-2 rounded-full text-sm font-bold animate-pulse shadow-lg">
-                    ⏰ LIMITED TIME OFFER
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-3">
+                  <div className="bg-red-500 text-white px-2 py-1 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-bold animate-pulse shadow-lg">
+                    ⏰ LIMITED TIME
                   </div>
                   {/* Show countdown timer */}
                   {serviceDiscounts
@@ -314,8 +314,8 @@ export default function EnhancedOrderForm() {
                       const hoursLeft = timeLeft ? Math.floor(timeLeft / (1000 * 60 * 60)) : null;
                       
                       return hoursLeft !== null ? (
-                        <div key={index} className="bg-orange-500 text-white px-3 py-2 rounded-lg text-sm font-bold shadow-lg border-2 border-orange-300">
-                          ⏰ Ends in: {hoursLeft}h remaining
+                        <div key={index} className="bg-orange-500 text-white px-2 py-1 md:px-3 md:py-2 rounded-lg text-xs md:text-sm font-bold shadow-lg border border-orange-300">
+                          ⏰ {hoursLeft}h left
                         </div>
                       ) : null;
                     })}
@@ -389,7 +389,7 @@ export default function EnhancedOrderForm() {
                       }`}>
                         <SelectValue placeholder="Select a service" />
                       </SelectTrigger>
-                      <SelectContent className="max-h-[200px] md:max-h-[300px] overflow-y-auto w-full">
+                      <SelectContent className="max-h-[200px] md:max-h-[300px] overflow-y-auto w-full min-w-[280px] md:min-w-[400px]">
                         {services.map((service: any) => {
                           const category = categories.find((c: any) => c.id === service.categoryId);
                           const platform = platforms.find((p: any) => p.id === category?.platformId);
@@ -611,23 +611,23 @@ export default function EnhancedOrderForm() {
                               </div>
                             </div>
                             
-                            {/* Special Offer Badge */}
+                            {/* Special Offer Badge - Mobile Optimized */}
                             {hasSpecialOffers && (
-                              <div className="bg-gradient-to-r from-orange-100 to-red-100 rounded-xl p-3 md:p-4 border border-orange-200 relative overflow-hidden">
+                              <div className="bg-gradient-to-r from-orange-100 to-red-100 rounded-lg md:rounded-xl p-2 md:p-4 border border-orange-200 relative overflow-hidden">
                                 {/* Animated Background */}
                                 <div className="absolute inset-0 bg-gradient-to-r from-orange-200/20 to-red-200/20 animate-pulse"></div>
                                 <div className="relative z-10">
-                                  <div className="flex items-center gap-2 mb-2">
-                                    <Gift className="w-5 h-5 text-orange-600 animate-bounce" />
-                                    <span className="text-orange-800 font-bold text-lg animate-pulse">
+                                  <div className="flex items-center gap-1 md:gap-2 mb-1 md:mb-2">
+                                    <Gift className="w-3 h-3 md:w-5 md:h-5 text-orange-600 animate-bounce" />
+                                    <span className="text-orange-800 font-bold text-xs md:text-lg animate-pulse">
                                       🎉 SPECIAL OFFER 🎉
                                     </span>
                                   </div>
                                   
-                                  <div className="space-y-2">
-                                    <div className="flex items-center gap-2 text-sm font-medium text-green-700">
-                                      <span className="w-2 h-2 bg-green-500 rounded-full animate-ping"></span>
-                                      NO MINIMUM QUANTITY REQUIRED
+                                  <div className="space-y-1 md:space-y-2">
+                                    <div className="flex items-center gap-1 md:gap-2 text-xs md:text-sm font-medium text-green-700">
+                                      <span className="w-1.5 h-1.5 md:w-2 md:h-2 bg-green-500 rounded-full animate-ping"></span>
+                                      NO MINIMUM QUANTITY
                                     </div>
                                     
                                     {serviceDiscounts
@@ -638,10 +638,10 @@ export default function EnhancedOrderForm() {
                                         const hoursLeft = timeLeft ? Math.floor(timeLeft / (1000 * 60 * 60)) : null;
                                         
                                         return (
-                                          <div key={index} className="space-y-1">
-                                            <div className="text-lg font-bold text-orange-800">
+                                          <div key={index} className="space-y-0.5 md:space-y-1">
+                                            <div className="text-sm md:text-lg font-bold text-orange-800">
                                               <span className="animate-pulse">{offer.title}</span>: 
-                                              <span className="text-red-600 ml-1 text-xl animate-bounce">
+                                              <span className="text-red-600 ml-1 text-sm md:text-xl animate-bounce">
                                                 {offer.discountPercentage}% OFF
                                               </span>
                                             </div>
@@ -653,51 +653,51 @@ export default function EnhancedOrderForm() {
                               </div>
                             )}
                             
-                            {/* Price Breakdown with Animation */}
+                            {/* Price Breakdown with Animation - Mobile Optimized */}
                             {totalCharge > 0 && (
-                              <div className={`rounded-xl p-4 border shadow-lg transition-all duration-1000 relative ${
+                              <div className={`rounded-lg md:rounded-xl p-2 md:p-4 border shadow-lg transition-all duration-1000 relative ${
                                 bestDiscount 
                                   ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200 shadow-green-200/30' 
                                   : 'bg-gradient-to-r from-blue-50 to-cyan-50 border-blue-200'
                               }`}>
                                 {/* Flowing border animation for discounts */}
                                 {bestDiscount && (
-                                  <div className="absolute inset-0 rounded-xl border-2 border-green-300 animate-pulse opacity-50"></div>
+                                  <div className="absolute inset-0 rounded-lg md:rounded-xl border-2 border-green-300 animate-pulse opacity-50"></div>
                                 )}
                                 
                                 {/* Star bounce animation */}
                                 {bestDiscount && (
-                                  <div className="absolute -top-1 -right-1 text-yellow-400 animate-bounce text-xl">
+                                  <div className="absolute -top-1 -right-1 text-yellow-400 animate-bounce text-sm md:text-xl">
                                     ✨
                                   </div>
                                 )}
                                 
                                 <div className="flex justify-between items-center">
-                                  <div className="space-y-1">
-                                    <div className="text-sm text-gray-600">Total Charges</div>
-                                    <div className={`text-2xl font-bold transition-colors duration-1000 ${
+                                  <div className="space-y-0.5 md:space-y-1">
+                                    <div className="text-xs md:text-sm text-gray-600">Total Charges</div>
+                                    <div className={`text-lg md:text-2xl font-bold transition-colors duration-1000 ${
                                       bestDiscount ? 'text-green-600' : 'text-blue-600'
                                     }`}>
                                       {formatCurrency(totalCharge)}
                                     </div>
                                     {bestDiscount && (
-                                      <div className="text-lg font-bold text-green-700 transition-colors duration-1000">
+                                      <div className="text-sm md:text-lg font-bold text-green-700 transition-colors duration-1000">
                                         💰 Saved: {formatCurrency(calculateOrderTotal(form.watch('quantity'), serviceWithDefaults.pricePerThousand) - totalCharge)}
                                       </div>
                                     )}
                                   </div>
-                                  <div className="text-right space-y-1">
-                                    <div className="text-xs text-gray-500">
+                                  <div className="text-right space-y-0.5 md:space-y-1">
+                                    <div className="text-[10px] md:text-xs text-gray-500">
                                       {(form.watch('quantity') || 0).toLocaleString()} × {formatCurrency(parseFloat(serviceWithDefaults?.pricePerThousand || "0"))} per 1000
                                     </div>
                                     {bestDiscount && (
-                                      <div className="text-sm font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full transition-colors duration-1000">
-                                        🎉 {bestDiscount.discountPercentage}% OFF Applied!
+                                      <div className="text-xs md:text-sm font-bold text-green-600 bg-green-50 px-1 md:px-2 py-0.5 md:py-1 rounded-full transition-colors duration-1000">
+                                        🎉 {bestDiscount.discountPercentage}% OFF!
                                       </div>
                                     )}
                                     {user && (
-                                      <div className="text-sm font-medium text-purple-600">
-                                        Your Balance: {formatCurrency(parseFloat(user.balance || "0"))}
+                                      <div className="text-xs md:text-sm font-medium text-purple-600">
+                                        Balance: {formatCurrency(parseFloat(user.balance || "0"))}
                                       </div>
                                     )}
                                   </div>
