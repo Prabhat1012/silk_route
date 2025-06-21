@@ -601,22 +601,32 @@ export default function EnhancedOrderForm() {
                             {/* Enhanced UI for Bulk Discount Services */}
                             {hasBulkDiscounts ? (
                               <div className="space-y-4">
-                                <div className="relative">
-                                  <Input
-                                    type="number"
-                                    placeholder={`Min: ${serviceWithDefaults.minQuantity.toLocaleString()}`}
-                                    className="bg-white/80 border-purple-300 rounded-xl px-4 py-3 pr-20 shadow-lg hover:shadow-purple-500/30 transition-all duration-300"
-                                    value={field.value || ''}
-                                    onChange={(e) => {
-                                      const value = e.target.value === '' ? 0 : parseInt(e.target.value) || 0;
-                                      field.onChange(value);
-                                    }}
+                                {/* Slider for Bulk Discount Services */}
+                                <div className="space-y-3">
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm text-purple-600 font-medium">
+                                      Quantity: {(field.value || serviceWithDefaults.minQuantity).toLocaleString()}
+                                    </span>
+                                    {totalCharge > 0 && (
+                                      <span className="text-lg font-bold text-purple-600">
+                                        {formatCurrency(totalCharge)}
+                                      </span>
+                                    )}
+                                  </div>
+                                  
+                                  <Slider
+                                    value={[field.value || serviceWithDefaults.minQuantity]}
+                                    onValueChange={(value) => field.onChange(value[0])}
+                                    min={serviceWithDefaults.minQuantity}
+                                    max={serviceWithDefaults.maxQuantity}
+                                    step={Math.max(1, Math.floor(serviceWithDefaults.minQuantity / 10))}
+                                    className="w-full"
                                   />
-                                  {totalCharge > 0 && (
-                                    <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-purple-600">
-                                      {formatCurrency(totalCharge)}
-                                    </div>
-                                  )}
+                                  
+                                  <div className="flex justify-between text-xs text-gray-500">
+                                    <span>Min: {serviceWithDefaults.minQuantity.toLocaleString()}</span>
+                                    <span>Max: {serviceWithDefaults.maxQuantity.toLocaleString()}</span>
+                                  </div>
                                 </div>
                                 
                                 {/* Bulk Discount Tiers */}
@@ -631,10 +641,10 @@ export default function EnhancedOrderForm() {
                                       .map((discount: any, index: number) => (
                                         <div 
                                           key={index}
-                                          className={`text-xs p-2 rounded-lg border ${
+                                          className={`text-xs p-2 rounded-lg border transition-all duration-300 ${
                                             form.watch('quantity') >= (discount.minQuantity || 0) && 
                                             (!discount.maxQuantity || form.watch('quantity') <= discount.maxQuantity)
-                                              ? 'bg-green-100 border-green-300 text-green-800'
+                                              ? 'bg-green-100 border-green-300 text-green-800 shadow-lg animate-pulse'
                                               : 'bg-white border-gray-200 text-gray-600'
                                           }`}
                                         >
@@ -648,24 +658,33 @@ export default function EnhancedOrderForm() {
                                 </div>
                               </div>
                             ) : (
-                              /* Standard Input for Normal Services */
-                              (<div className="relative">
-                                <Input
-                                  type="number"
-                                  placeholder={`Min: ${serviceWithDefaults.minQuantity.toLocaleString()}`}
-                                  className="bg-white border-purple-200 rounded-xl px-4 py-3 pr-20 shadow-lg hover:shadow-purple-500/30 transition-all duration-300"
-                                  value={field.value || ''}
-                                  onChange={(e) => {
-                                    const value = e.target.value === '' ? 0 : parseInt(e.target.value) || 0;
-                                    field.onChange(value);
-                                  }}
+                              /* Slider for Normal Services */
+                              <div className="space-y-3">
+                                <div className="flex justify-between items-center">
+                                  <span className="text-sm text-blue-600 font-medium">
+                                    Quantity: {(field.value || serviceWithDefaults.minQuantity).toLocaleString()}
+                                  </span>
+                                  {totalCharge > 0 && (
+                                    <span className="text-lg font-bold text-blue-600">
+                                      {formatCurrency(totalCharge)}
+                                    </span>
+                                  )}
+                                </div>
+                                
+                                <Slider
+                                  value={[field.value || serviceWithDefaults.minQuantity]}
+                                  onValueChange={(value) => field.onChange(value[0])}
+                                  min={serviceWithDefaults.minQuantity}
+                                  max={serviceWithDefaults.maxQuantity}
+                                  step={Math.max(1, Math.floor(serviceWithDefaults.minQuantity / 10))}
+                                  className="w-full"
                                 />
-                                {totalCharge > 0 && (
-                                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-blue-600">
-                                    {formatCurrency(totalCharge)}
-                                  </div>
-                                )}
-                              </div>)
+                                
+                                <div className="flex justify-between text-xs text-gray-500">
+                                  <span>Min: {serviceWithDefaults.minQuantity.toLocaleString()}</span>
+                                  <span>Max: {serviceWithDefaults.maxQuantity.toLocaleString()}</span>
+                                </div>
+                              </div>
                             )}
                           </div>
                         </FormControl>
