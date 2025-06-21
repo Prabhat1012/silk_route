@@ -508,44 +508,77 @@ export default function Wallet() {
                     <p className="text-sm mt-2 text-purple-700">Your transaction history will appear here once you have activity.</p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Type</TableHead>
-                          <TableHead>Amount</TableHead>
-                          <TableHead>Description</TableHead>
-                          <TableHead>Date</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {userTransactions.map((transaction: Transaction) => (
-                          <TableRow key={transaction.id}>
-                            <TableCell className="flex items-center gap-2">
+                  <div className="space-y-2 md:space-y-0">
+                    {/* Mobile View */}
+                    <div className="block md:hidden space-y-3">
+                      {userTransactions.map((transaction: Transaction) => (
+                        <div key={transaction.id} className="bg-white rounded-xl p-3 border border-gray-200 shadow-sm">
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2">
                               {getTransactionIcon(transaction.type)}
-                              <span className="capitalize">{transaction.type}</span>
-                            </TableCell>
-                            <TableCell className={
-                              transaction.type === 'add' ? 'text-green-600 font-medium' : 
-                              (transaction.type === 'subtract' || transaction.type === 'deduct') ? 'text-red-600 font-medium' : 'font-medium'
-                            }>
+                              <span className="text-xs font-medium capitalize text-gray-700">{transaction.type}</span>
+                            </div>
+                            <span className={`text-sm font-bold ${
+                              transaction.type === 'add' ? 'text-green-600' : 
+                              (transaction.type === 'subtract' || transaction.type === 'deduct') ? 'text-red-600' : 'text-gray-700'
+                            }`}>
                               {(transaction.type === 'subtract' || transaction.type === 'deduct') ? '-' : '+'}
                               {formatCurrency(Math.abs(parseFloat(transaction.amount)))}
-                            </TableCell>
-                            <TableCell className="text-gray-700">{transaction.description}</TableCell>
-                            <TableCell className="text-gray-500 text-sm">
-                              {new Date(transaction.createdAt).toLocaleString('en-IN', {
-                                year: 'numeric',
-                                month: 'short',
-                                day: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })}
-                            </TableCell>
+                            </span>
+                          </div>
+                          <p className="text-xs text-gray-600 mb-1 line-clamp-2">{transaction.description}</p>
+                          <p className="text-[10px] text-gray-400">
+                            {new Date(transaction.createdAt).toLocaleString('en-IN', {
+                              month: 'short',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Desktop View */}
+                    <div className="hidden md:block overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Type</TableHead>
+                            <TableHead>Amount</TableHead>
+                            <TableHead>Description</TableHead>
+                            <TableHead>Date</TableHead>
                           </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
+                        </TableHeader>
+                        <TableBody>
+                          {userTransactions.map((transaction: Transaction) => (
+                            <TableRow key={transaction.id}>
+                              <TableCell className="flex items-center gap-2">
+                                {getTransactionIcon(transaction.type)}
+                                <span className="capitalize">{transaction.type}</span>
+                              </TableCell>
+                              <TableCell className={
+                                transaction.type === 'add' ? 'text-green-600 font-medium' : 
+                                (transaction.type === 'subtract' || transaction.type === 'deduct') ? 'text-red-600 font-medium' : 'font-medium'
+                              }>
+                                {(transaction.type === 'subtract' || transaction.type === 'deduct') ? '-' : '+'}
+                                {formatCurrency(Math.abs(parseFloat(transaction.amount)))}
+                              </TableCell>
+                              <TableCell className="text-gray-700">{transaction.description}</TableCell>
+                              <TableCell className="text-gray-500 text-sm">
+                                {new Date(transaction.createdAt).toLocaleString('en-IN', {
+                                  year: 'numeric',
+                                  month: 'short',
+                                  day: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
                   </div>
                 )}
               </CardContent>
