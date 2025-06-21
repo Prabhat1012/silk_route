@@ -270,14 +270,14 @@ export default function EnhancedOrderForm() {
             </div>
           )}
           
-          <CardContent className="relative z-10 p-8">
+          <CardContent className="relative z-10 p-4 md:p-8">
             {/* Header with conditional styling */}
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 md:mb-8 gap-2">
               <div className="flex items-center gap-3">
                 {isEnhancedService ? (
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-6 h-6 text-purple-600" />
-                    <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Special Offer</h3>
+                    <h3 className="text-lg md:text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Special Offer</h3>
                     {hasSpecialOffers && (
                       <Badge className="bg-gradient-to-r from-orange-500 to-red-500 text-white">
                         <Gift className="w-3 h-3 mr-1" />
@@ -294,7 +294,7 @@ export default function EnhancedOrderForm() {
                 ) : (
                   <>
                     <ShoppingCart className="w-6 h-6 text-gray-600" />
-                    <h3 className="text-2xl font-bold text-gray-800">Enter New Order Details</h3>
+                    <h3 className="text-lg md:text-2xl font-bold text-gray-800">Enter New Order Details</h3>
                   </>
                 )}
               </div>
@@ -324,12 +324,12 @@ export default function EnhancedOrderForm() {
             </div>
             
             <Form {...form}>
-              <form key={formKey} onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form key={formKey} onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 md:space-y-6">
                 {/* Category Selection */}
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-gray-600">Category</label>
                   <Select value={selectedCategoryId ? selectedCategoryId.toString() : ""} onValueChange={handleCategoryChange}>
-                    <SelectTrigger className={`w-full rounded-xl px-4 py-3 shadow-lg transition-all duration-300 ${
+                    <SelectTrigger className={`w-full rounded-xl px-3 md:px-4 py-2 md:py-3 shadow-lg transition-all duration-300 ${
                       isEnhancedService 
                         ? 'bg-white/80 border-purple-300 hover:shadow-purple-500/30' 
                         : 'bg-white border-purple-200 hover:shadow-purple-500/30'
@@ -382,7 +382,7 @@ export default function EnhancedOrderForm() {
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-600">Service</label>
                     <Select value={selectedServiceId ? selectedServiceId.toString() : ""} onValueChange={handleServiceChange}>
-                      <SelectTrigger className={`w-full rounded-xl px-4 py-3 shadow-lg transition-all duration-300 ${
+                      <SelectTrigger className={`w-full rounded-xl px-3 md:px-4 py-2 md:py-3 shadow-lg transition-all duration-300 ${
                         isEnhancedService 
                           ? 'bg-white/80 border-purple-300 hover:shadow-purple-500/30' 
                           : 'bg-white border-purple-200 hover:shadow-purple-500/30'
@@ -455,9 +455,9 @@ export default function EnhancedOrderForm() {
                       : 'bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 hover:shadow-purple-200/60'
                   }`}>
                     <div className="absolute inset-0 bg-white/20 backdrop-blur-sm"></div>
-                    <CardContent className="relative p-6 z-10">
+                    <CardContent className="relative p-3 md:p-6 z-10">
                       <div className="flex items-center justify-between mb-4">
-                        <h4 className={`text-xl font-bold transition-all duration-300 ${
+                        <h4 className={`text-lg md:text-xl font-bold transition-all duration-300 ${
                           isEnhancedService 
                             ? 'bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 bg-clip-text text-transparent'
                             : 'bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent'
@@ -472,7 +472,7 @@ export default function EnhancedOrderForm() {
                         )}
                       </div>
                       
-                      <div className="bg-white/80 backdrop-blur-lg rounded-2xl p-6 border border-white/30 shadow-inner">
+                      <div className="bg-white/80 backdrop-blur-lg rounded-2xl p-3 md:p-6 border border-white/30 shadow-inner">
                         <p className="text-gray-700 leading-relaxed">{serviceWithDefaults.description}</p>
                       </div>
                     </CardContent>
@@ -559,28 +559,28 @@ export default function EnhancedOrderForm() {
                               
                               {/* Bulk Discount Tiers - Show for services with bulk discounts */}
                               {hasBulkDiscounts && (
-                                <div className="bg-gradient-to-r from-purple-100 to-blue-100 rounded-xl p-4 border border-purple-200 shadow-lg">
-                                  <div className="flex items-center gap-2 mb-3">
-                                    <TrendingUp className="w-4 h-4 text-purple-600" />
-                                    <span className="font-semibold text-purple-800">Bulk Discount Offers</span>
+                                <div className="bg-gradient-to-r from-purple-100 to-blue-100 rounded-xl p-3 md:p-4 border border-purple-200 shadow-lg">
+                                  <div className="flex items-center gap-2 mb-2 md:mb-3">
+                                    <TrendingUp className="w-3 h-3 md:w-4 md:h-4 text-purple-600" />
+                                    <span className="font-semibold text-purple-800 text-sm md:text-base">Bulk Discount Offers</span>
                                   </div>
-                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                                     {serviceDiscounts
                                       .filter((d: any) => d.discountType === 'quantity')
                                       .map((discount: any, index: number) => (
                                         <div 
                                           key={index}
-                                          className={`text-xs p-2 rounded-lg border transition-colors duration-1000 ${
+                                          className={`text-xs p-1.5 md:p-2 rounded-lg border transition-colors duration-1000 ${
                                             form.watch('quantity') >= (discount.minQuantity || 0) && 
                                             (!discount.maxQuantity || form.watch('quantity') <= discount.maxQuantity)
                                               ? 'bg-green-100 border-green-300 text-green-800 shadow-lg'
                                               : 'bg-white border-gray-200 text-gray-600'
                                           }`}
                                         >
-                                          <div className="font-medium">
+                                          <div className="font-medium text-xs">
                                             {discount.minQuantity?.toLocaleString()}{discount.maxQuantity ? `-${discount.maxQuantity.toLocaleString()}` : '+'}
                                           </div>
-                                          <div>{discount.discountPercentage}% OFF</div>
+                                          <div className="text-xs">{discount.discountPercentage}% OFF</div>
                                         </div>
                                       ))}
                                   </div>
@@ -613,7 +613,7 @@ export default function EnhancedOrderForm() {
                             
                             {/* Special Offer Badge */}
                             {hasSpecialOffers && (
-                              <div className="bg-gradient-to-r from-orange-100 to-red-100 rounded-xl p-4 border border-orange-200 relative overflow-hidden">
+                              <div className="bg-gradient-to-r from-orange-100 to-red-100 rounded-xl p-3 md:p-4 border border-orange-200 relative overflow-hidden">
                                 {/* Animated Background */}
                                 <div className="absolute inset-0 bg-gradient-to-r from-orange-200/20 to-red-200/20 animate-pulse"></div>
                                 <div className="relative z-10">
@@ -733,7 +733,7 @@ export default function EnhancedOrderForm() {
                 {/* Submit Button with Conditional Styling */}
                 <Button
                   type="submit"
-                  className={`w-full py-4 text-lg font-semibold text-white shadow-lg disabled:bg-gray-400 disabled:cursor-not-allowed disabled:shadow-none rounded-xl transition-all duration-300 ${
+                  className={`w-full py-3 md:py-4 text-base md:text-lg font-semibold text-white shadow-lg disabled:bg-gray-400 disabled:cursor-not-allowed disabled:shadow-none rounded-xl transition-all duration-300 ${
                     isEnhancedService 
                       ? 'bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 hover:from-purple-700 hover:via-pink-700 hover:to-orange-700 hover:shadow-purple-500/30' 
                       : 'bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 hover:shadow-purple-500/30'
