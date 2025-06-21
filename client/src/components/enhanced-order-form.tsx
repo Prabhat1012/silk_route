@@ -66,6 +66,16 @@ export default function EnhancedOrderForm() {
     enabled: !!selectedCategoryId,
   });
 
+  // Fetch all service discounts to check which services have offers
+  const { data: allServiceDiscounts = [] } = useQuery({
+    queryKey: ['/api/service-discounts'],
+    queryFn: async () => {
+      const response = await fetch('/api/service-discounts');
+      if (!response.ok) return [];
+      return response.json();
+    },
+  });
+
   // Fetch discounts for selected service
   const { data: serviceDiscounts = [] } = useQuery({
     queryKey: ['/api/services', selectedServiceId, 'discounts'],
@@ -304,15 +314,29 @@ export default function EnhancedOrderForm() {
                     <SelectContent>
                       {categories.map((category: any) => {
                         const platform = platforms.find((p: any) => p.id === category.platformId);
+                        // Check if any services in this category have discounts
+                        const categoryServices = services.filter((s: any) => s.categoryId === category.id);
+                        const hasDiscounts = categoryServices.some((service: any) => 
+                          allServiceDiscounts.some((discount: any) => discount.serviceId === service.id)
+                        );
+                        
                         return (
                           <SelectItem key={category.id} value={category.id.toString()}>
-                            <div className="flex items-center gap-2">
+                            <div className={`flex items-center gap-2 p-1 rounded transition-all duration-300 ${
+                              hasDiscounts ? 'bg-gradient-to-r from-orange-50 to-pink-50 border border-orange-200' : ''
+                            }`}>
                               {platform && (
                                 <div className={`w-5 h-5 rounded flex items-center justify-center ${platform.color}`}>
                                   <i className={`${platform.icon} text-white text-xs`}></i>
                                 </div>
                               )}
-                              <span>{category.name}</span>
+                              <span className={hasDiscounts ? 'font-medium text-orange-800' : ''}>{category.name}</span>
+                              {hasDiscounts && (
+                                <div className="flex gap-1">
+                                  <span className="bg-red-500 text-white text-xs px-1 py-0.5 rounded-full animate-pulse">🔥</span>
+                                  <span className="text-xs text-orange-600 font-bold">OFFERS</span>
+                                </div>
+                              )}
                             </div>
                           </SelectItem>
                         );
@@ -337,20 +361,54 @@ export default function EnhancedOrderForm() {
                         {services.map((service: any) => {
                           const category = categories.find((c: any) => c.id === service.categoryId);
                           const platform = platforms.find((p: any) => p.id === category?.platformId);
+                          
+                          // Check if this service has discounts
+                          const serviceDiscounts = allServiceDiscounts.filter((discount: any) => discount.serviceId === service.id);
+                          const hasBulkDiscount = serviceDiscounts.some((d: any) => d.discountType === 'quantity');
+                          const hasSpecialOffer = serviceDiscounts.some((d: any) => d.discountType === 'promotional');
+                          const hasAnyDiscount = serviceDiscounts.length > 0;
+                          
                           return (
                             <SelectItem key={service.id} value={service.id.toString()}>
-                              <div className="flex justify-between items-center w-full">
+                              <div className={`flex justify-between items-center w-full p-2 rounded transition-all duration-300 ${
+                                hasAnyDiscount 
+                                  ? 'bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50 border border-purple-200' 
+                                  : ''
+                              }`}>
                                 <div className="flex items-center gap-2">
                                   {platform && (
                                     <div className={`w-5 h-5 rounded flex items-center justify-center ${platform.color}`}>
                                       <i className={`${platform.icon} text-white text-xs`}></i>
                                     </div>
                                   )}
-                                  <span>{service.name}</span>
+                                  <div className="flex flex-col">
+                                    <span className={hasAnyDiscount ? 'font-medium text-purple-800' : ''}>{service.name}</span>
+                                    {hasAnyDiscount && (
+                                      <div className="flex gap-1 mt-1">
+                                        {hasSpecialOffer && (
+                                          <span className="bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs px-2 py-0.5 rounded-full animate-pulse">
+                                            🎉 SPECIAL
+                                          </span>
+                                        )}
+                                        {hasBulkDiscount && (
+                                          <span className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xs px-2 py-0.5 rounded-full">
+                                            💯 BULK
+                                          </span>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
                                 </div>
-                                <span className="text-sm text-gray-500 ml-2">
-                                  {formatCurrency(parseFloat(service?.pricePerThousand || "0"))} for 1000
-                                </span>
+                                <div className="text-right">
+                                  <div className={`text-sm ml-2 ${hasAnyDiscount ? 'font-medium text-purple-600' : 'text-gray-500'}`}>
+                                    {formatCurrency(parseFloat(service?.pricePerThousand || "0"))} for 1000
+                                  </div>
+                                  {hasAnyDiscount && (
+                                    <div className="text-xs text-green-600 font-bold animate-bounce">
+                                      💰 Discounts Available!
+                                    </div>
+                                  )}
+                                </div>
                               </div>
                             </SelectItem>
                           );
