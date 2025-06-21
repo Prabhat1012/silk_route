@@ -143,6 +143,7 @@ This is a full-stack social media services marketplace application built with mo
 - June 20, 2025: Enhanced order form user experience - changed default quantity from 100 to 0, added cloud message warning when quantity is below minimum requirement, improved quantity input validation
 - June 21, 2025: Optimized all order forms for mobile devices - reduced font sizes (text-xs/md:text-sm), compacted form elements, made service selection drawer mobile-friendly, optimized simple/bulk/special discount forms for better mobile experience
 - June 21, 2025: Created comprehensive test data including Instagram and YouTube categories with 8 services, 6 bulk quantity discounts, and 4 promotional time-based discounts for testing mobile-optimized forms
+- June 21, 2025: Fixed mobile UI positioning issues - moved LIMITED TIME badges to top right corner, restructured service selection to prevent special badge overflow by placing badges on separate line below service name, improved space utilization and visual hierarchy
 
 ## Documentation Structure
 

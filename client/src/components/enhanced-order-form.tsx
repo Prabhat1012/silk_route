@@ -272,8 +272,31 @@ export default function EnhancedOrderForm() {
           
           <CardContent className="relative z-10 p-3 md:p-8">
             {/* Header with conditional styling */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 md:mb-8 gap-2">
-              <div className="flex items-center gap-2 md:gap-3">
+            <div className="relative mb-3 md:mb-8">
+              {/* Limited Time Badge - Top Right Position */}
+              {hasSpecialOffers && (
+                <div className="absolute top-0 right-0 flex flex-col items-end gap-1">
+                  <div className="bg-red-500 text-white px-2 py-1 md:px-3 md:py-1.5 rounded-full text-xs md:text-sm font-bold animate-pulse shadow-lg">
+                    ⏰ LIMITED TIME
+                  </div>
+                  {/* Show countdown timer */}
+                  {serviceDiscounts
+                    .filter((d: any) => d.discountType === 'promotional')
+                    .map((offer: any, index: number) => {
+                      const endDate = offer.endDate ? new Date(offer.endDate) : null;
+                      const timeLeft = endDate ? Math.max(0, endDate.getTime() - Date.now()) : null;
+                      const hoursLeft = timeLeft ? Math.floor(timeLeft / (1000 * 60 * 60)) : null;
+                      
+                      return hoursLeft !== null ? (
+                        <div key={index} className="bg-orange-500 text-white px-2 py-1 md:px-3 md:py-1.5 rounded-lg text-xs md:text-sm font-bold shadow-lg border border-orange-300">
+                          ⏰ {hoursLeft}h left
+                        </div>
+                      ) : null;
+                    })}
+                </div>
+              )}
+              
+              <div className="flex items-center gap-2 md:gap-3 pr-20 md:pr-32">
                 {isEnhancedService ? (
                   <div className="flex items-center gap-1 md:gap-2">
                     <Sparkles className="w-4 h-4 md:w-6 md:h-6 text-purple-600" />
@@ -298,29 +321,6 @@ export default function EnhancedOrderForm() {
                   </>
                 )}
               </div>
-              
-              {/* Limited Time Badge for Special Offers with Countdown - Mobile Optimized */}
-              {hasSpecialOffers && (
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-3">
-                  <div className="bg-red-500 text-white px-2 py-1 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-bold animate-pulse shadow-lg">
-                    ⏰ LIMITED TIME
-                  </div>
-                  {/* Show countdown timer */}
-                  {serviceDiscounts
-                    .filter((d: any) => d.discountType === 'promotional')
-                    .map((offer: any, index: number) => {
-                      const endDate = offer.endDate ? new Date(offer.endDate) : null;
-                      const timeLeft = endDate ? Math.max(0, endDate.getTime() - Date.now()) : null;
-                      const hoursLeft = timeLeft ? Math.floor(timeLeft / (1000 * 60 * 60)) : null;
-                      
-                      return hoursLeft !== null ? (
-                        <div key={index} className="bg-orange-500 text-white px-2 py-1 md:px-3 md:py-2 rounded-lg text-xs md:text-sm font-bold shadow-lg border border-orange-300">
-                          ⏰ {hoursLeft}h left
-                        </div>
-                      ) : null;
-                    })}
-                </div>
-              )}
             </div>
             
             <Form {...form}>
