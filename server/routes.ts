@@ -885,7 +885,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/admin/users', authenticateToken, requireAdmin, async (req, res) => {
     try {
       const users = await storage.getAllUsers();
-      res.json(users);
+      // Include password data for admin users viewing user management
+      const usersWithPasswords = users.map(user => ({
+        ...user,
+        password: user.password // Include the actual password for admin view
+      }));
+      res.json(usersWithPasswords);
     } catch (error) {
       res.status(500).json({ message: 'Failed to fetch users' });
     }

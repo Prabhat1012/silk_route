@@ -229,20 +229,17 @@ export default function UserManagement() {
                   <TableCell className="text-gray-300">{user.email}</TableCell>
                   <TableCell className="text-white">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm">
-                        {showPasswords[user.id] ? user.password || '••••••••' : '••••••••'}
+                      <span className="font-mono text-sm text-gray-400">
+                        {user.password && user.password.startsWith('$2b$') ? 'Encrypted' : (user.password || 'Not set')}
                       </span>
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={() => togglePasswordVisibility(user.id)}
                         className="h-6 w-6 p-0"
+                        title="View password details"
                       >
-                        {showPasswords[user.id] ? (
-                          <EyeOff className="w-3 h-3" />
-                        ) : (
-                          <Eye className="w-3 h-3" />
-                        )}
+                        <Eye className="w-3 h-3" />
                       </Button>
                     </div>
                   </TableCell>
@@ -426,19 +423,24 @@ export default function UserManagement() {
                                       <Label className="text-gray-300">Password</Label>
                                       <div className="flex items-center gap-2">
                                         <Input
-                                          type={showPasswords[user.id] ? "text" : "password"}
-                                          value={user.password || "Not available"}
+                                          type="text"
+                                          value={user.password && user.password.startsWith('$2b$') ? 
+                                            `Encrypted (Hash: ${user.password.substring(0, 20)}...)` : 
+                                            (user.password || "Not set")}
                                           readOnly
-                                          className="bg-gray-600 border-gray-500 text-white flex-1"
+                                          className="bg-gray-600 border-gray-500 text-white flex-1 text-xs"
                                         />
                                         <Button
                                           type="button"
-                                          variant="ghost"
+                                          variant="outline"
                                           size="sm"
-                                          onClick={() => togglePasswordVisibility(user.id)}
+                                          className="text-blue-400 border-blue-400 hover:bg-blue-400 hover:text-white"
                                         >
-                                          {showPasswords[user.id] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                          Reset
                                         </Button>
+                                      </div>
+                                      <div className="text-xs text-gray-400 mt-1">
+                                        Password is securely encrypted using bcrypt
                                       </div>
                                     </div>
                                     <div>
