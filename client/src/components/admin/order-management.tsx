@@ -29,6 +29,12 @@ interface Order {
   };
   service?: {
     name: string;
+    category?: {
+      name: string;
+      platform?: {
+        name: string;
+      };
+    };
   };
 }
 
@@ -38,6 +44,8 @@ export default function OrderManagement() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrders, setSelectedOrders] = useState<number[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   const { data: orders = [], isLoading } = useQuery<Order[]>({
     queryKey: ['/api/admin/orders'],
@@ -93,12 +101,20 @@ export default function OrderManagement() {
   const filteredOrders = (orders as Order[]).filter((order: Order) => {
     const matchesSearch = order.url.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.service?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      order.service?.category?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      order.service?.category?.platform?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.user?.email.toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
     
     return matchesSearch && matchesStatus;
   });
+
+  // Pagination calculations
+  const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedOrders = filteredOrders.slice(startIndex, endIndex);
 
   const handleOrderSelect = (orderId: number) => {
     setSelectedOrders(prev => 
@@ -109,10 +125,10 @@ export default function OrderManagement() {
   };
 
   const handleSelectAll = () => {
-    if (selectedOrders.length === filteredOrders.length) {
+    if (selectedOrders.length === paginatedOrders.length) {
       setSelectedOrders([]);
     } else {
-      setSelectedOrders(filteredOrders.map((order: Order) => order.id));
+      setSelectedOrders(paginatedOrders.map((order: Order) => order.id));
     }
   };
 
@@ -221,13 +237,14 @@ export default function OrderManagement() {
                 <TableHead className="text-gray-300">
                   <input
                     type="checkbox"
-                    checked={selectedOrders.length === filteredOrders.length && filteredOrders.length > 0}
+                    checked={selectedOrders.length === paginatedOrders.length && paginatedOrders.length > 0}
                     onChange={handleSelectAll}
                     className="rounded"
                   />
                 </TableHead>
                 <TableHead className="text-gray-300">Order ID</TableHead>
                 <TableHead className="text-gray-300">Customer</TableHead>
+                <TableHead className="text-gray-300">Category</TableHead>
                 <TableHead className="text-gray-300">Service</TableHead>
                 <TableHead className="text-gray-300">URL</TableHead>
                 <TableHead className="text-gray-300">Quantity</TableHead>
@@ -239,7 +256,7 @@ export default function OrderManagement() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredOrders.map((order: Order) => (
+              {paginatedOrders.map((order: Order) => (
                 <TableRow key={order.id} className="border-gray-700">
                   <TableCell>
                     <input
@@ -254,6 +271,12 @@ export default function OrderManagement() {
                     <div>
                       <div>{order.user?.firstName} {order.user?.lastName}</div>
                       <div className="text-xs text-gray-500">{order.user?.email}</div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-gray-300">
+                    <div>
+                      <div className="text-sm">{order.service?.category?.platform?.name}</div>
+                      <div className="text-xs text-gray-500">{order.service?.category?.name}</div>
                     </div>
                   </TableCell>
                   <TableCell className="text-white">{order.service?.name}</TableCell>
@@ -311,6 +334,53 @@ export default function OrderManagement() {
             </TableBody>
           </Table>
         </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between mt-4 px-2">
+            <div className="text-sm text-gray-400">
+              Showing {startIndex + 1} to {Math.min(endIndex, filteredOrders.length)} of {filteredOrders.length} orders
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+                className="bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
+              >
+                Previous
+              </Button>
+              
+              <div className="flex items-center gap-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <Button
+                    key={page}
+                    variant={currentPage === page ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setCurrentPage(page)}
+                    className={currentPage === page 
+                      ? "bg-blue-600 text-white" 
+                      : "bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
+                    }
+                  >
+                    {page}
+                  </Button>
+                ))}
+              </div>
+              
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                disabled={currentPage === totalPages}
+                className="bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

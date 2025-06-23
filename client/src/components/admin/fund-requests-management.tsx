@@ -17,8 +17,12 @@ import {
   Eye, 
   Clock,
   CheckCircle,
-  XCircle
+  XCircle,
+  Search,
+  RefreshCw
 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 interface FundRequest {
   id: number;

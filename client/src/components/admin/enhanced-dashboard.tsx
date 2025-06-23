@@ -32,10 +32,10 @@ import {
 import EnhancedUserManagement from './enhanced-user-management';
 import OrderManagement from './order-management';
 import RefundManagement from './refund-management';
-import FundRequestsManagement from './fund-requests-management';
+import EnhancedFundRequests from './enhanced-fund-requests';
+import EnhancedSupportTickets from './enhanced-support-tickets';
 import AdminManagement from './admin-management';
 import { DiscountManagement } from './discount-management';
-import SupportTicketManagement from './support-ticket-management';
 import PushNotificationTest from './push-notification-test';
 
 export default function EnhancedDashboard() {
@@ -310,115 +310,105 @@ export default function EnhancedDashboard() {
   }
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="border-b pb-6">
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-          Admin Dashboard
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          Comprehensive control panel for your social media service marketplace
-        </p>
-      </div>
+    <div className="min-h-screen bg-gray-900 p-4 sm:p-6 lg:p-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Header */}
+        <div className="border-b border-gray-700 pb-6">
+          <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+            Admin Dashboard
+          </h1>
+          <p className="text-gray-400 mt-2 text-sm sm:text-base">
+            Comprehensive control panel for your social media service marketplace
+          </p>
+        </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
-        <Card className="bg-gradient-to-br from-blue-600 to-blue-700 border-blue-500 text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-blue-100 text-sm font-medium">Total Orders</p>
-                <p className="text-3xl font-bold">{(stats as any)?.totalOrders || 0}</p>
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
+          <Card className="bg-gradient-to-br from-blue-600 to-blue-700 border-blue-500 text-white">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-blue-100 text-xs sm:text-sm font-medium">Total Orders</p>
+                  <p className="text-2xl sm:text-3xl font-bold">{(stats as any)?.totalOrders || 0}</p>
+                </div>
+                <div className="bg-blue-500/20 p-2 sm:p-3 rounded-full">
+                  <ShoppingCart className="w-6 h-6 sm:w-8 sm:h-8" />
+                </div>
               </div>
-              <div className="bg-blue-500/20 p-3 rounded-full">
-                <ShoppingCart className="w-8 h-8" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
 
-        <Card className="bg-gradient-to-br from-amber-600 to-amber-700 border-amber-500 text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-amber-100 text-sm font-medium">Pending Orders</p>
-                <p className="text-3xl font-bold">{(stats as any)?.pendingOrders || 0}</p>
+          <Card className="bg-gradient-to-br from-amber-600 to-amber-700 border-amber-500 text-white">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-amber-100 text-xs sm:text-sm font-medium">Pending Orders</p>
+                  <p className="text-2xl sm:text-3xl font-bold">{(stats as any)?.pendingOrders || 0}</p>
+                </div>
+                <div className="bg-amber-500/20 p-2 sm:p-3 rounded-full">
+                  <Activity className="w-6 h-6 sm:w-8 sm:h-8" />
+                </div>
               </div>
-              <div className="bg-amber-500/20 p-3 rounded-full">
-                <Activity className="w-8 h-8" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
 
-        <Card className="bg-gradient-to-br from-green-600 to-green-700 border-green-500 text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-green-100 text-sm font-medium">Revenue</p>
-                <p className="text-3xl font-bold">{formatCurrencyLarge((stats as any)?.revenue || '0')}</p>
+          <Card className="bg-gradient-to-br from-green-600 to-green-700 border-green-500 text-white">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-green-100 text-xs sm:text-sm font-medium">Revenue</p>
+                  <p className="text-xl sm:text-2xl lg:text-3xl font-bold">{formatCurrencyLarge((stats as any)?.revenue || '0')}</p>
+                </div>
+                <div className="bg-green-500/20 p-2 sm:p-3 rounded-full">
+                  <DollarSign className="w-6 h-6 sm:w-8 sm:h-8" />
+                </div>
               </div>
-              <div className="bg-green-500/20 p-3 rounded-full">
-                <DollarSign className="w-8 h-8" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
 
-        <Card className="bg-gradient-to-br from-purple-600 to-purple-700 border-purple-500 text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-purple-100 text-sm font-medium">Active Users</p>
-                <p className="text-3xl font-bold">{(stats as any)?.activeUsers || 0}</p>
+          <Card className="bg-gradient-to-br from-purple-600 to-purple-700 border-purple-500 text-white">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-purple-100 text-xs sm:text-sm font-medium">Active Users</p>
+                  <p className="text-2xl sm:text-3xl font-bold">{(stats as any)?.activeUsers || 0}</p>
+                </div>
+                <div className="bg-purple-500/20 p-2 sm:p-3 rounded-full">
+                  <Users className="w-6 h-6 sm:w-8 sm:h-8" />
+                </div>
               </div>
-              <div className="bg-purple-500/20 p-3 rounded-full">
-                <Users className="w-8 h-8" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
 
-        <Card className="bg-gradient-to-br from-orange-600 to-orange-700 border-orange-500 text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-orange-100 text-sm font-medium">Active Services</p>
-                <p className="text-3xl font-bold">{(stats as any)?.activeServices || 0}</p>
+          <Card className="bg-gradient-to-br from-orange-600 to-orange-700 border-orange-500 text-white">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-orange-100 text-xs sm:text-sm font-medium">Active Services</p>
+                  <p className="text-2xl sm:text-3xl font-bold">{(stats as any)?.activeServices || 0}</p>
+                </div>
+                <div className="bg-orange-500/20 p-2 sm:p-3 rounded-full">
+                  <Settings className="w-6 h-6 sm:w-8 sm:h-8" />
+                </div>
               </div>
-              <div className="bg-orange-500/20 p-3 rounded-full">
-                <Settings className="w-8 h-8" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            </CardContent>
+          </Card>
+        </div>
 
-      {/* Management Navigation */}
-      <div className="space-y-6">
-        {/* Mobile: Dropdown Selector */}
-        {isMobile ? (
-          <div className="w-full">
+        {/* Navigation Tabs */}
+        <div className="border-b border-gray-700">
+          {isMobile ? (
             <Select value={activeTab} onValueChange={setActiveTab}>
-              <SelectTrigger className="w-full">
-                <SelectValue>
-                  {(() => {
-                    const currentTab = tabConfig.find(tab => tab.id === activeTab);
-                    const IconComponent = currentTab?.icon;
-                    return (
-                      <div className="flex items-center gap-2">
-                        {IconComponent && <IconComponent className="w-4 h-4" />}
-                        {currentTab?.label}
-                      </div>
-                    );
-                  })()}
+              <SelectTrigger className="w-full bg-gray-800 border-gray-600 text-white">
+                <SelectValue placeholder="Select a tab">
+                  {tabs.find(tab => tab.id === activeTab)?.label}
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent>
-                {tabConfig.map((tab) => {
+              <SelectContent className="bg-gray-800 border-gray-600">
+                {tabs.map((tab) => {
                   const IconComponent = tab.icon;
                   return (
-                    <SelectItem key={tab.id} value={tab.id}>
+                    <SelectItem key={tab.id} value={tab.id} className="text-white">
                       <div className="flex items-center gap-2">
                         <IconComponent className="w-4 h-4" />
                         {tab.label}
@@ -428,26 +418,32 @@ export default function EnhancedDashboard() {
                 })}
               </SelectContent>
             </Select>
-          </div>
-        ) : (
-          /* Desktop: Responsive Button Grid */
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-2">
-            {tabConfig.map((tab) => {
-              const IconComponent = tab.icon;
-              return (
-                <Button
-                  key={tab.id}
-                  variant={activeTab === tab.id ? "default" : "outline"}
-                  onClick={() => setActiveTab(tab.id)}
-                  className="flex items-center gap-2 text-xs lg:text-sm px-2 lg:px-3 h-auto py-2"
-                >
-                  <IconComponent className="w-3 h-3 lg:w-4 lg:h-4" />
-                  <span className="hidden sm:inline">{tab.label}</span>
-                </Button>
-              );
-            })}
-          </div>
-        )}
+          ) : (
+            <div className="flex overflow-x-auto scrollbar-hide">
+              {tabs.map((tab) => {
+                const IconComponent = tab.icon;
+                return (
+                  <Button
+                    key={tab.id}
+                    variant={activeTab === tab.id ? "default" : "ghost"}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex items-center gap-2 text-xs lg:text-sm px-3 lg:px-4 h-auto py-3 rounded-none border-b-2 ${
+                      activeTab === tab.id 
+                        ? "border-blue-500 bg-blue-600/10 text-blue-400" 
+                        : "border-transparent text-gray-400 hover:text-white hover:bg-gray-800"
+                    }`}
+                  >
+                    <IconComponent className="w-3 h-3 lg:w-4 lg:h-4" />
+                    <span className="hidden sm:inline whitespace-nowrap">{tab.label}</span>
+                  </Button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Tab Content */}
+        <div className="space-y-6">
 
         {/* Tab Content */}
         {activeTab === 'payment' && (
@@ -830,13 +826,18 @@ export default function EnhancedDashboard() {
           <OrderManagement />
         )}
 
+        {activeTab === 'fund-requests' && (
+          <EnhancedFundRequests />
+        )}
+
         {activeTab === 'support' && (
-          <SupportTicketManagement />
+          <EnhancedSupportTickets />
         )}
 
         {activeTab === 'admins' && (
           <AdminManagement />
         )}
+        </div>
       </div>
     </div>
   );
