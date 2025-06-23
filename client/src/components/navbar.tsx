@@ -150,16 +150,22 @@ export default function Navbar() {
         {/* Mobile Navigation Menu */}
         {isMobileMenuOpen && (
           <div className="md:hidden border-t border-gray-200 py-4 space-y-3">
-            <div className="flex items-center space-x-2 px-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full flex items-center justify-center shadow-lg">
-                <span className="text-white text-sm font-semibold">
-                  {user?.firstName?.charAt(0) || 'U'}
-                </span>
+            <Link href="/profile">
+              <div className="flex items-center space-x-2 px-2 py-2 hover:bg-gray-50 rounded-lg transition-all duration-200 cursor-pointer">
+                <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full flex items-center justify-center shadow-lg">
+                  <span className="text-white text-sm font-semibold">
+                    {user?.firstName?.charAt(0) || 'U'}
+                  </span>
+                </div>
+                <div className="flex items-center space-x-1">
+                  <span className="text-sm font-medium text-gray-700">
+                    {user?.firstName || 'User'}
+                  </span>
+                  <span className="text-xs text-gray-500">Profile</span>
+                  <Edit className="w-3 h-3 text-gray-400" />
+                </div>
               </div>
-              <span className="text-sm font-medium text-gray-700">
-                {user?.firstName || 'User'}
-              </span>
-            </div>
+            </Link>
             
             <div className="space-y-2">
               <SupportTicketButton />
