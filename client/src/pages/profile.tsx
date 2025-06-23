@@ -73,6 +73,11 @@ export default function Profile() {
     dateOfBirth: ''
   });
 
+  // Fetch user profile data
+  const { data: profile } = useQuery<UserProfile>({
+    queryKey: ['/api/user/profile'],
+  });
+
   // Update form when profile data loads
   React.useEffect(() => {
     if (profile) {
@@ -95,11 +100,6 @@ export default function Profile() {
     current: false,
     new: false,
     confirm: false
-  });
-
-  // Fetch user profile data
-  const { data: profile } = useQuery<UserProfile>({
-    queryKey: ['/api/user/profile'],
   });
 
   // Fetch user transactions
