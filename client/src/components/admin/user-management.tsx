@@ -282,9 +282,10 @@ export default function UserManagement() {
                               size="sm"
                               variant="default"
                               onClick={() => setSelectedUser(user)}
+                              className="bg-purple-600 hover:bg-purple-700"
                             >
-                              <DollarSign className="w-4 h-4 mr-1" />
-                              Manage Balance
+                              <Settings className="w-4 h-4 mr-1" />
+                              Operations
                             </Button>
                           </DialogTrigger>
                           <DialogContent className="bg-gray-800 border-gray-700 max-w-2xl">
