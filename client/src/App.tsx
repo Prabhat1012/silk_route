@@ -15,6 +15,11 @@ import AdminDashboard from "@/pages/admin/dashboard";
 import NotFound from "@/pages/not-found";
 import TermsOfService from "@/pages/terms-of-service";
 import PrivacyPolicy from "@/pages/privacy-policy";
+import Services from "@/pages/services";
+import Orders from "@/pages/orders";
+import FundWallet from "@/pages/fund-wallet";
+import Support from "@/pages/support";
+import Profile from "@/pages/profile";
 
 interface User {
   id: number;

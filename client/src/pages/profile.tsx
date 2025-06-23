@@ -38,8 +38,8 @@ interface UserProfile {
   balance: string;
   isAdmin: boolean;
   createdAt: string;
-  passwordAttempts?: number;
-  lastFailedAttempt?: string;
+  passwordChangeAttempts?: number;
+  lastPasswordChangeAttempt?: string;
 }
 
 interface Transaction {
@@ -67,11 +67,23 @@ export default function Profile() {
   
   // Form states
   const [personalInfo, setPersonalInfo] = useState({
-    firstName: user?.firstName || '',
-    lastName: user?.lastName || '',
+    firstName: '',
+    lastName: '',
     phone: '',
     dateOfBirth: ''
   });
+
+  // Update form when profile data loads
+  React.useEffect(() => {
+    if (profile) {
+      setPersonalInfo({
+        firstName: profile.firstName || '',
+        lastName: profile.lastName || '',
+        phone: profile.phone || '',
+        dateOfBirth: profile.dateOfBirth || ''
+      });
+    }
+  }, [profile]);
   
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
@@ -193,20 +205,20 @@ export default function Profile() {
     return { level: 'Strong', color: 'text-green-500' };
   };
 
-  const isPasswordLocked = () => {
-    if (!profile?.lastFailedAttempt || !profile?.passwordAttempts) return false;
+  const isPasswordChangeLocked = () => {
+    if (!profile?.lastPasswordChangeAttempt || !profile?.passwordChangeAttempts) return false;
     
-    const lastAttempt = new Date(profile.lastFailedAttempt);
+    const lastAttempt = new Date(profile.lastPasswordChangeAttempt);
     const now = new Date();
     const hoursSinceLastAttempt = (now.getTime() - lastAttempt.getTime()) / (1000 * 60 * 60);
     
-    return profile.passwordAttempts >= 3 && hoursSinceLastAttempt < 24;
+    return profile.passwordChangeAttempts >= 3 && hoursSinceLastAttempt < 24;
   };
 
   const getRemainingLockTime = () => {
-    if (!profile?.lastFailedAttempt) return '';
+    if (!profile?.lastPasswordChangeAttempt) return '';
     
-    const lastAttempt = new Date(profile.lastFailedAttempt);
+    const lastAttempt = new Date(profile.lastPasswordChangeAttempt);
     const unlockTime = new Date(lastAttempt.getTime() + 24 * 60 * 60 * 1000);
     const now = new Date();
     
@@ -363,23 +375,23 @@ export default function Profile() {
                       Change Password
                     </h3>
                     
-                    {isPasswordLocked() && (
+                    {isPasswordChangeLocked() && (
                       <div className="bg-red-900/20 border border-red-600 rounded p-3 mb-4">
                         <div className="flex items-center gap-2 text-red-300">
                           <Clock className="w-4 h-4" />
-                          <span className="font-semibold">Account Temporarily Locked</span>
+                          <span className="font-semibold">Password Change Temporarily Locked</span>
                         </div>
                         <p className="text-sm text-red-300 mt-1">
-                          Too many failed password attempts. Try again in {getRemainingLockTime()}.
+                          Too many failed password change attempts. Try again in {getRemainingLockTime()}.
                         </p>
                       </div>
                     )}
                     
-                    {profile?.passwordAttempts && profile.passwordAttempts > 0 && !isPasswordLocked() && (
+                    {profile?.passwordChangeAttempts && profile.passwordChangeAttempts > 0 && !isPasswordChangeLocked() && (
                       <div className="bg-yellow-900/20 border border-yellow-600 rounded p-3 mb-4">
                         <p className="text-yellow-300 text-sm">
-                          Failed attempts: {profile.passwordAttempts}/3. 
-                          Account will be locked for 24 hours after 3 failed attempts.
+                          Failed password change attempts: {profile.passwordChangeAttempts}/3. 
+                          Password change will be locked for 24 hours after 3 failed attempts.
                         </p>
                       </div>
                     )}
@@ -395,7 +407,7 @@ export default function Profile() {
                             onChange={(e) => setPasswordForm({...passwordForm, currentPassword: e.target.value})}
                             className="bg-gray-700 border-gray-600 text-white pr-10"
                             placeholder="Enter current password"
-                            disabled={isPasswordLocked()}
+                            disabled={isPasswordChangeLocked()}
                           />
                           <Button
                             type="button"
@@ -419,7 +431,7 @@ export default function Profile() {
                             onChange={(e) => setPasswordForm({...passwordForm, newPassword: e.target.value})}
                             className="bg-gray-700 border-gray-600 text-white pr-10"
                             placeholder="Enter new password"
-                            disabled={isPasswordLocked()}
+                            disabled={isPasswordChangeLocked()}
                           />
                           <Button
                             type="button"
@@ -450,7 +462,7 @@ export default function Profile() {
                             onChange={(e) => setPasswordForm({...passwordForm, confirmPassword: e.target.value})}
                             className="bg-gray-700 border-gray-600 text-white pr-10"
                             placeholder="Confirm new password"
-                            disabled={isPasswordLocked()}
+                            disabled={isPasswordChangeLocked()}
                           />
                           <Button
                             type="button"
@@ -481,7 +493,7 @@ export default function Profile() {
                       
                       <Button 
                         type="submit" 
-                        disabled={changePasswordMutation.isPending || isPasswordLocked() || !passwordForm.currentPassword || !passwordForm.newPassword || passwordForm.newPassword !== passwordForm.confirmPassword}
+                        disabled={changePasswordMutation.isPending || isPasswordChangeLocked() || !passwordForm.currentPassword || !passwordForm.newPassword || passwordForm.newPassword !== passwordForm.confirmPassword}
                         className="w-full sm:w-auto"
                       >
                         {changePasswordMutation.isPending ? "Changing..." : "Change Password"}

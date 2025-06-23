@@ -945,6 +945,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User profile endpoints
+  app.get('/api/user/profile', authenticateToken, async (req, res) => {
+    try {
+      const user = await storage.getUserProfile(req.user.id);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      
+      // Don't send password in response
+      const { password, ...userProfile } = user;
+      res.json(userProfile);
+    } catch (error) {
+      console.error('Get profile error:', error);
+      res.status(500).json({ message: 'Failed to get user profile' });
+    }
+  });
+
+  app.patch('/api/user/profile', authenticateToken, async (req, res) => {
+    try {
+      const { firstName, lastName, phone, dateOfBirth } = req.body;
+      
+      await storage.updateUserProfile(req.user.id, {
+        firstName,
+        lastName,
+        phone,
+        dateOfBirth
+      });
+      
+      res.json({ message: 'Profile updated successfully' });
+    } catch (error) {
+      console.error('Update profile error:', error);
+      res.status(500).json({ message: 'Failed to update profile' });
+    }
+  });
+
+  app.patch('/api/user/change-password', authenticateToken, async (req, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: 'Current password and new password are required' });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: 'New password must be at least 6 characters long' });
+      }
+
+      await storage.changeUserPassword(req.user.id, currentPassword, newPassword);
+      res.json({ message: 'Password changed successfully' });
+    } catch (error: any) {
+      console.error('Change password error:', error);
+      res.status(400).json({ message: error.message || 'Failed to change password' });
+    }
+  });
+
+  app.get('/api/user/transactions', authenticateToken, async (req, res) => {
+    try {
+      const transactions = await storage.getFundTransactions(req.user.id);
+      res.json(transactions);
+    } catch (error) {
+      console.error('Get transactions error:', error);
+      res.status(500).json({ message: 'Failed to get transactions' });
+    }
+  });
+
   // Reset user password (admin only)
   app.patch('/api/admin/users/:id/password', authenticateToken, requireAdmin, async (req, res) => {
     try {

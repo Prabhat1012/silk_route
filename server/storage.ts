@@ -112,6 +112,9 @@ export interface IStorage {
   getServiceAnalytics(): Promise<any[]>;
   getAdminUsers(): Promise<User[]>;
   updateUserPassword(userId: number, hashedPassword: string): Promise<void>;
+  updateUserProfile(userId: number, profile: { firstName?: string; lastName?: string; phone?: string; dateOfBirth?: string }): Promise<void>;
+  changeUserPassword(userId: number, currentPassword: string, newPassword: string): Promise<void>;
+  getUserProfile(userId: number): Promise<User | undefined>;
   deleteUser(userId: number): Promise<void>;
 }
 
