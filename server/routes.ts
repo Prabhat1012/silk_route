@@ -1428,6 +1428,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Order refund endpoint
+  app.post('/api/admin/orders/:orderId/refund', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const { orderId } = req.params;
+      const { userId, amount, reason } = req.body;
+
+      if (!userId || !amount || !reason) {
+        return res.status(400).json({ message: 'Missing required fields: userId, amount, reason' });
+      }
+
+      const refundAmount = parseFloat(amount);
+      if (isNaN(refundAmount) || refundAmount <= 0) {
+        return res.status(400).json({ message: 'Invalid refund amount' });
+      }
+
+      // Get the order to validate
+      const order = await storage.getOrderById(parseInt(orderId));
+      if (!order) {
+        return res.status(404).json({ message: 'Order not found' });
+      }
+
+      if (order.userId !== userId) {
+        return res.status(400).json({ message: 'Order does not belong to specified user' });
+      }
+
+      if (order.status !== 'cancelled') {
+        return res.status(400).json({ message: 'Only cancelled orders can be refunded' });
+      }
+
+      const orderAmount = parseFloat(order.totalAmount);
+      if (refundAmount > orderAmount) {
+        return res.status(400).json({ message: 'Refund amount cannot exceed order amount' });
+      }
+
+      // Get current user balance
+      const user = await storage.getUserById(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      const currentBalance = parseFloat(user.balance);
+      const newBalance = (currentBalance + refundAmount).toFixed(2);
+
+      // Update user balance
+      await storage.updateUserBalance(userId, newBalance);
+
+      // Create transaction record
+      await storage.createTransaction({
+        userId: userId,
+        type: 'credit',
+        amount: refundAmount.toFixed(2),
+        description: `Refund for cancelled order #${orderId} - ${reason}`,
+        status: 'completed'
+      });
+
+      res.json({ 
+        success: true, 
+        message: 'Refund processed successfully',
+        refundAmount: refundAmount.toFixed(2),
+        newBalance: newBalance
+      });
+    } catch (error) {
+      console.error('Refund processing error:', error);
+      res.status(500).json({ message: 'Failed to process refund' });
+    }
+  });
+
   // Test notification endpoint for debugging
   app.post('/api/admin/test-notification', authenticateToken, requireAdmin, async (req, res) => {
     try {

@@ -11,7 +11,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { Search, RefreshCw, AlertTriangle, CheckCircle } from 'lucide-react';
-import { formatCurrency, getStatusColor, formatDate } from '@/lib/utils';
 
 interface Order {
   id: number;
@@ -32,6 +31,18 @@ interface Order {
     name: string;
   };
 }
+
+const formatCurrency = (amount: string) => `₹${parseFloat(amount).toFixed(2)}`;
+const formatDate = (date: string) => new Date(date).toLocaleDateString();
+const getStatusColor = (status: string) => {
+  const colors = {
+    pending: 'bg-yellow-600',
+    processing: 'bg-blue-600', 
+    completed: 'bg-green-600',
+    cancelled: 'bg-red-600'
+  };
+  return colors[status as keyof typeof colors] || 'bg-gray-600';
+};
 
 export default function RefundManagement() {
   const { toast } = useToast();
@@ -64,7 +75,6 @@ export default function RefundManagement() {
         title: "Refund processed successfully",
         description: "Order has been refunded and user balance updated.",
       });
-      // Invalidate all relevant caches for real-time synchronization
       queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] });
       queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
@@ -82,11 +92,11 @@ export default function RefundManagement() {
     },
   });
 
-  const completedOrders = (orders as Order[]).filter((order: Order) => 
-    ['completed', 'processing'].includes(order.status)
+  const cancelledOrders = (orders as Order[]).filter((order: Order) => 
+    order.status === 'cancelled'
   );
 
-  const filteredOrders = completedOrders.filter((order: Order) =>
+  const filteredOrders = cancelledOrders.filter((order: Order) =>
     order.user?.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
     order.service?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     order.url.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -132,11 +142,26 @@ export default function RefundManagement() {
     });
   };
 
+  const handleReject = () => {
+    if (!selectedOrder) return;
+    
+    // Just close the dialog for rejection - no refund processed
+    setShowRefundDialog(false);
+    setRefundAmount('');
+    setRefundReason('');
+    setSelectedOrder(null);
+    
+    toast({
+      title: "Order refund rejected",
+      description: "No refund will be processed for this order.",
+    });
+  };
+
   if (isLoading) {
     return (
       <Card className="bg-gray-800 border-gray-700">
         <CardContent className="p-6">
-          <div className="animate-pulse text-white">Loading orders for refund...</div>
+          <div className="animate-pulse text-white">Loading cancelled orders...</div>
         </CardContent>
       </Card>
     );
@@ -147,7 +172,7 @@ export default function RefundManagement() {
       <CardHeader>
         <CardTitle className="text-white flex items-center gap-2">
           <RefreshCw className="w-5 h-5" />
-          Refund Management
+          Refund Management - Cancelled Orders
         </CardTitle>
         <div className="flex items-center gap-4">
           <div className="relative flex-1">
@@ -160,7 +185,7 @@ export default function RefundManagement() {
             />
           </div>
           <Badge variant="outline" className="text-gray-300">
-            {filteredOrders.length} refundable orders
+            {filteredOrders.length} cancelled orders
           </Badge>
         </div>
       </CardHeader>
@@ -183,7 +208,7 @@ export default function RefundManagement() {
                 <TableRow>
                   <TableCell colSpan={7} className="text-center text-gray-400 py-8">
                     <AlertTriangle className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                    <p>No refundable orders found</p>
+                    <p>No cancelled orders found</p>
                   </TableCell>
                 </TableRow>
               ) : (
@@ -217,20 +242,20 @@ export default function RefundManagement() {
                         <DialogTrigger asChild>
                           <Button
                             size="sm"
-                            variant="destructive"
+                            variant="default"
                             onClick={() => {
                               setSelectedOrder(order);
                               setRefundAmount(order.totalAmount);
                             }}
                           >
                             <RefreshCw className="w-4 h-4 mr-1" />
-                            Refund
+                            Process
                           </Button>
                         </DialogTrigger>
                         <DialogContent className="bg-gray-800 border-gray-700">
                           <DialogHeader>
                             <DialogTitle className="text-white">
-                              Process Refund - Order #{order.id}
+                              Process Cancelled Order #{order.id}
                             </DialogTitle>
                           </DialogHeader>
                           
@@ -278,11 +303,11 @@ export default function RefundManagement() {
 
                             <div>
                               <Label htmlFor="refundReason" className="text-gray-300">
-                                Refund Reason
+                                Reason / Notes
                               </Label>
                               <Textarea
                                 id="refundReason"
-                                placeholder="Enter reason for refund..."
+                                placeholder="Enter reason for refund or rejection..."
                                 value={refundReason}
                                 onChange={(e) => setRefundReason(e.target.value)}
                                 className="bg-gray-700 border-gray-600 text-white"
@@ -295,16 +320,16 @@ export default function RefundManagement() {
                                 onClick={handleRefund}
                                 disabled={refundMutation.isPending}
                                 className="flex-1"
-                                variant="destructive"
+                                variant="default"
                               >
-                                {refundMutation.isPending ? "Processing..." : "Process Refund"}
+                                {refundMutation.isPending ? "Processing..." : "Approve Refund"}
                               </Button>
                               <Button 
-                                onClick={() => setShowRefundDialog(false)}
-                                variant="outline"
+                                onClick={handleReject}
+                                variant="destructive"
                                 className="flex-1"
                               >
-                                Cancel
+                                Reject Refund
                               </Button>
                             </div>
                           </div>

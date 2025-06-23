@@ -25,7 +25,8 @@ import {
   ChevronDown,
   MessageCircle,
   Bell,
-  Percent
+  Percent,
+  RefreshCw
 } from 'lucide-react';
 
 // Import enhanced components
@@ -47,19 +48,7 @@ export default function EnhancedDashboard() {
   // Active tab state - default to notifications for admin setup
   const [activeTab, setActiveTab] = useState('notifications');
 
-  // Define tabs configuration
-  const tabs = [
-    { id: 'notifications', label: 'Notifications', icon: Bell },
-    { id: 'payment', label: 'Payment Settings', icon: CreditCard },
-    { id: 'categories', label: 'Categories', icon: Settings },
-    { id: 'services', label: 'Services', icon: Settings },
-    { id: 'discounts', label: 'Discounts', icon: Percent },
-    { id: 'users', label: 'Users', icon: Users },
-    { id: 'orders', label: 'Orders', icon: ShoppingCart },
-    { id: 'fund-requests', label: 'Fund Requests', icon: DollarSign },
-    { id: 'support', label: 'Support', icon: MessageCircle },
-    { id: 'admins', label: 'Admins', icon: Users }
-  ];
+
 
   // Payment form states
   const [paymentFormData, setPaymentFormData] = useState({
@@ -81,6 +70,7 @@ export default function EnhancedDashboard() {
     { id: 'discounts', label: 'Discounts', icon: Percent },
     { id: 'users', label: 'User Management', icon: Users },
     { id: 'orders', label: 'Order Management', icon: ShoppingCart },
+    { id: 'refunds', label: 'Refund Management', icon: RefreshCw },
     { id: 'support', label: 'Support Tickets', icon: MessageCircle },
     { id: 'admins', label: 'Admin Management', icon: Activity }
   ];
@@ -518,7 +508,7 @@ export default function EnhancedDashboard() {
         )}
 
         {activeTab === 'fund-requests' && (
-          <FundRequestsManagement />
+          <EnhancedFundRequests />
         )}
 
         {activeTab === 'categories' && (
@@ -836,16 +826,12 @@ export default function EnhancedDashboard() {
           <EnhancedUserManagement />
         )}
 
-        {activeTab === 'notifications' && (
-          <PushNotificationTest />
-        )}
-
         {activeTab === 'orders' && (
           <OrderManagement />
         )}
 
-        {activeTab === 'fund-requests' && (
-          <EnhancedFundRequests />
+        {activeTab === 'refunds' && (
+          <RefundManagement />
         )}
 
         {activeTab === 'support' && (
