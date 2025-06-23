@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 
 // Import enhanced components
-import EnhancedUserManagement from './enhanced-user-management';
+import UserManagement from './user-management';
 import OrderManagement from './order-management';
 import RefundManagement from './refund-management';
 import EnhancedFundRequests from './enhanced-fund-requests';
@@ -823,7 +823,7 @@ export default function EnhancedDashboard() {
         )}
 
         {activeTab === 'users' && (
-          <EnhancedUserManagement />
+          <UserManagement />
         )}
 
         {activeTab === 'orders' && (

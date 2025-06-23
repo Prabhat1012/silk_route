@@ -6,11 +6,14 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { formatCurrency, formatDate } from '@/lib/utils';
-import { Search, Edit, Ban, CheckCircle, DollarSign, Users, UserCheck, UserX } from 'lucide-react';
+import { Search, Edit, Ban, CheckCircle, DollarSign, Users, UserCheck, UserX, Settings, History, User, Plus, Minus, Eye, EyeOff } from 'lucide-react';
 
 interface User {
   id: number;
@@ -22,13 +25,27 @@ interface User {
   createdAt: string;
 }
 
+interface Transaction {
+  id: number;
+  userId: number;
+  amount: string;
+  type: string;
+  description: string;
+  createdAt: string;
+}
+
 export default function EnhancedUserManagement() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [balanceAmount, setBalanceAmount] = useState('');
+  const [balanceOperation, setBalanceOperation] = useState('set');
+  const [customerNotes, setCustomerNotes] = useState('');
+  const [adminNotes, setAdminNotes] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isOperationsDialogOpen, setIsOperationsDialogOpen] = useState(false);
   const itemsPerPage = 10;
 
   const { data: users = [], isLoading } = useQuery({
