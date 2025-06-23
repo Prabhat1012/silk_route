@@ -405,11 +405,11 @@ export default function EnhancedDashboard() {
             <Select value={activeTab} onValueChange={setActiveTab}>
               <SelectTrigger className="w-full bg-gray-800 border-gray-600 text-white">
                 <SelectValue placeholder="Select a tab">
-                  {tabs.find(tab => tab.id === activeTab)?.label}
+                  {tabConfig.find(tab => tab.id === activeTab)?.label}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent className="bg-gray-800 border-gray-600">
-                {tabs.map((tab) => {
+                {tabConfig.map((tab) => {
                   const IconComponent = tab.icon;
                   return (
                     <SelectItem key={tab.id} value={tab.id} className="text-white">
@@ -424,7 +424,7 @@ export default function EnhancedDashboard() {
             </Select>
           ) : (
             <div className="flex overflow-x-auto scrollbar-hide">
-              {tabs.map((tab) => {
+              {tabConfig.map((tab) => {
                 const IconComponent = tab.icon;
                 return (
                   <Button
