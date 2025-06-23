@@ -52,6 +52,11 @@ export default function UserManagement() {
 
   const { data: userTransactions = [] } = useQuery<Transaction[]>({
     queryKey: ['/api/admin/user-transactions', selectedUser?.id],
+    enabled: !!selectedUser?.id,
+  });
+
+  const { data: userTransactions = [] } = useQuery<Transaction[]>({
+    queryKey: ['/api/admin/user-transactions', selectedUser?.id],
     queryFn: async () => {
       if (!selectedUser?.id) return [];
       const response = await fetch(`/api/admin/user-transactions/${selectedUser.id}`, {
