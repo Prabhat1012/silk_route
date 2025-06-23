@@ -594,7 +594,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let transactionDescription = `Order payment for ${service.name}`;
       if (bestDiscount) {
         const discountPercentage = parseFloat(bestDiscount.discountPercentage.toString());
-        transactionDescription += ` (${discountPercentage}% discount applied, saved $${discountAmount.toFixed(2)})`;
+        transactionDescription += ` (${discountPercentage}% discount applied, saved ₹${discountAmount.toFixed(2)})`;
       }
       
       await storage.createFundTransaction({
