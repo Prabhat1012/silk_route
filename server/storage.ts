@@ -45,6 +45,7 @@ export interface IStorage {
   updateUserBalance(userId: number, amount: string): Promise<void>;
   getAllUsers(): Promise<User[]>;
   updateUserAdminStatus(userId: number, isAdmin: boolean): Promise<void>;
+  updateUserAdminNotes(userId: number, adminNotes: string): Promise<void>;
 
   // Platform operations
   getPlatforms(): Promise<Platform[]>;
@@ -153,6 +154,16 @@ export class DatabaseStorage implements IStorage {
       .update(users)
       .set({ 
         isAdmin,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async updateUserAdminNotes(userId: number, adminNotes: string): Promise<void> {
+    await db
+      .update(users)
+      .set({ 
+        adminNotes,
         updatedAt: new Date()
       })
       .where(eq(users.id, userId));

@@ -923,11 +923,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Enhanced balance operations
+  // Update user admin notes
+  app.patch('/api/admin/users/:id/notes', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const { adminNotes } = req.body;
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: 'Invalid user ID' });
+      }
+
+      await storage.updateUserAdminNotes(userId, adminNotes);
+      res.json({ message: 'Admin notes updated successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to update admin notes' });
+    }
+  });
+
+  // Enhanced balance operations with admin and customer notes
   app.post('/api/admin/users/:id/balance-operation', authenticateToken, requireAdmin, async (req, res) => {
     try {
       const userId = parseInt(req.params.id);
-      const { operation, amount, description } = req.body;
+      const { operation, amount, description, adminNotes } = req.body;
       
       if (isNaN(userId) || !operation || !amount || !description) {
         return res.status(400).json({ message: 'Invalid parameters' });
@@ -968,16 +985,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(400).json({ message: 'Invalid operation' });
       }
 
-      // Record transaction
+      // Record transaction with both customer notes (description) and admin notes
       await storage.createFundTransaction({
         userId,
         amount: finalAmount,
         type: transactionType,
-        description: `Admin ${operation}: ${description}`
+        description: description, // Customer-visible notes
+        adminNotes: adminNotes || `Admin ${operation} operation by ${req.user.email}` // Internal admin notes
       });
 
       res.json({ message: 'Balance operation completed successfully' });
     } catch (error) {
+      console.error('Balance operation error:', error);
       res.status(500).json({ message: 'Failed to perform balance operation' });
     }
   });

@@ -11,6 +11,7 @@ export const users = pgTable("users", {
   lastName: text("last_name"),
   balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00").notNull(),
   isAdmin: boolean("is_admin").default(false),
+  adminNotes: text("admin_notes"), // Internal admin notes about the user
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -98,7 +99,8 @@ export const fundTransactions = pgTable("fund_transactions", {
   userId: integer("user_id").notNull().references(() => users.id),
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   type: text("type").notNull(), // add, deduct
-  description: text("description"),
+  description: text("description"), // Customer-visible description
+  adminNotes: text("admin_notes"), // Internal admin notes for this transaction
   createdAt: timestamp("created_at").defaultNow(),
 });
 

@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
-import { Search, Edit, Ban, CheckCircle, DollarSign, UserCheck, Plus, Minus, History, CreditCard, Eye, EyeOff } from 'lucide-react';
+import { Search, DollarSign, Shield, Users, Settings, Eye, EyeOff, History, CreditCard, Plus, Minus } from 'lucide-react';
 
 interface User {
   id: number;
@@ -22,6 +22,7 @@ interface User {
   isAdmin: boolean;
   createdAt: string;
   password?: string;
+  adminNotes?: string;
 }
 
 interface Transaction {
@@ -41,6 +42,7 @@ export default function UserManagement() {
   const [operationType, setOperationType] = useState<'add' | 'subtract' | 'set'>('add');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
+  const [adminNotes, setAdminNotes] = useState('');
   const [showTransactionDialog, setShowTransactionDialog] = useState(false);
   const [showPasswords, setShowPasswords] = useState<Record<number, boolean>>({});
   const [currentPage, setCurrentPage] = useState(1);
@@ -74,16 +76,18 @@ export default function UserManagement() {
   });
 
   const balanceOperationMutation = useMutation({
-    mutationFn: async ({ userId, operation, amount, description }: { 
+    mutationFn: async ({ userId, operation, amount, description, adminNotes }: { 
       userId: number; 
       operation: 'add' | 'subtract' | 'set'; 
       amount: string; 
       description: string; 
+      adminNotes?: string;
     }) => {
       return apiRequest('POST', `/api/admin/users/${userId}/balance-operation`, { 
         operation, 
         amount, 
-        description 
+        description,
+        adminNotes
       });
     },
     onSuccess: () => {
@@ -95,6 +99,7 @@ export default function UserManagement() {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/user-transactions', selectedUser?.id] });
       setAmount('');
       setDescription('');
+      setAdminNotes('');
     },
     onError: () => {
       toast({
@@ -151,6 +156,7 @@ export default function UserManagement() {
       operation: operationType,
       amount,
       description,
+      adminNotes,
     });
   };
 
@@ -179,6 +185,19 @@ export default function UserManagement() {
       userId: user.id,
       isAdmin: !user.isAdmin,
     });
+  };
+
+  const getOperationIcon = (type: string) => {
+    switch (type) {
+      case 'add':
+        return <Plus className="w-4 h-4 text-green-500" />;
+      case 'subtract':
+        return <Minus className="w-4 h-4 text-red-500" />;
+      case 'set':
+        return <CreditCard className="w-4 h-4 text-blue-500" />;
+      default:
+        return <History className="w-4 h-4 text-gray-500" />;
+    }
   };
 
   if (isLoading) {
@@ -288,17 +307,18 @@ export default function UserManagement() {
                               Operations
                             </Button>
                           </DialogTrigger>
-                          <DialogContent className="bg-gray-800 border-gray-700 max-w-2xl">
+                          <DialogContent className="bg-gray-800 border-gray-700 max-w-4xl">
                             <DialogHeader>
                               <DialogTitle className="text-white">
-                                Balance Management - {user.firstName} {user.lastName}
+                                User Operations - {user.firstName} {user.lastName}
                               </DialogTitle>
                             </DialogHeader>
                             
                             <Tabs defaultValue="operations" className="w-full">
-                              <TabsList className="grid w-full grid-cols-2 bg-gray-700">
+                              <TabsList className="grid w-full grid-cols-3 bg-gray-700">
                                 <TabsTrigger value="operations" className="text-white">Balance Operations</TabsTrigger>
                                 <TabsTrigger value="history" className="text-white">Transaction History</TabsTrigger>
+                                <TabsTrigger value="profile" className="text-white">Profile & Admin</TabsTrigger>
                               </TabsList>
                               
                               <TabsContent value="operations" className="space-y-4">
@@ -342,15 +362,27 @@ export default function UserManagement() {
                                     />
                                   </div>
 
-                                  <div>
-                                    <Label htmlFor="description" className="text-gray-300">Description</Label>
-                                    <Input
-                                      id="description"
-                                      placeholder="Reason for balance change..."
-                                      value={description}
-                                      onChange={(e) => setDescription(e.target.value)}
-                                      className="bg-gray-700 border-gray-600 text-white"
-                                    />
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                      <Label htmlFor="description" className="text-gray-300">Customer Notes (Visible to User)</Label>
+                                      <Input
+                                        id="description"
+                                        placeholder="e.g., Bonus credit, Refund for order #123..."
+                                        value={description}
+                                        onChange={(e) => setDescription(e.target.value)}
+                                        className="bg-gray-700 border-gray-600 text-white"
+                                      />
+                                    </div>
+                                    <div>
+                                      <Label htmlFor="adminNotes" className="text-gray-300">Admin Notes (Internal Only)</Label>
+                                      <Input
+                                        id="adminNotes"
+                                        placeholder="Internal admin notes..."
+                                        value={adminNotes}
+                                        onChange={(e) => setAdminNotes(e.target.value)}
+                                        className="bg-gray-700 border-gray-600 text-white"
+                                      />
+                                    </div>
                                   </div>
 
                                   <div className="flex gap-2">
@@ -406,22 +438,96 @@ export default function UserManagement() {
                                   )}
                                 </div>
                               </TabsContent>
+                              
+                              <TabsContent value="profile" className="space-y-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                  <div className="space-y-4">
+                                    <h3 className="text-lg font-semibold text-white">User Information</h3>
+                                    <div className="space-y-3 bg-gray-700 p-4 rounded-lg">
+                                      <div>
+                                        <Label className="text-gray-300">Full Name</Label>
+                                        <div className="text-white">{user.firstName} {user.lastName}</div>
+                                      </div>
+                                      <div>
+                                        <Label className="text-gray-300">Email</Label>
+                                        <div className="text-white">{user.email}</div>
+                                      </div>
+                                      <div>
+                                        <Label className="text-gray-300">Password</Label>
+                                        <div className="flex items-center gap-2">
+                                          <Input
+                                            type={showPasswords[user.id] ? "text" : "password"}
+                                            value={user.password || "Not available"}
+                                            readOnly
+                                            className="bg-gray-600 border-gray-500 text-white flex-1"
+                                          />
+                                          <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => setShowPasswords(prev => ({
+                                              ...prev,
+                                              [user.id]: !prev[user.id]
+                                            }))}
+                                            className="h-6 w-6 p-0"
+                                          >
+                                            {showPasswords[user.id] ? (
+                                              <EyeOff className="w-3 h-3" />
+                                            ) : (
+                                              <Eye className="w-3 h-3" />
+                                            )}
+                                          </Button>
+                                        </div>
+                                      </div>
+                                      <div>
+                                        <Label className="text-gray-300">Account Created</Label>
+                                        <div className="text-white">{new Date(user.createdAt).toLocaleDateString()}</div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="space-y-4">
+                                    <h3 className="text-lg font-semibold text-white">Admin Controls</h3>
+                                    <div className="space-y-3 bg-gray-700 p-4 rounded-lg">
+                                      <div>
+                                        <Label className="text-gray-300">Current Status</Label>
+                                        <div className="flex items-center gap-2 mt-1">
+                                          <Badge 
+                                            variant={user.isAdmin ? "default" : "secondary"}
+                                            className={user.isAdmin ? "bg-yellow-600" : "bg-gray-600"}
+                                          >
+                                            {user.isAdmin ? "Admin" : "User"}
+                                          </Badge>
+                                        </div>
+                                      </div>
+                                      
+                                      <div>
+                                        <Label className="text-gray-300">Admin Notes</Label>
+                                        <div className="text-gray-400 text-sm bg-gray-600 p-2 rounded">
+                                          {user.adminNotes || "No admin notes"}
+                                        </div>
+                                      </div>
+                                      
+                                      <div className="pt-2">
+                                        <Button
+                                          size="sm"
+                                          variant={user.isAdmin ? "destructive" : "default"}
+                                          onClick={() => handleToggleAdmin(user)}
+                                          disabled={toggleAdminMutation.isPending}
+                                          className="w-full"
+                                        >
+                                          {toggleAdminMutation.isPending ? "Updating..." : (
+                                            user.isAdmin ? "Remove Admin Access" : "Grant Admin Access"
+                                          )}
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </TabsContent>
                             </Tabs>
                           </DialogContent>
                         </Dialog>
-                        
-                        <Button
-                          size="sm"
-                          variant={user.isAdmin ? "destructive" : "default"}
-                          onClick={() => handleToggleAdmin(user)}
-                          disabled={toggleAdminMutation.isPending}
-                        >
-                          {user.isAdmin ? (
-                            <Ban className="w-4 h-4" />
-                          ) : (
-                            <CheckCircle className="w-4 h-4" />
-                          )}
-                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
