@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { formatCurrency, formatDate } from '@/lib/utils';
+import { Link } from 'wouter';
 import { 
   User, 
   Lock, 
@@ -25,7 +26,8 @@ import {
   EyeOff,
   CheckCircle,
   XCircle,
-  Clock
+  Clock,
+  ArrowLeft
 } from 'lucide-react';
 
 interface UserProfile {
@@ -236,6 +238,18 @@ export default function Profile() {
   return (
     <div className="min-h-screen bg-gray-900 text-white p-4 sm:p-6">
       <div className="max-w-4xl mx-auto space-y-6">
+        {/* Back Button */}
+        <div className="flex justify-between items-center">
+          <Link href="/home">
+            <Button
+              variant="ghost"
+              className="text-white hover:bg-gray-800 flex items-center gap-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Home
+            </Button>
+          </Link>
+        </div>
         {/* Profile Header */}
         <Card className="bg-gray-800 border-gray-700">
           <CardContent className="p-6">

@@ -679,6 +679,65 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId));
   }
 
+  async updateUserProfile(userId: number, profile: { firstName?: string; lastName?: string; phone?: string; dateOfBirth?: string }): Promise<void> {
+    await db.update(users).set(profile).where(eq(users.id, userId));
+  }
+
+  async getUserProfile(userId: number): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.id, userId));
+    return result[0];
+  }
+
+  async changeUserPassword(userId: number, currentPassword: string, newPassword: string): Promise<void> {
+    // Get user
+    const user = await this.getUser(userId);
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Check if password change is locked
+    const now = new Date();
+    if (user.passwordChangeAttempts && user.passwordChangeAttempts >= 3 && user.lastPasswordChangeAttempt) {
+      const lockTime = new Date(user.lastPasswordChangeAttempt);
+      lockTime.setHours(lockTime.getHours() + 24);
+      
+      if (now < lockTime) {
+        const remainingMs = lockTime.getTime() - now.getTime();
+        const remainingHours = Math.floor(remainingMs / (1000 * 60 * 60));
+        const remainingMinutes = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
+        throw new Error(`Password change locked. Try again in ${remainingHours}h ${remainingMinutes}m`);
+      }
+    }
+
+    // Verify current password
+    const bcrypt = (await import('bcrypt')).default;
+    const isValidPassword = await bcrypt.compare(currentPassword, user.password);
+    
+    if (!isValidPassword) {
+      // Increment failed attempts
+      const newAttempts = (user.passwordChangeAttempts || 0) + 1;
+      await db.update(users).set({
+        passwordChangeAttempts: newAttempts,
+        lastPasswordChangeAttempt: now
+      }).where(eq(users.id, userId));
+      
+      const remainingAttempts = 3 - newAttempts;
+      if (remainingAttempts > 0) {
+        throw new Error(`Invalid current password. ${remainingAttempts} attempts remaining before 24-hour lockout.`);
+      } else {
+        throw new Error('Invalid current password. Password change locked for 24 hours due to too many failed attempts.');
+      }
+    }
+
+    // Reset attempts on successful password change
+    const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+    await db.update(users).set({
+      password: hashedNewPassword,
+      passwordChangeAttempts: 0,
+      lastPasswordChangeAttempt: null
+    }).where(eq(users.id, userId));
+  }
+
   async deleteUser(userId: number): Promise<void> {
     await db
       .delete(users)
