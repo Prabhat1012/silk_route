@@ -47,6 +47,20 @@ export default function EnhancedDashboard() {
   // Active tab state - default to notifications for admin setup
   const [activeTab, setActiveTab] = useState('notifications');
 
+  // Define tabs configuration
+  const tabs = [
+    { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'payment', label: 'Payment Settings', icon: CreditCard },
+    { id: 'categories', label: 'Categories', icon: Settings },
+    { id: 'services', label: 'Services', icon: Settings },
+    { id: 'discounts', label: 'Discounts', icon: Percent },
+    { id: 'users', label: 'Users', icon: Users },
+    { id: 'orders', label: 'Orders', icon: ShoppingCart },
+    { id: 'fund-requests', label: 'Fund Requests', icon: DollarSign },
+    { id: 'support', label: 'Support', icon: MessageCircle },
+    { id: 'admins', label: 'Admins', icon: Users }
+  ];
+
   // Payment form states
   const [paymentFormData, setPaymentFormData] = useState({
     qrCodeImage: '',
@@ -820,6 +834,10 @@ export default function EnhancedDashboard() {
 
         {activeTab === 'users' && (
           <EnhancedUserManagement />
+        )}
+
+        {activeTab === 'notifications' && (
+          <PushNotificationTest />
         )}
 
         {activeTab === 'orders' && (
