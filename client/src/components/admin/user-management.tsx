@@ -528,8 +528,7 @@ export default function UserManagement() {
                             </Tabs>
                           </DialogContent>
                         </Dialog>
-                      </div>
-                    </TableCell>
+                  </TableCell>
                   </TableRow>
                 ))}
             </TableBody>
