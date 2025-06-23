@@ -945,6 +945,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Reset user password (admin only)
+  app.patch('/api/admin/users/:id/password', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const { password } = req.body;
+      
+      if (isNaN(userId) || !password) {
+        return res.status(400).json({ message: 'Invalid user ID or password' });
+      }
+
+      if (password.length < 6) {
+        return res.status(400).json({ message: 'Password must be at least 6 characters long' });
+      }
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+      await storage.updateUserPassword(userId, hashedPassword);
+      
+      res.json({ 
+        message: 'Password reset successfully',
+        newPassword: password // Return the plain text password for admin reference
+      });
+    } catch (error) {
+      console.error('Password reset error:', error);
+      res.status(500).json({ message: 'Failed to reset password' });
+    }
+  });
+
+  // Delete user account (admin only)
+  app.delete('/api/admin/users/:id', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: 'Invalid user ID' });
+      }
+
+      // Prevent deletion of admin users
+      const user = await storage.getUser(userId);
+      if (user?.isAdmin) {
+        return res.status(400).json({ message: 'Cannot delete admin users' });
+      }
+
+      await storage.deleteUser(userId);
+      res.json({ message: 'User deleted successfully' });
+    } catch (error) {
+      console.error('User deletion error:', error);
+      res.status(500).json({ message: 'Failed to delete user' });
+    }
+  });
+
   // Enhanced balance operations with admin and customer notes
   app.post('/api/admin/users/:id/balance-operation', authenticateToken, requireAdmin, async (req, res) => {
     try {

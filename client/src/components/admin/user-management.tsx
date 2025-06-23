@@ -46,6 +46,10 @@ export default function UserManagement() {
   const [adminNotes, setAdminNotes] = useState('');
   const [showTransactionDialog, setShowTransactionDialog] = useState(false);
   const [showPasswords, setShowPasswords] = useState<Record<number, boolean>>({});
+  const [newPassword, setNewPassword] = useState('');
+  const [showPasswordResetDialog, setShowPasswordResetDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -126,6 +130,50 @@ export default function UserManagement() {
     },
   });
 
+  const resetPasswordMutation = useMutation({
+    mutationFn: async ({ userId, newPassword }: { userId: number; newPassword: string }) => {
+      return apiRequest('PATCH', `/api/admin/users/${userId}/password`, { password: newPassword });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Password reset successful",
+        description: "User password has been reset successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      setNewPassword('');
+      setShowPasswordResetDialog(false);
+    },
+    onError: () => {
+      toast({
+        title: "Password reset failed",
+        description: "Failed to reset user password.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: async (userId: number) => {
+      return apiRequest('DELETE', `/api/admin/users/${userId}`);
+    },
+    onSuccess: () => {
+      toast({
+        title: "User deleted successfully",
+        description: "User account has been permanently deleted.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      setShowDeleteDialog(false);
+      setUserToDelete(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "User deletion failed",
+        description: error.message || "Failed to delete user account.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleBalanceOperation = () => {
     if (!selectedUser || !amount || !description) return;
     
@@ -163,6 +211,29 @@ export default function UserManagement() {
       userId: user.id,
       isAdmin: !user.isAdmin,
     });
+  };
+
+  const handlePasswordReset = () => {
+    if (!selectedUser || !newPassword) return;
+    
+    resetPasswordMutation.mutate({
+      userId: selectedUser.id,
+      newPassword,
+    });
+  };
+
+  const generateRandomPassword = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+    let password = '';
+    for (let i = 0; i < 12; i++) {
+      password += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    setNewPassword(password);
+  };
+
+  const handleDeleteUser = () => {
+    if (!userToDelete) return;
+    deleteUserMutation.mutate(userToDelete.id);
   };
 
   if (isLoading) {
@@ -434,6 +505,7 @@ export default function UserManagement() {
                                           type="button"
                                           variant="outline"
                                           size="sm"
+                                          onClick={() => setShowPasswordResetDialog(true)}
                                           className="text-blue-400 border-blue-400 hover:bg-blue-400 hover:text-white"
                                         >
                                           Reset
@@ -475,23 +547,133 @@ export default function UserManagement() {
                                     </div>
                                     
                                     <div className="pt-2">
-                                      <Button
-                                        size="sm"
-                                        variant={user.isAdmin ? "destructive" : "default"}
-                                        onClick={() => handleToggleAdmin(user)}
-                                        disabled={toggleAdminMutation.isPending}
-                                        className="w-full"
-                                      >
-                                        {toggleAdminMutation.isPending ? "Updating..." : (
-                                          user.isAdmin ? "Remove Admin Access" : "Grant Admin Access"
+                                      <div className="flex gap-2">
+                                        <Button
+                                          size="sm"
+                                          variant={user.isAdmin ? "destructive" : "default"}
+                                          onClick={() => handleToggleAdmin(user)}
+                                          disabled={toggleAdminMutation.isPending}
+                                          className="flex-1"
+                                        >
+                                          {toggleAdminMutation.isPending ? "Updating..." : (
+                                            user.isAdmin ? "Remove Admin" : "Grant Admin"
+                                          )}
+                                        </Button>
+                                        {!user.isAdmin && (
+                                          <Button
+                                            size="sm"
+                                            variant="destructive"
+                                            onClick={() => {
+                                              setUserToDelete(user);
+                                              setShowDeleteDialog(true);
+                                            }}
+                                            className="px-3"
+                                          >
+                                            Delete
+                                          </Button>
                                         )}
-                                      </Button>
+                                      </div>
                                     </div>
                                   </div>
                                 </div>
                               </div>
                             </TabsContent>
                           </Tabs>
+                        </DialogContent>
+                      </Dialog>
+
+                      {/* Password Reset Dialog */}
+                      <Dialog open={showPasswordResetDialog} onOpenChange={setShowPasswordResetDialog}>
+                        <DialogContent className="bg-gray-800 border-gray-700">
+                          <DialogHeader>
+                            <DialogTitle className="text-white">
+                              Reset Password - {selectedUser?.firstName} {selectedUser?.lastName}
+                            </DialogTitle>
+                          </DialogHeader>
+                          <div className="space-y-4">
+                            <div>
+                              <Label className="text-gray-300">New Password</Label>
+                              <div className="flex gap-2">
+                                <Input
+                                  type="text"
+                                  placeholder="Enter new password"
+                                  value={newPassword}
+                                  onChange={(e) => setNewPassword(e.target.value)}
+                                  className="bg-gray-700 border-gray-600 text-white flex-1"
+                                />
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={generateRandomPassword}
+                                  className="text-blue-400 border-blue-400 hover:bg-blue-400 hover:text-white"
+                                >
+                                  Generate
+                                </Button>
+                              </div>
+                            </div>
+                            <div className="flex gap-2">
+                              <Button
+                                onClick={handlePasswordReset}
+                                disabled={resetPasswordMutation.isPending || !newPassword}
+                                className="flex-1"
+                              >
+                                {resetPasswordMutation.isPending ? "Resetting..." : "Reset Password"}
+                              </Button>
+                              <Button
+                                variant="outline"
+                                onClick={() => {
+                                  setShowPasswordResetDialog(false);
+                                  setNewPassword('');
+                                }}
+                                className="bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
+                              >
+                                Cancel
+                              </Button>
+                            </div>
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+
+                      {/* Delete User Dialog */}
+                      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+                        <DialogContent className="bg-gray-800 border-gray-700">
+                          <DialogHeader>
+                            <DialogTitle className="text-white">
+                              Delete User Account
+                            </DialogTitle>
+                          </DialogHeader>
+                          <div className="space-y-4">
+                            <div className="text-gray-300">
+                              Are you sure you want to permanently delete the account for{' '}
+                              <span className="font-semibold text-white">
+                                {userToDelete?.firstName} {userToDelete?.lastName}
+                              </span>{' '}
+                              ({userToDelete?.email})?
+                            </div>
+                            <div className="bg-red-900/20 border border-red-600 rounded p-3 text-red-300 text-sm">
+                              <strong>Warning:</strong> This action cannot be undone. All user data, transactions, and order history will be permanently deleted.
+                            </div>
+                            <div className="flex gap-2">
+                              <Button
+                                variant="destructive"
+                                onClick={handleDeleteUser}
+                                disabled={deleteUserMutation.isPending}
+                                className="flex-1"
+                              >
+                                {deleteUserMutation.isPending ? "Deleting..." : "Delete User"}
+                              </Button>
+                              <Button
+                                variant="outline"
+                                onClick={() => {
+                                  setShowDeleteDialog(false);
+                                  setUserToDelete(null);
+                                }}
+                                className="bg-gray-700 border-gray-600 text-white hover:bg-gray-600 flex-1"
+                              >
+                                Cancel
+                              </Button>
+                            </div>
+                          </div>
                         </DialogContent>
                       </Dialog>
                     </div>
