@@ -164,7 +164,7 @@ export default function Navbar() {
                   <span className="text-sm font-medium text-gray-700">
                     {user?.firstName || 'User'}
                   </span>
-                  <span className="text-xs text-gray-500">Profile</span>
+                  <span className="text-xs text-gray-500 text-right">Profile</span>
                   <Edit className="w-3 h-3 text-gray-400" />
                 </div>
               </div>
