@@ -244,7 +244,7 @@ export default function UserManagement() {
                   <TableHead className="text-gray-300">Current Balance</TableHead>
                   <TableHead className="text-gray-300">Status</TableHead>
                   <TableHead className="text-gray-300">Joined</TableHead>
-                  <TableHead className="text-gray-300">Actions</TableHead>
+                  <TableHead className="text-gray-300">Operations</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
