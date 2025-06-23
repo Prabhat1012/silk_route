@@ -7,8 +7,11 @@ export function cn(...inputs: ClassValue[]) {
 
 export function formatCurrency(amount: number | string): string {
   const num = typeof amount === 'string' ? parseFloat(amount) : amount;
-  // Ensure all amounts are displayed in Indian Rupees
-  return `₹${num.toFixed(2)}`;
+  // Ensure all amounts are displayed in Indian Rupees with proper formatting
+  return `₹${num.toLocaleString('en-IN', { 
+    minimumFractionDigits: 2, 
+    maximumFractionDigits: 2 
+  })}`;
 }
 
 export function formatCurrencyLarge(amount: number | string): string {
@@ -18,7 +21,10 @@ export function formatCurrencyLarge(amount: number | string): string {
   } else if (num >= 1000) {
     return `₹${(num / 1000).toFixed(1)}K`;
   }
-  return `₹${num.toFixed(2)}`;
+  return `₹${num.toLocaleString('en-IN', { 
+    minimumFractionDigits: 2, 
+    maximumFractionDigits: 2 
+  })}`;
 }
 
 export function calculateOrderTotal(quantity: number, pricePerThousand: string): number {
