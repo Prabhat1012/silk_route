@@ -3,7 +3,8 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { formatCurrency } from '@/lib/utils';
 import { CompassIcon, WalletIcon } from '@/components/ui/icons';
-import { Menu, X, User, LogOut, Plus } from 'lucide-react';
+import { Menu, X, User, LogOut, Plus, Edit } from 'lucide-react';
+import { Link } from 'wouter';
 import logoImage from '@assets/Screenshot_2025-06-11_131135-removebg-preview_1749874874344.png';
 import SupportTicketButton from './support-ticket-button';
 
@@ -105,11 +106,13 @@ export default function Navbar() {
               Add Funds
             </Button>
             <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full flex items-center justify-center shadow-lg">
-                <span className="text-white text-sm font-semibold">
-                  {user?.firstName?.charAt(0) || 'U'}
-                </span>
-              </div>
+              <Link href="/profile">
+                <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full flex items-center justify-center shadow-lg cursor-pointer hover:shadow-xl hover:scale-105 transition-all duration-300">
+                  <span className="text-white text-sm font-semibold">
+                    {user?.firstName?.charAt(0) || 'U'}
+                  </span>
+                </div>
+              </Link>
               <Button 
                 variant="ghost" 
                 size="sm" 
